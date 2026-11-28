@@ -372,6 +372,8 @@ Any other device with the same USB-serial chip would match the same rule. Record
 
 ### G1.4 All sensors together
 
+On the Skala Pi, use `~/.local/bin/skala-camera` for standalone camera checks. This launcher selects the custom libcamera build under `~/.local/share/skala-libcamera`. With the LiDAR already publishing `/scan`, run `bash scripts/test_stationary_sensors.sh` from the repository root. The script uses that launcher by default and records compressed images from `/camera/image_raw/compressed`. Set `CAMERA_TOPIC` to record an already-running ROS camera instead. Pass an output directory as the first argument to record on a drive with more space.
+
 Run audio recording, camera capture and the LiDAR driver at the same time for **10 minutes**, with the power log running and `dmesg -w | tee g1-dmesg.log` in another terminal. Reuse the audio card, LiDAR device and camera route that passed the individual checks. The example below assumes audio card 1, `/dev/rplidar` and `rpicam-apps`; replace those with the recorded values. For a ROS camera, run and record that stream instead of starting `rpicam-vid`. If the camera is unavailable, run audio and LiDAR only and record G1.4 as **partial: camera blocked**; repeat with the camera before G1 closes.
 
 ```sh
