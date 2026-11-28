@@ -54,7 +54,10 @@ SUPPORT_FILES = {
     "config/robot/foxglove.yaml": PROJECT + "attachments/robot-foxglove.yaml",
     "config/robot/skala-foxglove.service": PROJECT + "attachments/skala-foxglove.service",
     "config/robot/validation-2026-11-27.json": PROJECT + "attachments/robot-connection-validation-2026-11-27.json",
+    "config/robot/validation-2026-11-28.json": PROJECT + "attachments/robot-connection-validation-2026-11-28.json",
+    "config/robot/foxglove-skala-robot.json": PROJECT + "attachments/foxglove-skala-robot.json",
     "scripts/skala-robot-bridge": PROJECT + "attachments/skala-robot-bridge",
+    "scripts/setup-robot-ssh.ps1": PROJECT + "attachments/setup-robot-ssh.ps1",
     "software/skala_sim/web/floorplan.svg": PROJECT + "attachments/skala-floorplan.svg",
     **{f"software/skala_sim/validation/2026-11-27/floorplan/{name}": PROJECT + f"attachments/skala-floorplan-2026-11-27-{name}" for name in (
         "validation.json", "rviz-interactive.json", "rviz-window.png", "foxglove-transport.json",

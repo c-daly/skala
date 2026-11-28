@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-28",
+  "scope": "Physical Pi to Windows Foxglove telemetry through a passwordless SSH tunnel",
+  "passed": true,
+  "pi": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-1068-raspi",
+    "architecture": "aarch64",
+    "ros_distro": "jazzy",
+    "ros_domain_id": 31,
+    "discovery_range": "LOCALHOST",
+    "bridge_version": "3.6.3",
+    "bridge_installation": "Extracted packages under ~/.local/share/skala/foxglove-packages/opt/ros/jazzy; environment supplied by service override",
+    "service_active": true,
+    "service_enabled": true,
+    "bridge_listener": "127.0.0.1:8765",
+    "use_sim_time": false
+  },
+  "connection": {
+    "windows_ssh_key_login": "passed with BatchMode=yes",
+    "private_key_location": "Windows account .ssh directory; not in repository or vault export",
+    "endpoint": "ws://localhost:18767",
+    "websocket_protocol": "foxglove.sdk.v1",
+    "advertised_capabilities": ["connectionGraph"],
+    "message_sample": {
+      "/scan": {"messages": 1, "payload_bytes": 8700},
+      "/camera/image_raw/compressed": {"messages": 1, "payload_bytes": 143917},
+      "/camera/camera_info": {"messages": 1, "payload_bytes": 312},
+      "/diagnostics": {"messages": 1, "payload_bytes": 852}
+    }
+  },
+  "desktop": {
+    "layout": "Skala robot",
+    "camera_visually_present": true,
+    "lidar_points_visually_present": true,
+    "scan_frame": "laser",
+    "camera_frame": "camera",
+    "simulation_layout_preserved": true
+  },
+  "not_tested": [
+    "Sustained sensor rates, clock synchronization or sensor calibration",
+    "Hardware MCAP recording and readback",
+    "Reboot persistence",
+    "Direct Pi-to-workstation-container DDS",
+    "Physical robot control or motor commands"
+  ],
+  "source_sha256": {
+    "scripts/setup-robot-ssh.ps1": "44016b4f25246039890e71c72506485c9288b281ab61ce7f70bf8d973970d435",
+    "config/robot/foxglove-skala-robot.json": "e359ff109c2c75df33bea27af99bef219dc26ec2444b10df47fa9d8c723fd4a3"
+  }
+}

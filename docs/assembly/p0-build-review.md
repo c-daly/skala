@@ -18,6 +18,10 @@ Current power planning reuses an owned 5 V/3 A compute bank. The bank model, cab
 
 Ubuntu and ROS distribution upgrades were reported complete on 2026-11-23. The planned target is Ubuntu 24.04 (Noble) with native ROS 2 Jazzy; post-upgrade release, kernel and package output has not yet been retained. This supersedes Humble/Jammy as the current software status in the November 22 entries above. It does not change the last physical assembly report or establish camera, audio, LiDAR, motor or stop/watchdog qualification. Preserve any pre-upgrade backup, capture the new inventory and continue with [G1 stationary sensor checks](commissioning-procedures.md#g1--isolated-compute-and-stationary-sensors) before final assembly.
 
+## Physical telemetry connection — 2026-11-28
+
+The Pi reported Ubuntu 24.04.5, kernel `6.8.0-1068-raspi` and native Jazzy. Its camera and LiDAR appeared in Windows Foxglove through passwordless SSH, with camera calibration and diagnostic messages also received. The [connection receipt](../../config/robot/validation-2026-11-28.json) supersedes the missing version inventory in the November 23 entry. This bounded viewing check does not close G1 recording/power checks or qualify the mounting, motors or stop/watchdog behavior.
+
 ## Sensor mounting candidate — 2026-11-06
 
 `cad/sensors_s1.py` defines P11L/R–P17: independent deck-supported LiDAR bridge, removable interface carrier, forward camera base, revised yoke/cradle and captured plain pivot. Existing chassis, deck and P9/P10 are retained. The assembly guide now gives hole-counting locations, fastening order, both ends of each stack, extra hardware and sensor cable anchor locations.

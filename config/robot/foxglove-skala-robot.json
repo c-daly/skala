@@ -1,0 +1,172 @@
+{
+  "configById": {
+    "3D!robot_scan": {
+      "topics": {
+        "/scan": {
+          "visible": true,
+          "colorField": "intensity",
+          "colorMode": "flat",
+          "colorMap": "turbo",
+          "flatColor": "#ff6347",
+          "pointSize": 3
+        }
+      },
+      "layers": {
+        "6fac70d5-e726-4245-9650-df9cb9d3a16e": {
+          "layerId": "foxglove.Grid",
+          "instanceId": "6fac70d5-e726-4245-9650-df9cb9d3a16e"
+        }
+      },
+      "cameraState": {
+        "perspective": false,
+        "distance": 6,
+        "phi": 0,
+        "thetaOffset": 0,
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "followMode": "follow-position",
+      "scene": {
+        "transforms": {
+          "showLabel": false,
+          "axisSize": 0.1
+        }
+      },
+      "transforms": {},
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "synchronize": false,
+      "imageMode": {},
+      "followTf": "laser",
+      "foxglovePanelTitle": "Robot LiDAR (laser frame)"
+    },
+    "Image!robot_camera": {
+      "cameraState": {
+        "distance": 20,
+        "perspective": true,
+        "phi": 60,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "thetaOffset": 60,
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {},
+      "layers": {},
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "synchronize": false,
+      "imageMode": {
+        "imageTopic": "/camera/image_raw/compressed",
+        "calibrationTopic": "/camera/camera_info"
+      },
+      "foxglovePanelTitle": "Robot camera"
+    },
+    "RawMessages!robot_diagnostics": {
+      "topicPath": "/diagnostics",
+      "defaultExpanded": true,
+      "foxglovePanelTitle": "Device diagnostics"
+    },
+    "RawMessages!robot_health": {
+      "topicPath": "/foxglove_bridge/sysinfo",
+      "defaultExpanded": true,
+      "foxglovePanelTitle": "Pi resources"
+    },
+    "RosOut!robot_logs": {
+      "minLogLevel": 1,
+      "searchTerms": [],
+      "nameFilter": {},
+      "fontSize": 12,
+      "showLevel": true,
+      "showDate": true,
+      "showTime": true,
+      "showTimezone": true,
+      "showName": true,
+      "showSourceLocation": false,
+      "foxglovePanelTitle": "ROS logs"
+    },
+    "Tab!robot": {
+      "activeTabIdx": 0,
+      "tabs": [
+        {
+          "title": "Robot sensors",
+          "layout": {
+            "direction": "row",
+            "first": "3D!robot_scan",
+            "second": "Image!robot_camera",
+            "splitPercentage": 55
+          }
+        },
+        {
+          "title": "Robot diagnostics",
+          "layout": {
+            "direction": "row",
+            "first": "RawMessages!robot_diagnostics",
+            "second": {
+              "direction": "column",
+              "first": "RawMessages!robot_health",
+              "second": "RosOut!robot_logs",
+              "splitPercentage": 55
+            },
+            "splitPercentage": 55
+          }
+        }
+      ]
+    }
+  },
+  "layout": "Tab!robot",
+  "globalVariables": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "userNodes": {}
+}

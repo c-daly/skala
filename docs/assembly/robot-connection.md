@@ -1,8 +1,8 @@
 # Connect the physical Skala robot to Foxglove
 
-Updated 2026-11-27. Run native ROS 2 Jazzy and a Foxglove bridge on the Raspberry Pi, then open an SSH tunnel from Windows. Foxglove receives the Pi's live ROS topics through that tunnel. Docker and LAN-wide DDS discovery are unnecessary for this viewing connection.
+Updated 2026-11-28. Run native ROS 2 Jazzy and a Foxglove bridge on the Raspberry Pi, then open an SSH tunnel from Windows. Foxglove receives the Pi's live ROS topics through that tunnel. Docker and LAN-wide DDS discovery are unnecessary for this viewing connection.
 
-**This is a setup procedure, not a completed Pi connection test.** Ubuntu and ROS upgrades were reported complete; record their installed versions before adding packages. The repository has a working simulation, but its physical OpenCR controller and Pi body driver remain requirements. This guide can establish a connection before those drivers exist, using one clearly labeled diagnostic topic. Actual sensors appear only when their drivers run.
+**Live Pi telemetry was checked on 2026-11-28:** passwordless Windows SSH, the Foxglove tunnel, camera images, LiDAR scans, camera calibration and diagnostics messages. The [connection receipt](../../config/robot/validation-2026-11-28.json) records the observed configuration and limits. Physical OpenCR control, workstation-to-Pi DDS, hardware recording and reboot persistence remain separate checks. For a new installation, the diagnostic publisher below can establish transport before sensors are available.
 
 ## Connection at a glance
 
@@ -116,6 +116,8 @@ Expected: `/foxglove_bridge` appears, its `use_sim_time` is `False`, and the lis
 
 ## 4. Open the tunnel from Windows
 
+The workstation initiates this connection. Completing the Pi setup alone does not open a tunnel or connect to the workstation's ROS container. Windows must keep the SSH tunnel below running for Foxglove to receive robot telemetry.
+
 **In Windows PowerShell, outside WSL and Docker:**
 
 ```powershell
@@ -136,6 +138,35 @@ Leave the window running. A successful tunnel normally prints nothing. Ctrl+C cl
 
 If `ssh` is unavailable, install the Windows **OpenSSH Client** optional feature. If 18767 is already occupied, choose another unused local port and use that same port in Foxglove. A successful SSH login alone does not prove that the bridge is running; the diagnostic message in the next step checks the complete path.
 
+### Set up passwordless SSH
+
+The [Windows key setup script](../../scripts/setup-robot-ssh.ps1) creates a dedicated Ed25519 key at `%USERPROFILE%\.ssh\id_ed25519_skala`, installs only its public key in the Pi account's `authorized_keys`, and verifies a key-only login. Run it in an interactive Windows PowerShell window from the repository checkout:
+
+```powershell
+$PiLogin = Read-Host 'Pi login name'
+$PiAddress = Read-Host 'Pi LAN address or hostname'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-robot-ssh.ps1 `
+  -PiAddress $PiAddress -PiLogin $PiLogin
+```
+
+The initial installation may require one Pi password entry in that local window. Existing authorized keys are retained. The private key stays on Windows, without a passphrase so reconnecting needs no prompt; protect that file as a login credential. The execution-policy override applies only to this invocation. [Windows OpenSSH key management](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_keymanagement)
+
+After successful verification, the script writes the separate `%USERPROFILE%\.ssh\skala_config` profile. It leaves the default SSH configuration unchanged. Open a robot shell with:
+
+```powershell
+ssh -F "$env:USERPROFILE\.ssh\skala_config" skala
+```
+
+Or open the telemetry tunnel without an interactive shell:
+
+```powershell
+ssh -F "$env:USERPROFILE\.ssh\skala_config" -N -T `
+  -o ExitOnForwardFailure=yes `
+  -L 127.0.0.1:18767:127.0.0.1:8765 skala
+```
+
+Use one tunnel at a time. The saved profile requires key authentication and fails rather than prompting for a password if the key is unavailable. Installing this client key does not change the Pi's SSH server authentication policy.
+
 ## 5. Connect Foxglove and choose a robot layout
 
 In Foxglove Desktop, open a new **Foxglove WebSocket** connection to:
@@ -146,7 +177,7 @@ ws://localhost:18767
 
 In **Topics**, find `/skala/connection_check` and add it to a **Raw Messages** panel. The diagnostic text should arrive repeatedly with advancing receive times. Stop the Pi's test publisher with Ctrl+C and confirm that new messages stop. This checks Pi ROS → bridge → SSH → Windows Foxglove without requiring assembled sensors.
 
-Create a layout named **Skala robot**. A copy of the simulation layout can supply the panel arrangement, but replace its `/sim/...` paths with the topics actually listed by the robot. Remove the simulator ground-truth series and the `/sim/record/start` and `/sim/record/stop` buttons. This viewing profile does not expose recording services. Keep the **Skala simulation** layout and its 18766 connection separate.
+Import the supplied [Skala robot layout](../../config/robot/foxglove-skala-robot.json) from Foxglove's layout menu. Its **Robot sensors** tab displays `/scan` in the observed `laser` frame and `/camera/image_raw/compressed` with `/camera/camera_info`. **Robot diagnostics** contains `/diagnostics`, Pi resources and ROS logs. Adjust those paths and frames if a later driver configuration changes them. This layout has no simulator ground-truth series or recording/control buttons. Keep the **Skala simulation** layout and its 18766 connection separate.
 
 | Panel | Select from the robot's observed topics |
 | --- | --- |
@@ -255,4 +286,12 @@ A later ROS application in the workstation container may need direct DDS or anot
 
 On 2026-11-27, the supplied environment and launcher ran in the workstation's Jazzy container on domain 31, using temporary port 18768 to avoid the active simulator. A WebSocket client received the diagnostic string. The bridge reported loopback binding, `use_sim_time=false`, `remote_access=false` and only the `connectionGraph` capability; command publication, services, parameter access and asset retrieval were not advertised. Bash syntax and the service file's static validation passed. The [validation receipt](../../config/robot/validation-2026-11-27.json) retains the package version, configuration hashes and scope.
 
-These checks exercised the native ROS configuration on x86-64 inside the existing container. Pi arm64 installation, the Windows-to-Pi SSH tunnel, user-service startup after reboot and physical sensor capture still require the checks above.
+These November 27 checks exercised the native ROS configuration on x86-64 inside the existing container. Pi operation and the SSH path were untested at that point; the following dated check records the subsequent physical connection.
+
+## Physical connection check — 2026-11-28
+
+The Pi reported Ubuntu 24.04.5 LTS, kernel `6.8.0-1068-raspi`, aarch64 and native ROS 2 Jazzy on domain 31. The Foxglove service was active and enabled, listening on `127.0.0.1:8765` with `use_sim_time=false`. Its running bridge identified itself as version 3.6.3. This installation uses extracted bridge packages under `~/.local/share/skala/foxglove-packages/opt/ros/jazzy`, supplied by a user-service environment override; `dpkg-query` and an ordinary sourced ROS shell do not locate that bridge package. Preserve the working service environment when inspecting or updating it.
+
+The dedicated Windows key authenticated without a password. The Windows tunnel at `ws://localhost:18767` delivered messages from `/scan`, `/camera/image_raw/compressed`, `/camera/camera_info` and `/diagnostics`. The camera and scan frames were `camera` and `laser`. The separate **Skala robot** layout was imported and visually checked with camera imagery and LiDAR points. Its scan display is a sensor view, not a SLAM map.
+
+This supersedes the previous absence of a Pi connection test. It does not qualify camera exposure/orientation, LiDAR accuracy, sustained rates, hardware recording, clock synchronization, boot recovery, physical driving or direct ROS communication with the workstation container. No motor command was sent during these checks. The [physical connection receipt](../../config/robot/validation-2026-11-28.json) contains the bounded message-delivery evidence.
