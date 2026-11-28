@@ -37,6 +37,12 @@
     "camera_frame": "camera",
     "simulation_layout_preserved": true
   },
+  "later_observation": {
+    "ssh_and_bridge_remained_reachable": true,
+    "camera_channels_removed": true,
+    "four_topic_reconnect_probe": "Timed out after the initial successful delivery and visual checks",
+    "sensor_session_continuity": "Not established; the Pi has a separate local sensor launcher whose processes must remain running"
+  },
   "not_tested": [
     "Sustained sensor rates, clock synchronization or sensor calibration",
     "Hardware MCAP recording and readback",
