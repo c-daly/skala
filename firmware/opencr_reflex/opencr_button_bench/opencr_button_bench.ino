@@ -1,0 +1,129 @@
+#include <Arduino.h>
+#include <string.h>
+
+namespace {
+constexpr uint32_t debounce_ms = 25;
+constexpr uint32_t report_interval_ms = 1000;
+constexpr uint32_t command_timeout_ms = 250;
+constexpr uint8_t relay_enable_pin = 7;
+constexpr uint8_t external_stop_pin = 8;
+
+struct Button {
+  uint8_t pin;
+  bool stable = false;
+  bool sampled = false;
+  uint32_t changed_at = 0;
+
+  explicit Button(uint8_t pin_number) : pin(pin_number) {}
+
+  void begin(uint8_t mode) {
+    pinMode(pin, mode);
+    stable = sampled = digitalRead(pin) == HIGH;
+    changed_at = millis();
+  }
+
+  bool update(uint32_t now) {
+    const bool pressed = digitalRead(pin) == HIGH;
+    if (pressed != sampled) {
+      sampled = pressed;
+      changed_at = now;
+    }
+    if (sampled == stable || now - changed_at < debounce_ms) {
+      return false;
+    }
+    stable = sampled;
+    return true;
+  }
+};
+
+Button stop_button(BDPIN_PUSH_SW_1);
+Button acknowledge_button(BDPIN_PUSH_SW_2);
+Button external_stop(external_stop_pin);
+bool stop_latched = false;
+bool armed = false;
+uint32_t last_command = 0;
+uint32_t last_report = 0;
+
+bool service_commands(uint32_t now) {
+  static char command[16];
+  static size_t length = 0;
+  static bool overflow = false;
+  bool changed = false;
+  for (uint8_t remaining = 32; remaining && Serial.available(); --remaining) {
+    const int byte = Serial.read();
+    if (byte == '\r') continue;
+    if (byte != '\n') {
+      if (length < sizeof(command) - 1 && byte > 0) {
+        command[length++] = static_cast<char>(byte);
+      } else {
+        overflow = true;
+      }
+      continue;
+    }
+
+    command[length] = '\0';
+    if (!overflow) {
+      if (strcmp(command, "ARM") == 0 && !stop_latched && !armed) {
+        armed = true;
+        last_command = now;
+        changed = true;
+      } else if (strcmp(command, "KEEPALIVE") == 0 && armed) {
+        last_command = now;
+      } else if (strcmp(command, "DISARM") == 0 && armed) {
+        armed = false;
+        changed = true;
+      }
+    }
+    length = 0;
+    overflow = false;
+  }
+  return changed;
+}
+}  // namespace
+
+void setup() {
+  digitalWrite(relay_enable_pin, LOW);
+  pinMode(relay_enable_pin, OUTPUT);
+  stop_button.begin(INPUT);
+  acknowledge_button.begin(INPUT);
+  external_stop.begin(INPUT_PULLUP);
+  stop_latched = external_stop.sampled || stop_button.sampled;
+  Serial.begin(115200);
+}
+
+void loop() {
+  const uint32_t now = millis();
+  const bool stop_changed = stop_button.update(now);
+  const bool acknowledge_changed = acknowledge_button.update(now);
+  const bool external_changed = external_stop.update(now);
+  const bool was_armed = armed;
+
+  if (stop_button.sampled || stop_button.stable || external_stop.sampled || external_stop.stable) {
+    stop_latched = true;
+  } else if (armed && now - last_command >= command_timeout_ms) {
+    stop_latched = true;
+  } else if (acknowledge_changed && acknowledge_button.stable) {
+    stop_latched = false;
+  }
+
+  if (stop_latched) {
+    armed = false;
+    digitalWrite(relay_enable_pin, LOW);
+  }
+  const bool command_changed = service_commands(now);
+  digitalWrite(relay_enable_pin, armed ? HIGH : LOW);
+
+  if (Serial && (stop_changed || acknowledge_changed || external_changed ||
+                 command_changed || was_armed != armed || now - last_report >= report_interval_ms)) {
+    last_report = now;
+    Serial.print(armed ? "bench armed sw1=" : "bench disarmed sw1=");
+    Serial.print(stop_button.stable ? "pressed" : "released");
+    Serial.print(" sw2=");
+    Serial.print(acknowledge_button.stable ? "pressed" : "released");
+    Serial.print(" d8=");
+    Serial.print(external_stop.stable ? "open" : "closed");
+    Serial.print(armed ? " d7=high" : " d7=low");
+    Serial.print(" simulated_stop=");
+    Serial.println(stop_latched ? "latched" : "clear");
+  }
+}
