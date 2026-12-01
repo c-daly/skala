@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Launch the ROS camera node with the matching Raspberry Pi camera pipeline.
+set -eo pipefail
+source /opt/ros/jazzy/setup.bash
+
+model=$(tr -d '\0' </proc/device-tree/model)
+case "$model" in
+  'Raspberry Pi 5 '* )
+    camera_prefix=/opt/ros/jazzy
+    if [[ ! -f "$camera_prefix/lib/libcamera/ipa/ipa_rpi_pisp.so" ]]; then
+      echo 'Pi 5 requires the PiSP IPA supplied by ros-jazzy-libcamera.' >&2
+      exit 1
+    fi
+    ;;
+  'Raspberry Pi 4 '* )
+    camera_prefix="$HOME/.local/share/skala-libcamera"
+    if [[ ! -d "$camera_prefix/lib/libcamera/ipa" ]]; then
+      camera_prefix=/opt/ros/jazzy
+    fi
+    ;;
+  *) echo "Camera platform not qualified: $model" >&2; exit 1 ;;
+esac
+
+export LD_LIBRARY_PATH="$camera_prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LIBCAMERA_IPA_MODULE_PATH="$camera_prefix/lib/libcamera/ipa"
+if [[ -x "$camera_prefix/lib/libcamera/raspberrypi_ipa_proxy" ]]; then
+  export LIBCAMERA_IPA_PROXY_PATH="$camera_prefix/lib/libcamera"
+else
+  export LIBCAMERA_IPA_PROXY_PATH="$camera_prefix/libexec/libcamera"
+fi
+export LIBCAMERA_IPA_CONFIG_PATH="$camera_prefix/share/libcamera/ipa"
+exec /opt/ros/jazzy/lib/camera_ros/camera_node "$@"

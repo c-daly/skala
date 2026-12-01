@@ -1,5 +1,7 @@
 # Connect the physical Skala robot to Foxglove
 
+**Pi 5 update, 2026-12-01:** the original SD card now runs on a Pi 5. See the [migration audit](pi5-migration-audit-2026-12-01.md) for missing onboard wireless firmware, the corrected camera launcher, and peripheral checks that must be repeated. Earlier Pi 4 sensor results below are historical evidence, not Pi 5 qualification.
+
 Updated 2026-11-28. Run native ROS 2 Jazzy and a Foxglove bridge on the Raspberry Pi, then open an SSH tunnel from Windows. Foxglove receives the Pi's live ROS topics through that tunnel. Docker and LAN-wide DDS discovery are unnecessary for this viewing connection.
 
 **Live Pi telemetry was checked on 2026-11-28:** passwordless Windows SSH, the Foxglove tunnel, camera images, LiDAR scans, camera calibration and diagnostics messages. The [connection receipt](../../config/robot/validation-2026-11-28.json) records the observed configuration and limits. Physical OpenCR control, workstation-to-Pi DDS, hardware recording and reboot persistence remain separate checks. For a new installation, the diagnostic publisher below can establish transport before sensors are available.

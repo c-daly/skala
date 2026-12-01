@@ -1,0 +1,222 @@
+{
+  "application_byte_verification": "passed",
+  "bootloader_region_matches_backup": true,
+  "bootloader_region_bytes": 262144,
+  "binary_sha256": "296a91e9e37b25201b7bbad07100a230efacb57c5a52342d2a521dbc5ae8736d",
+  "runtime_validation": "passed UART identification, IMU detection and basic accelerometer/gyroscope response to manual movement",
+  "motor_commands_sent": false,
+  "imu_detected": true,
+  "stationary_samples": [
+    {
+      "acc_raw": [
+        273,
+        -768,
+        16758
+      ],
+      "gyro_raw": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "acc_raw": [
+        207,
+        -842,
+        16736
+      ],
+      "gyro_raw": [
+        -14,
+        19,
+        1
+      ]
+    },
+    {
+      "acc_raw": [
+        287,
+        -719,
+        16822
+      ],
+      "gyro_raw": [
+        -14,
+        19,
+        3
+      ]
+    },
+    {
+      "acc_raw": [
+        255,
+        -811,
+        16735
+      ],
+      "gyro_raw": [
+        -12,
+        18,
+        4
+      ]
+    },
+    {
+      "acc_raw": [
+        253,
+        -763,
+        16775
+      ],
+      "gyro_raw": [
+        -11,
+        15,
+        2
+      ]
+    }
+  ],
+  "motion_test": {
+    "samples": 141,
+    "axis_order": [
+      "acc_x",
+      "acc_y",
+      "acc_z",
+      "gyro_x",
+      "gyro_y",
+      "gyro_z"
+    ],
+    "raw_min": [
+      -3365,
+      -10280,
+      12790,
+      -1089,
+      -577,
+      -1238
+    ],
+    "raw_max": [
+      1275,
+      8310,
+      19615,
+      1337,
+      532,
+      1433
+    ],
+    "last_15_samples": [
+      [
+        192,
+        -706,
+        16719,
+        -10,
+        13,
+        1
+      ],
+      [
+        181,
+        -763,
+        16733,
+        -13,
+        18,
+        4
+      ],
+      [
+        171,
+        -737,
+        16754,
+        -12,
+        16,
+        5
+      ],
+      [
+        205,
+        -756,
+        16728,
+        -11,
+        16,
+        2
+      ],
+      [
+        185,
+        -736,
+        16685,
+        -12,
+        16,
+        8
+      ],
+      [
+        178,
+        -720,
+        16728,
+        -14,
+        17,
+        3
+      ],
+      [
+        153,
+        -763,
+        16734,
+        -9,
+        18,
+        6
+      ],
+      [
+        228,
+        -790,
+        16694,
+        -12,
+        17,
+        4
+      ],
+      [
+        199,
+        -770,
+        16732,
+        -14,
+        17,
+        3
+      ],
+      [
+        140,
+        -749,
+        16734,
+        -12,
+        14,
+        4
+      ],
+      [
+        182,
+        -734,
+        16714,
+        -14,
+        16,
+        4
+      ],
+      [
+        231,
+        -787,
+        16766,
+        -12,
+        17,
+        6
+      ],
+      [
+        191,
+        -806,
+        16711,
+        -11,
+        15,
+        4
+      ],
+      [
+        173,
+        -759,
+        16724,
+        -11,
+        14,
+        2
+      ],
+      [
+        249,
+        -780,
+        16774,
+        -11,
+        13,
+        4
+      ]
+    ],
+    "armed_reports": 0,
+    "limitations": "Basic response only; calibration, attitude accuracy, magnetometer and motor interface unverified"
+  }
+}

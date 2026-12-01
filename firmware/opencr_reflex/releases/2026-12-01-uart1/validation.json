@@ -1,0 +1,24 @@
+{
+  "chip_id": "0x449",
+  "port": "COM4",
+  "application_address": "0x08040000",
+  "erased_sectors": [
+    5
+  ],
+  "application_byte_verification": "passed",
+  "bootloader_region_bytes": 262144,
+  "bootloader_region_matches_backup": true,
+  "bootloader_region_sha256": "bd588ac179ac8c3303ce341b71b0fa9cfa5ad9cbe2920ff41cb89eb0c8e89bbf",
+  "runtime_validation": "passed on COM4 at 115200 8N1 after physical move to D0/D1 and normal power-up",
+  "runtime_commands": ["INFO", "CAPS", "DISARM"],
+  "runtime_identification": "skala-bench transport=uart1 baud=115200 format=8N1",
+  "runtime_capabilities_response": "inventory supported",
+  "runtime_telemetry": "bench disarmed sw1=released sw2=released d8=open d7=low simulated_stop=latched",
+  "motor_commands_sent": false,
+  "push_button_validation": {
+    "sw1": "pressed and released transitions observed over UART",
+    "sw2": "pressed and released transitions observed over UART",
+    "state_throughout": "disarmed; D8 open; D7 reported low; stop latched",
+    "motor_and_relay_loads": "confirmed disconnected before test"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "application_address": "0x08040000",
+  "binary": "opencr_button_bench.ino.bin",
+  "binary_size": 123380,
+  "binary_sha256": "fd2b29ab5cb68649e9f22a2f7769f0d365e15c5bf48853d2394ee3ce07ac024c",
+  "board": "OpenCR:opencr:OpenCR",
+  "toolchain": "Arm GNU 13.3.Rel1",
+  "arduino_cli": "1.3.1",
+  "host_uart": "Serial1 / USART6",
+  "host_baud": 115200,
+  "host_format": "8N1",
+  "rx": "D0 / PC7 / JP2 pin 8",
+  "tx": "D1 / PC6 / JP2 pin 7",
+  "source_sha256": {
+    "opencr_button_bench.ino": "e0078beb63cea35ad28d7dd3b59f1b21e1fe6ea2253f3e9419fc677ff876dc61",
+    "motor_inventory.h": "14acd03060624b414878066bf9446b3fef8ce754c94194141c5a6cf1b1ca280e",
+    "host_serial.h": "d3bb780826fac59fa95578660e8f6a94e72b3ec09055f39a88e0cd59719d37ea"
+  }
+}
