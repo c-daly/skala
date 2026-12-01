@@ -1,6 +1,8 @@
 #include <Arduino.h>
 #include <string.h>
 
+#include "motor_inventory.h"
+
 namespace {
 constexpr uint32_t debounce_ms = 25;
 constexpr uint32_t report_interval_ms = 1000;
@@ -39,12 +41,13 @@ struct Button {
 Button stop_button(BDPIN_PUSH_SW_1);
 Button acknowledge_button(BDPIN_PUSH_SW_2);
 Button external_stop(external_stop_pin);
+MotorInventory motor_inventory;
 bool stop_latched = false;
 bool armed = false;
 uint32_t last_command = 0;
 uint32_t last_report = 0;
 
-bool service_commands(uint32_t now) {
+bool service_commands(uint32_t now, uint8_t& inventory_request) {
   static char command[16];
   static size_t length = 0;
   static bool overflow = false;
@@ -63,7 +66,9 @@ bool service_commands(uint32_t now) {
 
     command[length] = '\0';
     if (!overflow) {
-      if (strcmp(command, "ARM") == 0 && !stop_latched && !armed) {
+      if (strcmp(command, "CAPS") == 0 && !armed && motor_inventory.supported()) {
+        Serial.println("inventory supported");
+      } else if (strcmp(command, "ARM") == 0 && !stop_latched && !armed) {
         armed = true;
         last_command = now;
         changed = true;
@@ -72,6 +77,8 @@ bool service_commands(uint32_t now) {
       } else if (strcmp(command, "DISARM") == 0 && armed) {
         armed = false;
         changed = true;
+      } else if (armed && (strcmp(command, "READ1") == 0 || strcmp(command, "READ2") == 0)) {
+        inventory_request = static_cast<uint8_t>(command[4] - '0');
       }
     }
     length = 0;
@@ -87,6 +94,7 @@ void setup() {
   stop_button.begin(INPUT);
   acknowledge_button.begin(INPUT);
   external_stop.begin(INPUT_PULLUP);
+  motor_inventory.begin();
   stop_latched = external_stop.sampled || stop_button.sampled;
   Serial.begin(115200);
 }
@@ -110,8 +118,18 @@ void loop() {
     armed = false;
     digitalWrite(relay_enable_pin, LOW);
   }
-  const bool command_changed = service_commands(now);
+  uint8_t inventory_request = 0;
+  const bool command_changed = service_commands(now, inventory_request);
   digitalWrite(relay_enable_pin, armed ? HIGH : LOW);
+  if (armed) {
+    if (inventory_request != 0) motor_inventory.start(inventory_request, now);
+    if (motor_inventory.poll(now)) {
+      armed = false;
+      digitalWrite(relay_enable_pin, LOW);
+    }
+  } else {
+    motor_inventory.stop();
+  }
 
   if (Serial && (stop_changed || acknowledge_changed || external_changed ||
                  command_changed || was_armed != armed || now - last_report >= report_interval_ms)) {

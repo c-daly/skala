@@ -415,6 +415,17 @@ flowchart TD
 | Head servo centring | H03 servo/horn match; a PWM source before head firmware exists | — |
 | Wiring continuity and polarity | H05 connector and fuse selection | — |
 
+### G2 bench check for the physical cutoff
+
+Use the [S1 relay and stop circuit](s1-system-plan.md#two-supplies-and-physical-stop) with the drive battery, both motors, and the head regulator disconnected. The proposed stop is the [IDEC XW1E-BV402MFR](https://www.idec.com/en-us/switches-indicator-lights/switches-pushbuttons/emergency-stop-switches/xw-22mm-estop/xw1e-bv402mfr), a latching switch with two normally closed contacts. The [Pololu 2482](https://www.pololu.com/product/2482) accepts a 3.3 V enable signal. Its 12 V relay specifies a pickup of at most 75% of nominal at 23 °C, or 9.0 V for the coil alone. Measure pickup and release on the actual carrier at the intended 11.1 V bench setting. Coil pickup and a bench cutoff pass do not establish the suitability of the assembled drive harness under motor load.
+
+1. With all power disconnected, use continuity mode to identify the two isolated switch contacts. Each contact must be closed when reset and open when the button is latched. Verify relay-side polarity and terminal markings against the actual module. Confirm which return is shared by the low-voltage control circuit.
+2. Keep the motor and head branches disconnected. Put a 1 kΩ resistor rated at least ¼ W between the relay's `NO` output and supply return as a test load. Use the fused, current-limited bench supply and measure across that resistor. A steady load avoids relying on a floating output reading.
+3. With the stop reset and the OpenCR disarmed, the load must read near 0 V. After an explicit USB bench arm, it should read near the bench supply voltage. Press stop while keepalives continue. The relay coil supply and the load must both fall near 0 V. Verify the coil contact independently by holding relay enable high with a separate 3.3 V test signal referenced to the relay's `GND`. For this check, disconnect D7 and leave only the test resistor attached to the relay output.
+4. Turn the bench supply off and restore the D7 connection after the independent contact test. Repeat with the OpenCR in control. Reset the stop and confirm the load remains at 0 V until acknowledgment and a fresh arm. Repeat with USB disconnected while armed and with the keepalives halted. Capture the output at a cold start or reset with an instrument that can detect a brief pulse before approving drive power.
+
+Keep the motors unplugged if any reading differs, and record the physical switch, relay module, supply, measured voltages, and which fault caused each drop. Complete the applicable H05/H06 checks before the powered motor test.
+
 ### Motor access before firmware replacement
 
 The existing TurtleBot3 stack, the OpenCR USB endpoint and a transparent motor-bus bridge are different interfaces. Finding OpenCR over USB does not establish whether DYNAMIXEL Wizard can address the motors behind it.
@@ -429,3 +440,13 @@ flowchart LR
 The 2026-11-20 source review found no USB-to-motor forwarding code in the reviewed TurtleBot3 firmware. **That observation is not a test of Wizard access on this board.** First investigate a read-only query through the existing stack. A separate U2D2 is another direct-access option if available. Replacing OpenCR with ROBOTIS's `usb_to_dxl` or `turtlebot3_setup_motor` sketch is a firmware change, not an inventory command; preserve the baseline and review the loss of any Skala stop logic before using that route. Motor power remains governed by G2/G3.
 
 For the eventual G3 procedure, the XL430 addresses are: ID **7**, Baud Rate **8** (value 3 = 1 Mbps), Operating Mode **11**, Temperature Limit **31**, Max/Min Voltage Limit **32/34** (0.1 V units), Torque Enable **64**, Bus Watchdog **98** (20 ms units), Present Input Voltage **144**, and Present Temperature **146**. EEPROM changes require torque disabled. The bus watchdog operates with torque enabled and watches bus traffic; it does not replace Skala's command-age timeout.
+
+The [Pi inventory utility](../../software/talos/dynamixel_inventory.py) reads one XL430 over a direct DYNAMIXEL TTL adapter. Use the verified adapter path and the observed or expected ID. With the retained SDK checkout, run from the repo root:
+
+```bash
+PYTHONPATH="$HOME/turtlebot3_ws/src/DynamixelSDK/python/src" \
+  /usr/bin/python3 software/talos/dynamixel_inventory.py \
+  --port /dev/serial/by-id/ADAPTER --id 1 --baud 1000000
+```
+
+An actuator may have startup torque enabled on firmware v45 and later. Secure the chassis so the track cannot touch the bench and keep the other motor unplugged. Use the approved current-limited test supply and physical cutoff before applying power. Save the JSON output for each side. Before a motion test, confirm torque is off, no hardware fault is reported, and startup torque and torque-on-goal-update settings are understood. The inventory command only sends ping and read instructions.

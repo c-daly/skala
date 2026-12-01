@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Start the Pi's stationary sensor streams for an operator's viewing session.
+set -eo pipefail
+
+case ${1:-} in
+  '') audio=false ;;
+  --audio) audio=true ;;
+  *) echo 'Usage: bash scripts/skala-robot-sensors [--audio]' >&2; exit 2 ;;
+esac
+if (( $# > 1 )); then
+  echo 'Usage: bash scripts/skala-robot-sensors [--audio]' >&2
+  exit 2
+fi
+
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+source "$repo/config/robot/ros-env.bash"
+
+lidar_port=${LIDAR_PORT:-/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0}
+if [[ ! -c $lidar_port || ! -x $HOME/.local/bin/skala-camera ]]; then
+  echo 'The Skala LiDAR USB device and skala-camera launcher must both be available.' >&2
+  exit 1
+fi
+if pgrep -x 'sllidar_node|camera_node' >/dev/null; then
+  echo 'A LiDAR or camera node is already running. Stop it before starting this session.' >&2
+  exit 1
+fi
+
+if $audio; then
+  # The bench Pi also supports the same ROS packages extracted at user level.
+  prefix="$HOME/.local/share/skala/foxglove-packages/opt/ros/jazzy"
+  if [[ -d $prefix/share/foxglove_msgs ]]; then
+    export AMENT_PREFIX_PATH="$prefix${AMENT_PREFIX_PATH:+:$AMENT_PREFIX_PATH}"
+    export LD_LIBRARY_PATH="$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    export PYTHONPATH="$prefix/lib/python3.12/site-packages${PYTHONPATH:+:$PYTHONPATH}"
+  fi
+  /usr/bin/python3 -c 'from foxglove_msgs.msg import RawAudio'
+fi
+
+pids=()
+cleanup() {
+  if ((${#pids[@]})); then
+    kill -TERM "${pids[@]}" 2>/dev/null || true
+    wait "${pids[@]}" 2>/dev/null || true
+  fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+ros2 launch sllidar_ros2 sllidar_a1_launch.py "serial_port:=$lidar_port" &
+pids+=("$!")
+"$HOME/.local/bin/skala-camera" &
+pids+=("$!")
+if $audio; then
+  /usr/bin/python3 "$repo/software/talos/wm8960_audio.py" &
+  pids+=("$!")
+fi
+
+status=0
+wait -n "${pids[@]}" || status=$?
+printf 'A sensor publisher exited (status %s). Stopping the session.\n' "$status" >&2
+exit 1
