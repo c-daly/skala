@@ -197,11 +197,13 @@ A topic name is not proof of a working stream. Check that values update and corr
 
 Start each driver in a Pi shell that has sourced `config/robot/ros-env.bash`. Existing background services must be restarted with the same domain and discovery settings; sourcing a file in another terminal does not change a running node. Use real time for hardware nodes, with `use_sim_time=false` where that parameter is declared.
 
+On the bench Pi, `bash scripts/skala-robot-sensors` starts the qualified LiDAR and camera together on the robot domain. Add `--audio` to include live microphone capture. Ctrl+C stops the session. `LIDAR_PORT` can override the bench Pi's persistent LiDAR USB path.
+
 | Device | Bring-up route and current boundary |
 | --- | --- |
 | RPLidar A1 | Complete [G1.3](commissioning-procedures.md#g13-rplidar-a1-and-its-interface-board). Use the verified device path and the headless `sllidar_a1_launch.py` command there, then select its observed scan topic |
 | Camera Module 3 or a qualified replacement | Complete [G0.5](commissioning-procedures.md#g05-decision-after-g0-the-pi-operating-system) and [G1.2](commissioning-procedures.md#g12-camera-module-3). A working `rpicam` capture proves the camera path but does not create a ROS image topic; a compatible ROS camera node must also run |
-| WM8960 microphones | Complete [G1.1](commissioning-procedures.md#g11-wm8960-audio-hat). An ALSA recording does not automatically appear in Foxglove; a ROS audio publisher and supported schema are separate integration work |
+| WM8960 microphones | Complete [G1.1](commissioning-procedures.md#g11-wm8960-audio-hat). For live playback, install `ros-jazzy-foxglove-msgs`, then run `/usr/bin/python3 software/talos/wm8960_audio.py` from the repository root in the robot ROS environment. Select `/audio/raw` in the Foxglove Audio panel. Ctrl+C stops capture. Audio timestamps are estimated for monitoring. Continue using the ALSA recording procedure for commissioning evidence |
 | OpenCR IMU and motor feedback | Inventory the installed firmware under G0 and implement/qualify the [OpenCR interface](../../firmware/opencr_reflex/README.md). The IMU's presence on the board does not itself publish a ROS topic; the sensor-only steps above leave OpenCR disconnected |
 
 Inspect the running graph on the Pi:
@@ -299,3 +301,11 @@ The dedicated Windows key authenticated without a password. The Windows tunnel a
 A later reconnect found the camera topics absent and the four-topic probe timed out, while SSH and the bridge remained reachable. The Pi's local sensor launcher manages a separate viewing session and stops its child publishers when the session ends or one child exits. A running bridge does not keep those publishers alive. The initial delivery check passed; continuous sensor operation is not yet established.
 
 This supersedes the previous absence of a Pi connection test. It does not qualify camera exposure/orientation, LiDAR accuracy, sustained rates, hardware recording, clock synchronization, boot recovery, physical driving or direct ROS communication with the workstation container. No motor command was sent during these checks. The [physical connection receipt](../../config/robot/validation-2026-11-28.json) contains the bounded message-delivery evidence.
+
+### Additional Pi-side commissioning record
+
+The following November 28 recording results were retained in the Pi checkout and reconciled on December 1; they concern the earlier Pi 4 setup.
+
+On 2026-11-28, the Pi arm64 bridge ran on loopback from an unpacked ROS Jazzy package. A local WebSocket client received the diagnostic message, LiDAR scans, compressed camera images, camera metadata, and stereo audio. A local MCAP reopened successfully and yielded usable messages on all four hardware topics. It contained 92 scans, 341 JPEG frames, 342 camera metadata messages, and 558 audio blocks. The JPEG decoded at 800 × 600. `CameraInfo` carried no calibration values, so the camera can be viewed but calibration is still needed for geometry.
+
+The Pi now runs the user service with the ROS packages under `~/.local/share/skala/foxglove-packages`; its `10-user-packages.conf` drop-in supplies the package paths. The service is enabled, user lingering is enabled, and a local client received the diagnostic, camera, and LiDAR topics after the service took over. Prometheus authenticated to the Pi by SSH public key. The remote Foxglove client registered after reconnecting, subscribed to `/scan` and `/camera/image_raw/compressed`, and the Pi observed data transfer over the SSH connection. Startup after a Pi reboot still needs verification.

@@ -70,6 +70,14 @@ Proceed directly from CAD checks to printed fit pieces; there is no cardboard st
 
 The next step is to review and fit the first printed set. The existing base, sensor mounts and assembly instructions remain the starting hardware.
 
-## Image generation record
+## December 1 integration direction
+
+The replacement compute board is a Pi 5 using the original SD card. OpenCR now communicates through a DTECH USB-to-UART adapter after USB-path damage; application flashing and basic IMU operation have been verified through the recovered UART route. Allow for the adapter, a secured TX/RX/GND harness, strain relief, connector clearance and accessible BOOT/power controls. The adapter's red power lead remains disconnected; OpenCR has its own supply. A keyed service connector or RUN/FLASH selector is a proposed maintenance arrangement, not built hardware. Check actual dimensions before changing shell geometry. The temporary wireless dongle remains in the fit envelope until onboard Wi-Fi repair is verified.
+
+Retain the movable conventional camera at the front. The selected direction for the additional Arducam ToF module is a **fixed, low front-centre mounting**, aimed toward the ground ahead, on a removable bracket with an angle adjustable during testing. Its role is nearby depth and floor geometry while the main camera looks around. Exact module identity, minimum range, field of view, height, angle and aperture are not yet established; no ToF CAD, electrical integration or drop-off qualification is claimed. An ultrasonic module is also available, but no installation role is selected.
+
+The existing CAD and generated concepts predate these additions. Preserve the current shell and use a measured packaging check to decide whether only brackets or the outer panels need revision.
+
+## Image generation provenance
 
 The November 26 sheet was made with the built-in imagegen tool using the November 25 appearance sheet and the first actual shell CAD preview. The [cut-back prompt](../concept/2026-11-26-shell-cutback-prompt.txt) records the constraints. The CAD preview is rendered directly from the models, without generated geometry. Earlier images and the November 25 [initial](../concept/2026-11-25-shell-update-prompt.txt) and [refinement](../concept/2026-11-25-shell-update-refinement-prompt.txt) prompts are retained unchanged.

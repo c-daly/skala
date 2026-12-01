@@ -11,7 +11,7 @@ imu detected=1 acc_raw=x,y,z gyro_raw=x,y,z
 
 The second response means the vendor driver recognized a supported IMU at initialization. Changing measurements during controlled movement are still required to establish basic sensor function. These raw values do not establish calibration, attitude accuracy, magnetometer health or complete board recovery.
 
-Build completed on 2026-12-01 with the recovered toolchain: 129724 bytes program storage, 41188 bytes global-variable memory and a 130968-byte application binary. [manifest.json](manifest.json) records source and binary hashes. The vendor architecture and RWX linker warnings match the preceding build. Flashing and physical sensor validation remain pending.
+Build completed on 2026-12-01 with the recovered toolchain: 129724 bytes program storage, 41188 bytes global-variable memory and a 130968-byte application binary. [manifest.json](manifest.json) records source and binary hashes. The vendor architecture and RWX linker warnings match the preceding build. Subsequent flashing and basic sensor validation results follow.
 
 The application was subsequently flashed at 0x08040000, erasing only sector 5, and byte verification passed. A separate 262144-byte bootloader-region readback exactly matched the original backup. See [validation.json](validation.json).
 

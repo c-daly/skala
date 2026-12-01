@@ -2,11 +2,53 @@
 
 Updated 2026-12-01.
 
-The active bench sketch now uses **Serial1 on Arduino D0/D1 at 115200 baud, 8N1**. See the [UART release and wiring guide](releases/2026-12-01-uart1/README.md) for the distinction between factory flashing pins and runtime pins, build details, and validation scope. The original USB application source and binary remain in the recovery directory.
+The active bench sketch now uses **Serial1 on Arduino D0/D1 at 115200 baud, 8N1**. See the [UART release and wiring guide](releases/2026-12-01-uart1-imu/README.md) for the distinction between factory flashing pins and runtime pins, build details, and validation scope. The original USB application source and binary remain in the recovery directory.
 
-Local control for the current two-fixed-track robot remains incomplete. The [button/stop and motor-inventory bench sketch](opencr_button_bench/opencr_button_bench.ino), its inventory header, and a previously uploaded binary were recovered from the Pi checkout on 2026-12-01. See the [recovery evidence and limitations](recovered/2026-12-01/README.md). This is bench firmware, not a qualified drive controller or UART transport implementation. The earlier OpenCR baseline controlled these same motors in a TurtleBot3. Preserve available firmware/configuration evidence; do not assume the board is blank or reset its motors as an inventory step. Skala is leaving the TurtleBot3 application stack behind. Reuse suitable OpenCR/DYNAMIXEL/IMU code where it helps implement Skala's contract, without making TurtleBot3 host packages or launches a requirement.
+Local control for the current two-fixed-track robot remains incomplete. The [button/stop and motor-inventory bench sketch](opencr_button_bench/opencr_button_bench.ino), its inventory header, and a previously uploaded binary were recovered from the Pi checkout on 2026-12-01. See the [recovery evidence and limitations](recovered/2026-12-01/README.md). This is bench firmware, not a qualified drive controller. The earlier OpenCR baseline controlled these same motors in a TurtleBot3. Preserve available firmware/configuration evidence; do not assume the board is blank or reset its motors as an inventory step. Skala is leaving the TurtleBot3 application stack behind. Reuse suitable OpenCR/DYNAMIXEL/IMU code where it helps implement Skala's contract, without making TurtleBot3 host packages or launches a requirement.
 
 Motor-bus passthrough through the earlier TurtleBot3 firmware was **untested**. The earlier source review did not find forwarding code, which is narrower than proving that DYNAMIXEL Wizard cannot reach the motors. The recovered Skala sketch instead implements addressed inventory reads through its USB command interface. See [motor access before firmware replacement](../../docs/assembly/commissioning-procedures.md#motor-access-before-firmware-replacement) for the historical baseline procedure.
+
+## Historical USB commissioning before recovery
+
+These retained results describe the earlier USB firmware and connection, not the current UART wiring. The December 1 release above supersedes their transport and power instructions; USB on the damaged board remains unavailable.
+
+USB baseline recorded 2026-11-27 on the Jazzy Pi. USB `0483:5740` enumerated as `/dev/ttyACM0` with a ROBOTIS OpenCR link under `/dev/serial/by-id/`. A DYNAMIXEL Protocol 2.0 read at 1 Mbps from ID 200 returned model `0x5000`, model information `1`, and firmware byte `5`. PCB revision is unknown. The Pi retains `~/turtlebot3_ws/opencr_update.tar.bz2` and the extracted `released_0.2.1.txt` marker. The archive is a recovery candidate. Its SHA-256 is `df13eba4e915c6ab4ed225329c8a02ebd69cd5655675e9d60f72214c4d029518`.
+
+The earlier USB button bench sketch was built with OpenCR core 1.5.3 and Arm GNU Toolchain 13.3.Rel1. The ROBOTIS loader identified `OpenCR R1.0` and verified the application upload by CRC. The original application's flash readback failed before upload. The sketch reports `bench disarmed` over USB, uses active-high SW1 to latch a simulated stop, and accepts SW2 as acknowledgment after SW1 is released. Bench use requires USB power only, with drive battery and motors disconnected.
+
+The physical button test confirmed over USB that SW1 latched the simulated stop, releasing SW1 left it latched, and pressing SW2 cleared it. The sketch reported disarmed throughout.
+
+### D8 switch bench check
+
+The D8-enabled build was installed during the earlier USB commissioning. The loader verified flash CRC `670E32`. With USB, the drive battery and the motors disconnected, verify continuity across the loose switch in both positions. Connect the switch between Arduino D8 and an OpenCR GND. On the Rev H schematic, D8 is pin 10 of the ten-position Arduino header JP1, at the end next to D9. Confirm the position against the board markings or the [ROBOTIS header diagram](https://emanual.robotis.com/docs/en/parts/controller/opencr10/#arduino-connector).
+
+After the D8 build is uploaded and the board is powered by USB only, check the status over USB at 115200 baud.
+
+| Action | Expected status |
+| --- | --- |
+| Start with the switch open | `d8=open`, `simulated_stop=latched` |
+| Close the switch | `d8=closed`, stop remains latched |
+| Press and release SW2 | Stop clears |
+| Open the switch again | Stop latches |
+| Press SW2 while the switch is open | Stop remains latched |
+
+Every line should report `bench disarmed`. This check exercises the D8 input and simulated latch. The relay and drive-power cutoff are a separate bench test.
+
+The wired switch passed the USB bench sequence. Opening it latched the stop, closing it left the stop latched, and SW2 cleared the latch with D8 closed. An earlier check confirmed that SW2 leaves the latch set while D8 reads open. The board reported `bench disarmed` throughout.
+
+### D7 output bench check
+
+The earlier sketch added a D7 output check. Use USB power and measure D7 relative to GND with the relay, battery, and motors disconnected. The serial interface accepts newline-terminated `ARM`, `KEEPALIVE`, and `DISARM` at 115200 baud. Start with D7 low. With the switch closed and any stop latch acknowledged with SW2, send `ARM` and send `KEEPALIVE` every 50 ms to hold D7 high. Opening D8 or pausing the commands for 250 ms must drop D7 low and latch the stop. Closing D8 and pressing SW2 clears the latch with D7 still low. A fresh `ARM` is required to raise D7 again. `DISARM` should also return D7 low.
+
+The D7 build was uploaded with flash CRC `681EFE`. USB status showed startup disarmed with D7 low, arming with D8 closed, remaining armed during keepalives, and disarming with the stop latched when the keepalives ended. An additional `ARM` while latched left D7 low. Opening the temporary D8 switch during a Pi-driven arm test also produced `disarmed`, `d7=low`, and `simulated_stop=latched`. The actual D7 voltage and relay cutoff still need bench measurements.
+
+### XL430 inventory through OpenCR
+
+The inventory build adds addressed DYNAMIXEL reads at 1 Mbps for one connected XL430. Its Pi command is `/usr/bin/python3 software/talos/opencr_usb.py inventory --id 1` or `--id 2`. The command verifies firmware support before arming, maintains the USB heartbeat during the read, and requests disarm on exit. Motor bus power is enabled only for the inventory request. It can be cut by the independent physical stop. The firmware sends no DYNAMIXEL register writes.
+
+Use the inventory build with the current-limited bench supply, its output cutoff within reach, and only one connected motor. A detached motor should be secured. If the track stays fitted, support the chassis so the track cannot touch the work surface and keep hands and cables clear. The XL430 can be configured to enable torque at startup even during a read-only test. The inventory build was uploaded with flash CRC `C0890A` and advertised inventory support over USB while disarmed. Both motors were unplugged for this verification.
+
+For the battery-input route, the retained [Rev H power schematic](../../cad/vendor/robotis/opencr_rev_h_schematic.pdf) shows the OpenCR's J14 as a male Deans connector, pin 2 positive and pin 1 return. Check that the owned board matches, then verify the polarity and open-circuit voltage on the bench lead before mating the connectors. Switch the supply output off before connecting the lead. Use a mating female pigtail with covered terminals at the board end.
 
 The [S1 software contract](../../docs/assembly/s1-system-plan.md#software-and-data-endpoint) owns requirements: USB device mode; startup disarmed; two identified XL430 velocity channels; command-age timeout separate from the DXL bus watchdog; relay arm/stop input; IMU and motor telemetry; latched fault recovery. D7/D8 are proposed relay/stop pins, D6/D9 reserved head PWM, pending header/timer verification.
 

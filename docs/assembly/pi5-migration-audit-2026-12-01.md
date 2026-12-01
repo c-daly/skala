@@ -28,7 +28,7 @@ Repository source: `scripts/skala-camera`. Installed standalone path on the Pi: 
 
 Pi 5 uses the packaged library and PiSP IPA; Pi 4 retains the custom prefix if present. The packaged proxy is under `/opt/ros/jazzy/lib/libcamera`, unlike the old custom build's `libexec/libcamera`. Shell syntax checks passed. The camera component resolves libcamera and libpisp under `/opt/ros/jazzy`; the hardware-disconnected smoke test throws `no cameras available`. This confirms startup/library loading, not capture.
 
-The Pi checkout contains newer commits and uncommitted commissioning tools than the workstation checkout. It was inspected but not reset, pulled, overwritten or merged. The standalone launcher was backed up before replacement.
+At audit time, the Pi checkout contained newer commits and uncommitted commissioning tools than the workstation checkout. The audit preserved that checkout and backed up the standalone launcher before replacement. The subsequent December 1 check-in reconciles both histories while retaining the tested post-damage UART firmware as the current application and preserving the earlier USB commissioning evidence.
 
 ## Wireless repair handoff
 
