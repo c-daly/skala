@@ -44,6 +44,8 @@ def main(argv=None):
         export_current()
         from export_sensors_s1 import main as export_sensors
         export_sensors()
+        from camera_yoke_top_load import main as export_top_load_yoke
+        export_top_load_yoke()
         return
     unknown = set(args.parts) - set(PARTS)
     if unknown:

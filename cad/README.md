@@ -96,6 +96,17 @@ The dev dependencies include manifold3d for mesh comparisons. The exporter check
 | module.svg, base_top.svg | Module and installed lower-base views |
 | REVIEW_STATUS.json | Results, limitations and source hashes |
 
+## Top-loading P14 for the side-exit MG90S
+
+Print one [P14 yoke](out/stl/camera_yoke_top_load_s1.stl) and one [removable crossbar](out/stl/camera_yoke_top_load_bar_s1.stl) at 100% scale in the supplied orientations. The yoke sits on its floor and the bar sits on its broad outside face. Use the project's 0.20 mm layer and six-wall first-fit profile. Reuse P13, P15, P16 and the servo hardware. The crossbar takes **two additional M2×10 screws, four small M2 washers (0.5 mm thick) and two M2 plain nuts**. The [yoke STEP](out/step/camera_yoke_top_load_s1.step) and [crossbar STEP](out/step/camera_yoke_top_load_bar_s1.step) are also available.
+
+1. With power off and the cradle out, attach P14 to the pan horn following [§10C.2](../docs/assembly/p0-assembly.md#10c2-join-the-swivel-to-the-pan-servo). Leave the crossbar off. Seat the two servo-flange nuts in the lower pair of recesses on the outside of the slotted wall. A strip of tape across each nut can hold it during fitting. Keep the channel clear.
+2. Hold the MG90S above the open channel with its mounting tabs just inside the wall and the lead hanging outside. The shaft points toward the opposite upright. Sight across to its pivot hole to choose the correct orientation of the offset shaft. Lower the servo vertically between the posts. Both tabs should lie flat and their holes should line up with the lower pair of holes. Insert an M2×10 screw and washer through each tab and wall into its nut. Remove any tape. If either tab sits proud or the lead is pinched, lift the servo out before tightening.
+3. From outside, place the bar across the tops of the posts with the raised tongue in the gap. Put an M2×10 screw and washer through each upper hole from inside, then fit a washer and plain nut outside. Snug both. Check that the lead clears the bar and screws.
+4. Fit the P15 horn, pivot bush and camera using [§10C.3, steps 2–6](../docs/assembly/p0-assembly.md#10c3-fit-the-tilt-mechanism-and-camera). Check horn retention, free pivot movement and cable slack on the assembled head before powering it.
+
+Regenerate just this pair with `uv run --frozen cad/camera_yoke_top_load.py`. The normal CAD build also exports them. The channel is 24.0 mm wide for the nominal 22.8 mm case. The generator checks a continuous vertical insertion envelope, seated crossbar clearance, crossbar screw passages, P15 clearance at one-degree intervals from −45° to +30°, and each exported mesh. The lead check assumes it stays outside the wall. Fit of the owned servo, print tolerances and crossbar strength still need a physical check.
+
 ## Existing files and evidence
 
 The printed IDs and filenames are fixed by `print_parts.json`: P1 Track carrier `track_carrier_s1.stl`, P2 Fixed bracket `fixed_bracket_s1.stl`, P3 Tip hub `tip_hub_p0.stl`, P4 Hub spacer `hub_spacer_p0.stl`, P5 Chassis `chassis_p0.stl`, P6 Upper deck `deck_p0.stl`, P7 Drive-lead restraint `drive_lead_restraint_s1.stl`, P8 Idler bearing cap `idler_bearing_cap_s1.stl`, P9 OpenCR adapter `opencr_adapter_s1.stl`, and P10 Pi 4B adapter `pi4_adapter_s1.stl`. F1/F2 are test pieces. The guide and BOM link all twelve files, including retained files, inside the vault. Vault preparation rejects a missing ID/name/filename mapping in either document.
