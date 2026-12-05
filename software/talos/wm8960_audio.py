@@ -8,6 +8,12 @@ from array import array
 import rclpy
 from foxglove_msgs.msg import RawAudio
 from rclpy.qos import qos_profile_sensor_data
+from std_msgs.msg import Float64MultiArray, MultiArrayDimension
+
+try:
+    from .audio_metrics import FIELDS, summarize
+except ImportError:
+    from audio_metrics import FIELDS, summarize
 
 
 SAMPLE_RATE = 16_000
@@ -21,6 +27,7 @@ def main() -> int:
     rclpy.init()
     node = rclpy.create_node("skala_wm8960_audio")
     publisher = node.create_publisher(RawAudio, "/audio/raw", qos_profile_sensor_data)
+    metrics = node.create_publisher(Float64MultiArray, "/audio/metrics", qos_profile_sensor_data)
     device = os.environ.get("AUDIO_DEVICE", "plughw:CARD=wm8960soundcard,DEV=0")
     command = [
         "arecord", "-q", "-D", device, "-t", "raw", "-f", "S16_LE",
@@ -31,6 +38,7 @@ def main() -> int:
     try:
         with subprocess.Popen(command, stdout=subprocess.PIPE) as capture:
             next_start_ns = None
+            window = bytearray()
             try:
                 while rclpy.ok():
                     data = capture.stdout.read(BLOCK_BYTES)
@@ -53,6 +61,15 @@ def main() -> int:
                     message.timestamp.sec, message.timestamp.nanosec = divmod(next_start_ns, 1_000_000_000)
                     publisher.publish(message)
                     next_start_ns += BLOCK_NS
+                    window.extend(data)
+                    if len(window) >= BLOCK_BYTES * 10:
+                        lag_ms = (node.get_clock().now().nanoseconds - next_start_ns) / 1e6
+                        summary = Float64MultiArray(data=summarize(window, lag_ms))
+                        summary.layout.dim = [MultiArrayDimension(
+                            label=",".join(FIELDS), size=len(FIELDS), stride=len(FIELDS),
+                        )]
+                        metrics.publish(summary)
+                        window.clear()
             finally:
                 if capture.poll() is None:
                     capture.terminate()

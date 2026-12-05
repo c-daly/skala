@@ -19,8 +19,8 @@
       },
       "cameraState": {
         "perspective": false,
-        "distance": 6,
-        "phi": 0,
+        "distance": 8.362406704383465,
+        "phi": 0.00005729577951308232,
         "thetaOffset": 0,
         "targetOffset": [
           0,
@@ -113,12 +113,12 @@
     },
     "RawMessages!robot_diagnostics": {
       "topicPath": "/diagnostics",
-      "defaultExpanded": true,
+      "defaultExpanded": false,
       "foxglovePanelTitle": "Device diagnostics"
     },
     "RawMessages!robot_health": {
       "topicPath": "/foxglove_bridge/sysinfo",
-      "defaultExpanded": true,
+      "defaultExpanded": false,
       "foxglovePanelTitle": "Pi resources"
     },
     "RosOut!robot_logs": {
@@ -134,8 +134,113 @@
       "showSourceLocation": false,
       "foxglovePanelTitle": "ROS logs"
     },
+    "Audio!robot_audio": {
+      "topic": "/audio/raw",
+      "volume": 0.25,
+      "slidingViewWidth": 10,
+      "foxglovePanelTitle": "Stereo microphone"
+    },
+    "Plot!audio_level": {
+      "paths": [
+        {
+          "value": "/audio/metrics.data[0]",
+          "label": "Left RMS",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/audio/metrics.data[1]",
+          "label": "Right RMS",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/audio/metrics.data[2]",
+          "label": "Left peak",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/audio/metrics.data[3]",
+          "label": "Right peak",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "xAxisVal": "timestamp",
+      "showLegend": true,
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "legendDisplay": "top",
+      "isSynced": true,
+      "foxglovePanelTitle": "Audio RMS and peak (dBFS; silence floor −96)",
+      "maxYValue": 0
+    },
+    "Plot!audio_clip": {
+      "paths": [
+        {
+          "value": "/audio/metrics.data[4]",
+          "label": "Left",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/audio/metrics.data[5]",
+          "label": "Right",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "xAxisVal": "timestamp",
+      "showLegend": true,
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "legendDisplay": "top",
+      "isSynced": true,
+      "foxglovePanelTitle": "PCM rail clipping (fraction of samples)",
+      "minYValue": 0,
+      "maxYValue": 1
+    },
+    "Plot!audio_lag": {
+      "paths": [
+        {
+          "value": "/audio/metrics.data[7]",
+          "label": "Estimated lag",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "xAxisVal": "timestamp",
+      "showLegend": true,
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "legendDisplay": "top",
+      "isSynced": true,
+      "foxglovePanelTitle": "Audio delivery lag vs estimated sample clock (ms)"
+    },
+    "RawMessages!audio_format": {
+      "topicPath": "/audio/raw",
+      "defaultExpanded": false,
+      "foxglovePanelTitle": "Audio format and timestamp (expand fields)"
+    },
+    "RawMessages!camera_calibration": {
+      "topicPath": "/camera/camera_info",
+      "defaultExpanded": true,
+      "foxglovePanelTitle": "Camera calibration and frame timestamp"
+    },
+    "RawMessages!scan_metadata": {
+      "topicPath": "/scan",
+      "defaultExpanded": false,
+      "foxglovePanelTitle": "LiDAR frame, timing and range limits"
+    },
+    "Markdown!training_readiness": {
+      "fontSize": 14,
+      "renderMode": "static",
+      "foxglovePanelTitle": "Training capture readiness",
+      "markdown": "## What this dashboard can establish\n\n**Audio:** waveform, per-channel RMS/peak and PCM rail clipping. Metrics use 200 ms windows; dBFS is digital level, not sound-pressure level. Silence is displayed at −96 dBFS. Metrics require the updated microphone publisher.\n\n**Capture quality:** inspect sample format, timestamps, camera calibration and LiDAR frame/timing metadata. Audio delivery lag uses an estimated sample clock. It cannot establish hardware synchronization with the camera. A flat trace may be stale: check Topics for incoming messages.\n\n**Missing streams:** empty panels mean unavailable data, never zero motion or healthy hardware. The Pi publishes raw OpenCR accelerometer/gyro counts and status diagnostics to ROS. IMU polling targets 20 Hz (approximately 17.7 Hz measured) while disarmed and pauses while armed. Calibrated acceleration and bias-corrected gyro counts are available. ROS odometry, applied actions and motor-state publishers are still missing.\n\n## Before collecting training episodes\n\n1. Record original sensor topics and their timestamps, camera calibration, transforms and diagnostics to MCAP. This layout does not start or save a recording.\n2. Include requested actions, applied actions, control mode, stop/fault transitions, measured motion and head pose once those publishers exist. A command alone is not evidence of movement.\n3. Save an episode ID, task, start/end, outcome, firmware/software revisions and calibration identifiers with each capture.\n4. Replay the saved file; inspect topic coverage, rate gaps, clipping and cross-sensor timing before accepting the episode.\n5. Keep training and evaluation episodes separate. Identify simulation versus physical captures; keep simulator ground truth explicitly identified.\n\n**Available recorder:** the simulation has bounded MCAP start/stop services. It is not a physical-robot recorder and does not currently include microphone audio.\n\n**Next instrumentation:** physical ROS action/state bridge, continuous calibrated IMU telemetry, timestamped stop events, per-topic freshness/dropout statistics and physical episode recording. These are not claimed by this layout."
+    },
     "Tab!robot": {
-      "activeTabIdx": 0,
+      "activeTabIdx": 2,
       "tabs": [
         {
           "title": "Robot sensors",
@@ -159,8 +264,190 @@
             },
             "splitPercentage": 55
           }
+        },
+        {
+          "title": "IMU",
+          "layout": {
+            "direction": "row",
+            "first": {
+              "direction": "column",
+              "first": "Plot!imu_accel",
+              "second": "Plot!imu_gyro",
+              "splitPercentage": 50
+            },
+            "second": {
+              "direction": "column",
+              "first": "Markdown!imu_scope",
+              "second": "DiagnosticStatusPanel!imu_status",
+              "splitPercentage": 50
+            },
+            "splitPercentage": 65
+          }
+        },
+        {
+          "title": "Pi health",
+          "layout": {
+            "direction": "row",
+            "first": {
+              "direction": "column",
+              "first": "Plot!pi_temperature",
+              "second": "Plot!pi_wifi",
+              "splitPercentage": 50
+            },
+            "second": "DiagnosticStatusPanel!pi_health",
+            "splitPercentage": 60
+          }
+        },
+        {
+          "title": "Audio",
+          "layout": {
+            "direction": "column",
+            "first": "Audio!robot_audio",
+            "second": {
+              "direction": "row",
+              "first": "Plot!audio_level",
+              "second": "Plot!audio_clip",
+              "splitPercentage": 50
+            },
+            "splitPercentage": 55
+          }
+        },
+        {
+          "title": "Capture quality",
+          "layout": {
+            "direction": "row",
+            "first": {
+              "direction": "column",
+              "first": "Plot!audio_lag",
+              "second": "RawMessages!audio_format",
+              "splitPercentage": 50
+            },
+            "second": {
+              "direction": "column",
+              "first": "RawMessages!camera_calibration",
+              "second": "RawMessages!scan_metadata",
+              "splitPercentage": 50
+            },
+            "splitPercentage": 50
+          }
+        },
+        {
+          "title": "Training readiness",
+          "layout": "Markdown!training_readiness"
         }
       ]
+    },
+    "Plot!imu_accel": {
+      "paths": [
+        {
+          "value": "/opencr/imu/accel_mps2.vector.x",
+          "label": "X",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/opencr/imu/accel_mps2.vector.y",
+          "label": "Y",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/opencr/imu/accel_mps2.vector.z",
+          "label": "Z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "xAxisVal": "timestamp",
+      "showLegend": true,
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "legendDisplay": "top",
+      "isSynced": true,
+      "foxglovePanelTitle": "OpenCR calibrated acceleration (m/s²)"
+    },
+    "Plot!imu_gyro": {
+      "paths": [
+        {
+          "value": "/opencr/imu/gyro_bias_corrected_counts.vector.x",
+          "label": "X",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/opencr/imu/gyro_bias_corrected_counts.vector.y",
+          "label": "Y",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/opencr/imu/gyro_bias_corrected_counts.vector.z",
+          "label": "Z",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "xAxisVal": "timestamp",
+      "showLegend": true,
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "legendDisplay": "top",
+      "isSynced": true,
+      "foxglovePanelTitle": "OpenCR bias-corrected gyroscope (counts)"
+    },
+    "Markdown!imu_scope": {
+      "fontSize": 14,
+      "renderMode": "static",
+      "foxglovePanelTitle": "IMU interpretation",
+      "markdown": "## OpenCR bench IMU\n\nAccelerometer bias/scale calibration is applied; acceleration is in **m/s²**. Gyroscope bias is corrected, but values remain **sensor counts**, not rad/s. No orientation estimate is published. Raw vector topics remain available.\n\nThe Pi requests samples with a **20 Hz target**. A 2026-12-03 live check measured approximately **17.7 Hz** (50–60 ms intervals). Samples are stamped when the UART reply arrives; plots use Foxglove receipt time.\n\nSampling still pauses while armed. Check OpenCR diagnostics for stale data or `paused while armed`.\n\nContinuous sampling during operation remains a low-priority TODO. Gyro physical-unit conversion, acquisition timing and frame alignment still require qualification."
+    },
+    "Plot!pi_temperature": {
+      "paths": [
+        {
+          "value": "/pi/cpu_temperature.temperature",
+          "label": "CPU",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "xAxisVal": "timestamp",
+      "showLegend": true,
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "legendDisplay": "top",
+      "isSynced": true,
+      "foxglovePanelTitle": "Pi CPU temperature (°C)"
+    },
+    "Plot!pi_wifi": {
+      "paths": [
+        {
+          "value": "/pi/wifi_signal_dbm.data",
+          "label": "wlan0",
+          "enabled": true,
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "xAxisVal": "timestamp",
+      "showLegend": true,
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "legendDisplay": "top",
+      "isSynced": true,
+      "foxglovePanelTitle": "Pi Wi-Fi signal (dBm)"
+    },
+    "DiagnosticStatusPanel!imu_status": {
+      "topicToRender": "/diagnostics",
+      "selectedHardwareId": "/dev/serial/by-path/platform-xhci-hcd.1-usb-0:2:1.0-port0",
+      "selectedName": "OpenCR status",
+      "secondsUntilStale": 5,
+      "foxglovePanelTitle": "OpenCR status and IMU freshness"
+    },
+    "DiagnosticStatusPanel!pi_health": {
+      "topicToRender": "/diagnostics",
+      "selectedHardwareId": "raspberry-pi",
+      "selectedName": "Pi health",
+      "secondsUntilStale": 5,
+      "foxglovePanelTitle": "Pi load, memory and storage"
     }
   },
   "layout": "Tab!robot",

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -eo pipefail
+
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+source "$repo/config/robot/ros-env.bash"
+
+# The LiDAR CP2102 has the same USB ID and serial number as the OpenCR adapter.
+port=${OPENCR_PORT:-/dev/serial/by-path/platform-xhci-hcd.1-usb-0:2:1.0-port0}
+exec /usr/bin/python3 "$repo/software/talos/robot_telemetry.py" --port "$port"

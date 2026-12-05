@@ -40,9 +40,9 @@ class OpenCR:
         self.connection = connection
         self.partial_line = b""
 
-    def read_line(self) -> bytes | None:
+    def read_line(self, timeout: float = 0.02) -> bytes | None:
         if b"\n" not in self.partial_line:
-            readable, _, _ = select.select([self.connection], [], [], 0.02)
+            readable, _, _ = select.select([self.connection], [], [], timeout)
             if not readable:
                 return None
             self.partial_line += self.connection.read(256)

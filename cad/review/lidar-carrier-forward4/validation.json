@@ -1,0 +1,41 @@
+{
+  "lidar_interface_carrier_forward4": {
+    "closed_single_solid": true,
+    "triangles": 1108,
+    "mesh_volume_mm3": 4645.661,
+    "max_zero_snap_mm": 0.0,
+    "bounds_mm": [
+      28.0,
+      60.0,
+      3.0
+    ]
+  },
+  "lidar_bridge_forward4": {
+    "closed_single_solid": true,
+    "triangles": 5192,
+    "mesh_volume_mm3": 49007.8,
+    "max_zero_snap_mm": 0.0,
+    "bounds_mm": [
+      116.0,
+      136.0,
+      4.0
+    ]
+  },
+  "suspension": {
+    "forward_shift_mm": 4.0,
+    "robot_frame_centres_mm": [
+      [
+        -40.0,
+        -24
+      ],
+      [
+        -40.0,
+        24
+      ]
+    ],
+    "hole_diameter_mm": 2.7,
+    "spacing_mm": 48,
+    "scanner_column_conservative_clearance_mm": 0.7470009357902234,
+    "usb_plug_clearance": "Unverified: actual plug envelope not measured"
+  }
+}
