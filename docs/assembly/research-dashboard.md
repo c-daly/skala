@@ -1,5 +1,7 @@
 # Research telemetry dashboard
 
+**IMU source change, 2026-12-08.** The saved layout’s `/opencr/imu/*` panels display telemetry from the former OpenCR. The selected Adafruit BNO085 needs a publisher and verified frame and units before the dashboard can show its readings.
+
 Import `config/robot/foxglove-skala-robot.json` into Foxglove. The workstation
 layout is named **Skala research telemetry** and uses the existing SSH connection at
 `ws://127.0.0.1:18767`. The original layout remains available.

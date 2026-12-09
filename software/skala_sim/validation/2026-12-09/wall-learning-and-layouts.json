@@ -1,0 +1,231 @@
+{
+  "training": {
+    "method": "Cross-entropy method with RGB image contrast and previous action",
+    "episodes_per_seed": 1152,
+    "training_seed": 500,
+    "evaluation_seed": 418391,
+    "evaluation_episodes_per_start_type": 100,
+    "evaluation_random_moves": false,
+    "wall_start_scenes_per_six_matched_training_scenes": 2,
+    "per_seed": [
+      {
+        "seed": 91317,
+        "floor": 0.05,
+        "wall": 87,
+        "center": 98
+      },
+      {
+        "seed": 91317,
+        "floor": 0.1,
+        "wall": 83,
+        "center": 82
+      },
+      {
+        "seed": 91317,
+        "floor": 0.15,
+        "wall": 97,
+        "center": 100
+      },
+      {
+        "seed": 7031,
+        "floor": 0.05,
+        "wall": 57,
+        "center": 53
+      },
+      {
+        "seed": 7031,
+        "floor": 0.1,
+        "wall": 94,
+        "center": 100
+      },
+      {
+        "seed": 7031,
+        "floor": 0.15,
+        "wall": 58,
+        "center": 62
+      },
+      {
+        "seed": 20903,
+        "floor": 0.05,
+        "wall": 97,
+        "center": 97
+      },
+      {
+        "seed": 20903,
+        "floor": 0.1,
+        "wall": 98,
+        "center": 100
+      },
+      {
+        "seed": 20903,
+        "floor": 0.15,
+        "wall": 36,
+        "center": 49
+      }
+    ],
+    "selected_epsilon_floor": 0.1,
+    "frozen_gazebo_wall_trials": [
+      {
+        "seed": 91317,
+        "start": {
+          "x": 2.7699999996755746,
+          "y": -2.580000000173881,
+          "yaw": 0.4929767680708166,
+          "heading": 0.4929767680708166
+        },
+        "marker": [
+          1.5,
+          -2.3
+        ],
+        "outcome": "Timed out",
+        "moves": 160,
+        "exploration_draws": 0,
+        "last_observed_pose": {
+          "x": 2.7650016522100738,
+          "y": -1.6503897388806885,
+          "heading": 0.5947630731688541
+        }
+      },
+      {
+        "seed": 20903,
+        "start": {
+          "x": 2.7699999996905498,
+          "y": -2.5800000001664194,
+          "yaw": 0.4929767680812768,
+          "heading": 0.4929767680812768
+        },
+        "marker": [
+          1.5,
+          -2.3
+        ],
+        "outcome": "Arrived",
+        "moves": 100,
+        "exploration_draws": 0,
+        "last_observed_pose": {
+          "x": 1.5865529857332548,
+          "y": -2.2617443214122512,
+          "heading": 2.9077462012282034
+        }
+      }
+    ]
+  },
+  "interactive_trials": {
+    "kinematic": {
+      "backend": "kinematic",
+      "target_m": [
+        0,
+        1.2
+      ],
+      "results_newest_first": [
+        {
+          "layout": "Generated floor \u00b7 2126239995 \u00b7 Kinematic",
+          "outcome": "Timed out",
+          "moves": 160
+        },
+        {
+          "layout": "Generated floor \u00b7 2329219229 \u00b7 Kinematic",
+          "outcome": "Timed out",
+          "moves": 160
+        }
+      ],
+      "reset_after_both_timeouts": true
+    },
+    "gazebo": {
+      "backend": "gazebo",
+      "target_m": [
+        0,
+        1.2
+      ],
+      "results_newest_first": [
+        {
+          "layout": "Generated floor \u00b7 1677026381 \u00b7 Gazebo",
+          "outcome": "Timed out",
+          "moves": 3
+        },
+        {
+          "layout": "Generated floor \u00b7 2333093714 \u00b7 Gazebo",
+          "outcome": "Timed out",
+          "moves": 3
+        }
+      ],
+      "reset_after_both_timeouts": true
+    },
+    "gazebo_test_move_limit": 3,
+    "production_move_limit": 160,
+    "auto_continue_disabled_during_second_trial": true,
+    "saved_layout_names": [
+      "open",
+      "doorway",
+      "offset"
+    ],
+    "selected_layouts_reloaded_on_port_18773": [
+      "open",
+      "doorway",
+      "offset",
+      "generated"
+    ],
+    "preserved_checkpoint_moves_across_reloads": 731
+  },
+  "normal_exploration_panel": [
+    {
+      "input": "rgb",
+      "seed": 91317,
+      "arrivals_per_100": {
+        "open": 63,
+        "doorway": 46,
+        "offset": 37
+      },
+      "blank_camera_arrivals_per_100": 0
+    },
+    {
+      "input": "rgb",
+      "seed": 7031,
+      "arrivals_per_100": {
+        "open": 99,
+        "doorway": 76,
+        "offset": 70
+      },
+      "blank_camera_arrivals_per_100": 0
+    },
+    {
+      "input": "rgb",
+      "seed": 20903,
+      "arrivals_per_100": {
+        "open": 97,
+        "doorway": 75,
+        "offset": 70
+      },
+      "blank_camera_arrivals_per_100": 0
+    },
+    {
+      "input": "gray",
+      "seed": 91317,
+      "arrivals_per_100": {
+        "open": 83,
+        "doorway": 56,
+        "offset": 49
+      },
+      "blank_camera_arrivals_per_100": 0
+    },
+    {
+      "input": "gray",
+      "seed": 7031,
+      "arrivals_per_100": {
+        "open": 50,
+        "doorway": 34,
+        "offset": 37
+      },
+      "blank_camera_arrivals_per_100": 1
+    },
+    {
+      "input": "gray",
+      "seed": 20903,
+      "arrivals_per_100": {
+        "open": 24,
+        "doorway": 18,
+        "offset": 18
+      },
+      "blank_camera_arrivals_per_100": 3
+    }
+  ]
+}

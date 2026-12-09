@@ -1,0 +1,66 @@
+{
+  "environment": "Planar simulation; known initial pose and layout; lidar-matched odometry",
+  "motionTraining": "20 open-floor episodes, frozen; scope records whether programmed scan-derived routing was enabled",
+  "panels": [
+    {
+      "scenario": "doorway",
+      "unassistedCrossing": {
+        "arrived": false,
+        "actualDistance": 1.3375,
+        "estimatedDistance": 1.316504141923032,
+        "steps": 160,
+        "contacts": 158,
+        "localizationError": 0.3387678548452828,
+        "rawOdometryError": 5.783832867277905
+      },
+      "guidedCrossing": {
+        "arrived": true,
+        "actualDistance": 0.07354084173358262,
+        "estimatedDistance": 0.07368914605068927,
+        "steps": 42,
+        "contacts": 0,
+        "localizationError": 0.0007398249773898089,
+        "rawOdometryError": 0.8740350866112405
+      },
+      "guidedHeldOut": {
+        "firstSeed": 201,
+        "trials": 16,
+        "reportedArrivals": 14,
+        "actualArrivals": 14,
+        "contactAttempts": 108,
+        "meanTerminalPositionErrorM": 0.007533071277830136,
+        "meanTerminalOdometryErrorM": 2.414515074574624
+      }
+    },
+    {
+      "scenario": "offset",
+      "unassistedCrossing": {
+        "arrived": false,
+        "actualDistance": 0.9750000000000003,
+        "estimatedDistance": 0.92106123705172,
+        "steps": 160,
+        "contacts": 154,
+        "localizationError": 0.1723552479495265,
+        "rawOdometryError": 6.024445815661081
+      },
+      "guidedCrossing": {
+        "arrived": true,
+        "actualDistance": 0.08713931838307228,
+        "estimatedDistance": 0.08681489429652357,
+        "steps": 42,
+        "contacts": 0,
+        "localizationError": 0.0015317248776276526,
+        "rawOdometryError": 0.7620562809231699
+      },
+      "guidedHeldOut": {
+        "firstSeed": 201,
+        "trials": 16,
+        "reportedArrivals": 12,
+        "actualArrivals": 12,
+        "contactAttempts": 130,
+        "meanTerminalPositionErrorM": 0.0023484304070167626,
+        "meanTerminalOdometryErrorM": 2.482718469493145
+      }
+    }
+  ]
+}

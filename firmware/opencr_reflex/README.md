@@ -1,5 +1,7 @@
 # opencr_reflex
 
+**Historical firmware as of 2026-12-08.** The OpenCR failed. This directory preserves the firmware and bench results for that board. The replacement build uses OpenRB for motor control and a separate Adafruit BNO085 for the IMU. [Controller and IMU decision](../../docs/assembly/s1-system-plan.md#motor-controller-and-imu-change)
+
 Updated 2026-12-01.
 
 The active bench sketch now uses **Serial1 on Arduino D0/D1 at 115200 baud, 8N1**. See the [UART release and wiring guide](releases/2026-12-01-uart1-imu/README.md) for the distinction between factory flashing pins and runtime pins, build details, and validation scope. The original USB application source and binary remain in the recovery directory.

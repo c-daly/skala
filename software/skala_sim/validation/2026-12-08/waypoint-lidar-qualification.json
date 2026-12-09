@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "scope": "Registration of Gazebo and kinematic obstacle-world scan hits during motion, track slip, and reacquisition on a known map.",
+  "physical_robot_tested": false,
+  "source_sha256": {
+    "software/skala_sim/gym/scenarios.mjs": "13dd423e0abd7201f83f2dccf44a705e0b72e2271f4c96b757b03148700b1e11",
+    "software/skala_sim/gym/engine.mjs": "586d75cdcd9b55822b87e021b0cd28ef87cb2de8c013eaae0846b254e57d9dc8",
+    "software/skala_sim/gym/app.mjs": "7d5fdcc7e0d68abce394578da51908cf923aeb64d3c186bc2f3775da3762c6d7",
+    "software/skala_sim/gym/index.html": "dc81f6bab74210fc9425e22b5fd7ae6619a09ac4d44b302887cc92cb2938ba79",
+    "software/skala_sim/gym/gym.css": "f6fc2345ac25565af435668a54fcc2fcd0b32ff28ebbb5fe204b0aaf8b83c009",
+    "software/skala_sim/skala_sim/gym_bridge.py": "be484e145e55a1197cd64ce7a0572e04c12feb98c27ce05ea9a081c279632956",
+    "software/skala_sim/skala_sim/scan_sync.py": "4e024f1ece0adcef0db28b5d8a33458d37c8ae5951d6a4a14e43ea7199385ab7",
+    "software/skala_sim/tests/waypoint_localization.mjs": "2dabf6061bba6581dd6f077e657c28da691e2c801459425a0eb697ded5d8d2ca",
+    "software/skala_sim/tests/test_scan_sync.py": "b6c4b7e69edd3dbe800fd046f3dc8992a13440d294c6c1067f93768445c67f73",
+    "software/skala_sim/tests/waypoint_browser.cjs": "24a1c17b0766b970789d0962aa1d9d1ed78b5408a5b247e6f609c768fa85c3ae",
+    "software/skala_sim/tests/waypoint_gazebo_route.mjs": "ca9b894346e9e2fa3235b541dce1740533b8ac5c9c600545c38f6779a8106656"
+  },
+  "artifact_sha256": {
+    "software/skala_sim/validation/2026-12-08/waypoint-lidar-registration.json": "98d8465c3f75482e6c943e322ccc23f65e713bdb6688bbf97e8c99a2b1df17ae"
+  }
+}

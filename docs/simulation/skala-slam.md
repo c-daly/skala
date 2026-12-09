@@ -1,8 +1,138 @@
 # Skala SLAM simulation
 
-Updated 2026-11-27. This simulation assembles the **current S1 fixed-track CAD, U1/U2 sensor hardware and SH1 cut-back shell pieces** in Gazebo Harmonic, using ROS 2 Jazzy in the workstation Docker container. It represents the assembled CAD target; the physical robot's assembly and qualification remain separate.
+Updated 2026-12-09. This simulation assembles the **current S1 fixed-track CAD, U1/U2 sensor hardware and SH1 cut-back shell pieces** in Gazebo Harmonic, using ROS 2 Jazzy in the workstation Docker container. It represents the assembled CAD target; the physical robot's assembly and qualification remain separate.
 
 The first exercise is a visible LiDAR SLAM demonstration: drive Skala through a floorplan, watch its simulated A1 scan build a map in RViz, and inspect its camera feed. The room and robot assets are local; no downloaded Gazebo models or Pi connection are required.
+
+## Click-to-target movement training
+
+The Gazebo gym uses Skala’s tracked-vehicle physics in a six-metre-square arena. Each layout
+has a separate simulator, so selecting a different layout can leave the previous world in
+place. The following commands start individual worlds.
+
+| Layout | Launch | Page |
+| --- | --- | --- |
+| Open floor | `scripts/skala-sim gym-gazebo 2 open` | [Open floor](http://localhost:18768) |
+| Wall with doorway | `scripts/skala-sim gym-gazebo 1 doorway` | [Doorway](http://localhost:18771) |
+| Offset partitions | `scripts/skala-sim gym-gazebo 1 offset` | [Offset walls](http://localhost:18772) |
+| Generated obstacles | `scripts/skala-sim gym-gazebo 1 generated` | [Generated floor](http://localhost:18778) |
+
+The [marker gym](http://localhost:18773/?goal=marker) keeps its browser port and checkpoint when switching among running worlds. The layout name appears in the URL query. Each worker simulates its own floor and pose.
+
+The gym supports rates of 1, 2, 4 and 8 and reports the measured rate. Stop a foreground
+launch with Ctrl+C, or append `--detach` to keep a world running after the terminal closes.
+The launch command prints the corresponding Docker stop command.
+
+Click the map or enter X and Y to set a target. Each new attempt begins where Skala is.
+The click supplies the target coordinate. The open-floor baseline uses simulator pose.
+In the obstacle layouts the gym estimates pose by matching 36 lidar ranges to the known wall
+map. Gazebo pairs each scan with track odometry at its acquisition time. On page load the gym
+checks candidate poses across the room. During movement it checks the odometry prediction
+and allows for the body staying put while the tracks slip. An ambiguous scan leaves the
+position uncertain. The map fixes accepted hits at their acquisition positions. Amber shows
+the latest registered scan and blue shows earlier hits from up to 32 retained scans. Successive
+beams can sample different places along the same wall.
+
+This exercise measures localization and movement towards a supplied goal. The learner chooses signed track speeds for half a simulated second.
+Gazebo applies its drive and acceleration limits and reports the resulting motion.
+Each completed move earns its signed reduction in distance to the target, minus
+0.02 m for each active simulated second. For example, gaining 0.10 m in 0.50 s
+earns +0.09 m of reward. An equally long pivot in place earns −0.01 m. The
+learner looks one move ahead, so it can still choose a pivot that enables a
+productive next move. The kinematic model uses 0.50 s per command. Gazebo
+measures the time from the action request inside the simulator bridge through
+stopping and settling. Playback rate and operator pauses are outside this clock.
+Arrival is within 0.12 m of the target in the pose estimate, with a limit of 160 moves.
+The inspector shows each move’s starting state, track commands, resulting state,
+distance gained, time cost and net reward. Episode return sums those move rewards.
+Saved experience keeps older motion and distance observations. Timed observations
+supply mean net reward and estimates of action duration for choosing the next move.
+
+For fast practice, run `scripts/skala-sim gym` and open [the kinematic gym](http://localhost:18769).
+The speed selector goes up to 64×. **Practice 100 targets** trains on random starting poses
+and goals. Switch **Learn from moves** off to try new goals with the memory frozen.
+Batch practice displays sampled completed episodes during training and keeps the last one
+for inspection. The kinematic obstacle layouts use simulated beam measurements and biased
+odometry. Their collision checks use the robot footprint. On either backend the obstacle
+state includes nearby returns in four sectors. The optional programmed detour guide builds
+an occupancy grid from lidar returns and selects intermediate points around obstructions.
+The learner still chooses the track commands and receives reward against the final target.
+**Guide detours from lidar** defaults off. Select it before a trial to compare guided
+movement with the learned policy on its own. Gazebo worlds and the
+lightweight gym keep separate browser-local checkpoints.
+
+The policy groups prior moves by goal bearing and distance. It estimates the effect of each
+track command from observed displacement, rotation and benefit, and looks one move ahead so
+a pivot can earn credit. Averages across all states supply estimates where local experience
+is sparse. Run `node software/skala_sim/tests/waypoint_training.mjs` to repeat the frozen
+open-floor evaluation against random commands, a turn-then-drive controller and aggregate
+action effects alone.
+
+The initial frozen evaluation (`software/skala_sim/validation/2026-12-08/waypoint-training.json`)
+used 100 practice episodes followed by two held-out panels totalling 260 targets. The learned
+policy and the hand-written controller each reached all 260. Random commands reached three.
+Retaining only average track effects also reached all 260, so the open-floor task has yet to
+show an advantage for state-specific recall.
+
+## Locate a visible target
+
+Choose **Goal → Visible marker · learned policy** in the [lightweight gym](http://localhost:18769/?goal=marker) or the [Gazebo marker gym](http://localhost:18773). **RGB** is the default. **Grayscale** is available for comparison and has its own browser checkpoint. Start with **Learn from moves** enabled and select **Train camera policy**. One batch runs six generations (1,152 simulated trials). Switch learning off to drive with the selected weights or use **Evaluate camera policy** for 100 frozen lightweight trials.
+
+Click the floor or use **Place and find marker**. The click places the panel in the world. The learned controller receives the current image and its previous track action. A fixed encoder samples a 45 × 24 grid and pools local color or brightness contrast across five horizontal regions. A learned filter combines those features. Learned action weights select one of eight track commands, including rotation. The controller acts again on every image and never receives a marker position, panel template, camera range formula, lidar waypoint or search direction.
+
+Training uses the cross-entropy method. Each generation evaluates 32 candidate weight vectors on the same six generated scenes. Each arrival within 12 cm earns one point. Each active simulated second costs 0.02 points. A kinematic timeout after 160 half-second moves scores −1.60. The six candidates with the highest summed returns update the sampling mean and spread. The highest scorer competes again in the next generation. Equal scores across the whole population leave the distribution intact. Training varies placement, initial heading and background colors across scenes. The three policy initialization seeds share the same training and held-out scenes in both camera modes. User-placed training trials have their own cohort and depend on the operator's placements. Changing the cohort discards incomplete rankings and preserves completed generations.
+
+Every autonomous track command independently has a chance ε of being sampled uniformly from all eight commands. The draw can select the same command as the policy. The inspector shows the active schedule, ε, and the number of exploratory moves. Move history records ε and the source of each command.
+
+Under **Session**, **Moves per trial** defaults to 160 and **Starting ε (%)** defaults to 20. New settings take effect on the next placement, automatic retry or practice batch. With **Decay ε per trial** enabled, each trial restarts the curve, including automatic retries and individual trials within a batch. A one-move trial uses the starting value. Starting values at or below 10% hold that value. At 0%, the policy supplies every command.
+
+To continue learning after camera training, leave **Learn from moves** on, enter **Starting ε (%)**, and place a marker. **Start manual runs at set ε** is on by default. The first command uses the entered percentage, and the completed trial contributes its score to camera training. Placing another target manually restarts the epsilon schedule. Automatic retries and marker respawns follow the selected decay mode.
+
+**ε decay rate (×)** scales both schedules. At 1×, accumulated ε halves every 10,000 commands, and per-trial ε reaches the floor on the final allowed move. At 2×, both curves cover the same decay in half as many moves. At 0×, ε holds steady. Rate edits take effect on the next trial or practice batch. With accumulated decay, changing only the rate keeps the current ε and changes how fast future moves reduce it.
+
+With accumulated decay and the manual-start switch off, completed commands in this browser tab carry across maps, retries, sensor switches and reloads, including moves with learning switched off. Changing the starting percentage starts a new curve on the next trial. Clearing movement memory also resets the curve. The Session readout shows the next starting percentage. When manual and automatic starts use different rules it shows both values. The inspector identifies the last executed command separately.
+
+The reproducible camera comparison uses matched exploration draws and matched experience counts across each batch generation. The interactive gym uses the selected decay schedule. Two of the six batch training scenes begin near an outer wall facing outward. Arrival and active simulation time determine the reward.
+
+**Learn from moves** updates the saved controller. Waypoint learning records the outcome of each command. In learned-marker mode each completed training trial scores a candidate and selection occurs after a full generation. Switching learning off runs the saved weights with exploration and keeps trial results available.
+
+**Moves per trial** accepts `10000`, `10,000` or `10k` for a 10,000-move limit. **Trial moves** shows the current trial’s count and accepted limit. Reaching the goal ends the trial early. **Move history** keeps every completed command in the displayed trial and shows up to 200 rows per page. **Older moves**, **Newer moves** and **Latest** navigate the history.
+
+**Robot camera observation** shows the frame after each completed action in a marker trial, including the final move. The caption shows the estimated translation and change of heading since the previous observation. Selecting camera discovery opens the preview above the floor and displays a current frame, including while stopped or using a waypoint. Gazebo supplies its onboard image. The lightweight gym renders the walls for discovery. On the known floor its two-tone backdrop can look identical between frames when the marker is out of view.
+
+**Layout knowledge** selects a known floor, lidar discovery or camera discovery. In discovery, wheel odometry predicts the next pose and the selected sensor aligns observations to previously measured surfaces. The mapper accepts no layout geometry. In lidar mode, amber dots are the current scan and blue cells are registered hits. Only the endpoint of a beam marks an obstacle. A later beam passing through a cell can clear it, keeping unsampled doorways open on the display. In camera mode, purple marks are forward-facing floor-edge estimates from the RGB image, using camera calibration and a level floor. If an observation has insufficient overlap to register, the preview still updates and the map reports the omitted observation.
+
+The operator sees the placed marker as a magenta square and ring in either discovery mode. The learned marker policy receives image features, its previous action and, in lidar discovery, measured sector clearances with separately trained weights. The placement coordinates are reserved for the world, arrival scoring and the operator display. Switching sensors clears the sensor map, keeps the target and continues the current trial from its current move count. A learned-marker trial spanning two policies is excluded from candidate scoring.
+
+The magenta ring shows the 12 cm arrival radius. The center dot and green path show the simulator’s physical robot position during a marker trial. The scorer remembers entry into the ring during a move, including a crossing followed by an exit before the tracks stop. Placing a marker within range counts immediately with zero moves. Resetting the robot skips the displacement caused by teleportation.
+
+**Move marker after arrival** starts the next trial from the arrival pose. **Results → Completed trials** retains up to 100 interactive trials or batch results in the current tab across reloads. Every completed track command counts, including a pivot. **Clear movement memory** resets the selected policy and leaves completed trial results available.
+
+**Next placed trial** selects the floor for each placement or automatic retry. **Random saved layout** draws from the open floor, doorway and offset partitions with clearance for the target. **Generate new layout** samples four separated, axis-aligned obstacles, with a new seed recorded in the completed trial. Both the simulator and browser map use those wall positions. **Reset robot on timeout** places Skala at the start pose. **Auto-continue on timeout** retries the same target and applies the selected floor option. Enabling it after a timeout also starts the next trial, including after a reset. Either switch can be used on its own. An unsuccessful programmed marker sweep also ends a trial. Batch training has its own generated placements.
+
+**Marker · programmed search baseline** retains the original comparison. It turns left until a magenta panel of known proportions appears, uses its 22 cm height and the camera calibration to estimate a destination, then uses the waypoint movement learner. Before sighting, marker range and bearing are unknown. With learning enabled, search pivots enter saved movement experience with the elapsed time, rotation and unknown distance progress.
+
+Start the lightweight server with `scripts/skala-sim gym` or the Gazebo world with `scripts/skala-sim gym-gazebo 1 visible --detach`. Run `node software/skala_sim/tests/learned_camera.mjs` to repeat the matched RGB/grayscale trials, untrained and blank-camera controls, frozen replays and obstacle layouts. The browser workflow checks are `software/skala_sim/tests/camera_policy_browser.cjs` and `software/skala_sim/tests/marker_gym_browser.cjs`. The latter exercises the programmed baseline.
+
+### Single-marker evaluation
+
+The initial experiment below predates per-command exploration. Each camera input used the same three policy initialization seeds, six training generations per seed, and 100 held-out placements per layout. Training used the open floor. Each row sums the outcomes over the three seeds.
+
+| Lightweight trials | RGB arrivals | Grayscale arrivals |
+| --- | ---: | ---: |
+| Open floor, untrained | 0/300 | 2/300 |
+| Open floor, trained | 293/300 | 292/300 |
+| Open floor, trained with camera blanked during evaluation | 0/300 | 0/300 |
+| Doorway, trained | 203/300 | 220/300 |
+| Offset partitions, trained | 161/300 | 190/300 |
+
+In Gazebo, each camera mode ran one frozen trial from the origin with the marker at (0.60 m, 0.90 m). Both policies timed out after 160 moves. RGB used 133.31 active seconds and grayscale used 140.15. The per-seed lightweight results and the Gazebo trials are recorded in `software/skala_sim/validation/2026-12-09/learned-camera-results.json`.
+
+These trials measure arrival at a single panel. Decoys are planned for a separate target-selection experiment. That experiment should record correct arrivals, decoy contacts and timeouts.
+
+The initial single-pulse exploration experiment used a 5% ε floor during both training and evaluation. The same lightweight panels produced 299/300 RGB arrivals on open floor, 222/300 at the doorway and 188/300 among offset partitions. Grayscale reached 299/300, 229/300 and 200/300 respectively. The per-seed results are in `software/skala_sim/validation/2026-12-09/move-exploration-results.json`.
+
+The wall-start experiment compared ε floors of 5%, 10% and 15% in training. On 100 held-out wall starts repeated across three RGB policy seeds with random moves disabled, the trained controllers reached 241/300, 275/300 and 191/300 targets respectively. The 10% floor also had the highest total on the center-start panel. In a Gazebo trial starting near the wall at (2.77, −2.58) and aiming for (1.5, −2.3), the default seed 91317 timed out after 160 moves. The highest wall-scoring checkpoint (seed 20903, 98/100 on the wall panel) arrived in 100 moves with random moves disabled. Both used the same controller architecture and training budget. The [wall-trained RGB example](http://localhost:18773/?goal=marker&policy=wall) loads that checkpoint with learning off and the normal runtime ε. It uses a separate browser checkpoint. The experiment record is `software/skala_sim/validation/2026-12-09/wall-learning-and-layouts.json`.
 
 ## Open the demonstration
 

@@ -1,0 +1,330 @@
+{
+  "status": "passed",
+  "scope": "Simulated sensor discovery, operator target display, camera preview, trial controls and exploration continuity.",
+  "physical_robot_tested": false,
+  "source_sha256": {
+    "software/skala_sim/gym/app.mjs": "bd6d4dc375d6e4ebb2c4a1c3b16d6b1d4d0915e8b2edb3004ea2d11b92625a35",
+    "software/skala_sim/gym/index.html": "82036d13697050ff13f8ce844c21ab44f7ab8286b3da921efc0f033a25d454d5",
+    "software/skala_sim/gym/gym.css": "2549959d58b358d508af4bc50ff96632fd73491d1f3c7097901757b5d90dc91e",
+    "software/skala_sim/gym/scenarios.mjs": "48e0210d0292b05a919f1bf084c6ab9d3540d5d36011840446dbb79c6ddcd8d8",
+    "software/skala_sim/gym/engine.mjs": "cbd50bc310fd37d6362b73a136f8cafac086b843d7cdb7e8a5bd5622922ee243",
+    "software/skala_sim/gym/visible-app.mjs": "50547bb9f3b52f8f542e6e46d815e4868ed8e4b5b1f4e7292ca3a1de2083810f",
+    "software/skala_sim/gym/camera-policy.mjs": "43b07876eea923af1072e3f0b1a5ae6a6407fe13ac81898af15042b4a64a9986",
+    "software/skala_sim/gym/camera-training.mjs": "dd23f8d25f14f9ee63afb0ab038e06a75004cd48bb7918f9c617e4c73f3ff866",
+    "software/skala_sim/launch/gym.launch.py": "8d6f003cc3bd8a276d10bec7d35ca187a4d8f74813d82436129db36d1f11239c",
+    "software/skala_sim/skala_sim/gym_bridge.py": "2c8cc650aa65aba442032b7623dca6d7ec3bcfdfd53aad2d6833df8bdaa44ce7",
+    "software/skala_sim/skala_sim/visible_gym.py": "a957615edd33e235688f6a1611dd1521f651502967423a6916052801b710e467",
+    "software/skala_sim/tests/camera_motion_browser.cjs": "dd14d757e7fd5b03ea834ea1c28485d0ef3038062af339e81ee05d1813ae1b90",
+    "software/skala_sim/tests/layout_discovery.cjs": "6a02491cbc86ebc6cff4e5aea39d2c4176aafde5ea69a49b0dc0cd001e10c3a0",
+    "software/skala_sim/tests/discovery_mapping.mjs": "ea79601de75f14b96e334d0c2a663452729374fa2de661290cf9bf5e6e5bfa6c",
+    "software/skala_sim/tests/exploration_continuity.cjs": "f79480d2ac2d1f0a41135ed21fef0b304c63d0625f2d1447965eeb52009600cc",
+    "software/skala_sim/tests/placed_trial_options.cjs": "8df666e0505a8e2c70a7e752e6a3f64b0e5086ed853a0965660ba5988bc3e81c"
+  },
+  "artifact_sha256": {},
+  "checks": {
+    "mapping": [
+      {
+        "layout": "doorway",
+        "observations": 122,
+        "accepted": 122,
+        "cells": 330,
+        "p95": 0.04886073809030922,
+        "poseError": 0.019226517547404343,
+        "uncorrectedError": 5.952887883342895
+      },
+      {
+        "layout": "offset",
+        "observations": 122,
+        "accepted": 122,
+        "cells": 249,
+        "p95": 0.00941115726262784,
+        "poseError": 0.0054835981483853,
+        "uncorrectedError": 5.247816003628172
+      },
+      {
+        "layout": "generated",
+        "observations": 122,
+        "accepted": 122,
+        "cells": 356,
+        "p95": 0.017666734157089817,
+        "poseError": 0.00027847414474999857,
+        "uncorrectedError": 5.474276909777901
+      },
+      {
+        "backend": "gazebo",
+        "observations": 33,
+        "accepted": 33,
+        "cells": 323,
+        "p95": 0.02042144069455354
+      }
+    ],
+    "operator_marker": "RGB (239,98,219) sampled on canvas at placed coordinates (0.00,1.20) in both discovery modes and both backends; policy guard rejects placement, target and pose fields.",
+    "discovery_trials": [
+      {
+        "backend": "kinematic",
+        "goal": "marker",
+        "sensor": "lidar",
+        "state": "Lidar · 146 occupied cells · 36 current returns",
+        "moves": "Trial moves · 4 / 4"
+      },
+      {
+        "backend": "kinematic",
+        "goal": "marker",
+        "sensor": "camera",
+        "state": "Camera floor edges · 7 occupied cells · 7 current returns",
+        "moves": "Trial moves · 4 / 4"
+      },
+      {
+        "backend": "kinematic",
+        "goal": "waypoint",
+        "sensor": "lidar",
+        "state": "Lidar · 120 occupied cells · 36 current returns",
+        "moves": "Trial moves · 4 / 4"
+      },
+      {
+        "backend": "kinematic",
+        "goal": "waypoint",
+        "sensor": "camera",
+        "state": "Camera floor edges · 7 occupied cells · 7 current returns · Insufficient matching surfaces to place this observation",
+        "moves": "Trial moves · 4 / 4"
+      },
+      {
+        "backend": "kinematic",
+        "goal": "waypoint",
+        "switch": "lidar to camera",
+        "move": 3,
+        "summary": "Camera floor edges · 7 occupied cells · 7 current returns · Insufficient matching surfaces to place this observation",
+        "preview": "Kinematic camera · After move 4 · Moved 0.048 m · Turned +19°"
+      },
+      {
+        "backend": "kinematic",
+        "goal": "marker",
+        "switch": "lidar to camera",
+        "move": 3,
+        "summary": "Camera floor edges · 7 occupied cells · 7 current returns · Insufficient matching surfaces to place this observation",
+        "preview": "Kinematic camera · After move 4 · Moved 0.100 m · Turned −2°"
+      },
+      {
+        "backend": "gazebo",
+        "goal": "marker",
+        "sensor": "lidar",
+        "state": "Lidar · 133 occupied cells · 36 current returns",
+        "moves": "Trial moves · 4 / 4"
+      },
+      {
+        "backend": "gazebo",
+        "goal": "marker",
+        "sensor": "camera",
+        "state": "Camera floor edges · 15 occupied cells · 7 current returns",
+        "moves": "Trial moves · 4 / 4"
+      },
+      {
+        "backend": "gazebo",
+        "goal": "waypoint",
+        "sensor": "lidar",
+        "state": "Lidar · 108 occupied cells · 36 current returns",
+        "moves": "Trial moves · 4 / 4"
+      },
+      {
+        "backend": "gazebo",
+        "goal": "waypoint",
+        "sensor": "camera",
+        "state": "Camera floor edges · 13 occupied cells · 7 current returns · Insufficient matching surfaces to place this observation",
+        "moves": "Trial moves · 4 / 4"
+      },
+      {
+        "backend": "gazebo",
+        "goal": "waypoint",
+        "switch": "lidar to camera",
+        "move": 4,
+        "summary": "Camera floor edges · 14 occupied cells · 7 current returns",
+        "preview": "Gazebo camera · After move 5 · Moved 0.101 m · Turned +18°"
+      },
+      {
+        "backend": "gazebo",
+        "goal": "marker",
+        "switch": "lidar to camera",
+        "move": 4,
+        "summary": "Camera floor edges · 6 occupied cells · 2 current returns · Insufficient matching surfaces to place this observation",
+        "preview": "Gazebo camera · After move 5 · Moved 0.101 m · Turned 0°"
+      }
+    ],
+    "idle_gazebo_camera": {
+      "width": 640,
+      "height": 368,
+      "port": 18773,
+      "drive_claims": 0,
+      "verified_after_reload": true
+    },
+    "epsilon": [
+      {
+        "backend": "kinematic",
+        "first": {
+          "first": "80.0",
+          "last": "79.9",
+          "map": "Generated floor · 4023780260",
+          "next": "Next trial starts at ε 79.867% · 24 accumulated moves"
+        },
+        "second": {
+          "first": "79.9",
+          "last": "79.9",
+          "map": "Generated floor · 3854183975",
+          "next": "Next trial starts at ε 79.850% · 27 accumulated moves"
+        },
+        "edited": {
+          "first": "35.0",
+          "last": "34.9",
+          "map": "Generated floor · 152935938",
+          "next": "Next trial starts at ε 34.942% · 24 accumulated moves"
+        },
+        "frozen": {
+          "first": "34.9",
+          "last": "34.9",
+          "map": "Generated floor · 530526509",
+          "next": "Next trial starts at ε 34.935% · 27 accumulated moves"
+        },
+        "perTrial": {
+          "first": "35.0",
+          "last": "10.0",
+          "map": "Generated floor · 820361795",
+          "next": "Next trial starts at ε 35.000% · per-trial reset"
+        }
+      },
+      {
+        "backend": "gazebo",
+        "first": {
+          "first": "80.0",
+          "last": "79.9",
+          "map": "Generated floor · 3327208597",
+          "next": "Next trial starts at ε 79.867% · 24 accumulated moves"
+        },
+        "second": {
+          "first": "79.9",
+          "last": "79.9",
+          "map": "Generated floor · 285751935",
+          "next": "Next trial starts at ε 79.850% · 27 accumulated moves"
+        },
+        "edited": {
+          "first": "35.0",
+          "last": "34.9",
+          "map": "Generated floor · 2852907314",
+          "next": "Next trial starts at ε 34.942% · 24 accumulated moves"
+        },
+        "frozen": {
+          "first": "34.9",
+          "last": "34.9",
+          "map": "Generated floor · 1548567409",
+          "next": "Next trial starts at ε 34.935% · 27 accumulated moves"
+        },
+        "perTrial": {
+          "first": "35.0",
+          "last": "10.0",
+          "map": "Generated floor · 3842851377",
+          "next": "Next trial starts at ε 35.000% · per-trial reset"
+        }
+      }
+    ],
+    "long_trial": {
+      "seconds": 200,
+      "steps": "10000 moves",
+      "rows": 200,
+      "status": "Timed out",
+      "notice": "",
+      "result": "Learned marker · RGB0.00, 2.00Open floor · KinematicTimed out10000—5000.00 s−100.000 pts0"
+    },
+    "preview_motion": [
+      {
+        "backend": "kinematic",
+        "goal": "marker",
+        "frames": [
+          {
+            "caption": "Kinematic camera · After move 0",
+            "sum": 3823113818
+          },
+          {
+            "caption": "Kinematic camera · After move 1 · Moved 0.000 m · Turned +20°",
+            "sum": 1982168896
+          },
+          {
+            "caption": "Kinematic camera · After move 2 · Moved 0.000 m · Turned +20°",
+            "sum": 3802974464
+          },
+          {
+            "caption": "Kinematic camera · After move 3 · Moved 0.000 m · Turned +20°",
+            "sum": 3802974464
+          }
+        ]
+      },
+      {
+        "backend": "kinematic",
+        "goal": "baseline",
+        "frames": [
+          {
+            "caption": "Kinematic camera · After move 0",
+            "sum": 1023687223
+          },
+          {
+            "caption": "Kinematic camera · After move 1 · Moved 0.050 m · Turned −20°",
+            "sum": 1226599672
+          },
+          {
+            "caption": "Kinematic camera · After move 2 · Moved 0.050 m · Turned +20°",
+            "sum": 2563230144
+          },
+          {
+            "caption": "Kinematic camera · After move 3 · Moved 0.050 m · Turned −20°",
+            "sum": 1226599672
+          }
+        ]
+      },
+      {
+        "backend": "gazebo",
+        "goal": "marker",
+        "frames": [
+          {
+            "caption": "Gazebo camera · After move 0",
+            "sum": 3183678221
+          },
+          {
+            "caption": "Gazebo camera · After move 1 · Moved 0.000 m · Turned +23°",
+            "sum": 486228048
+          },
+          {
+            "caption": "Gazebo camera · After move 2 · Moved 0.000 m · Turned +22°",
+            "sum": 2999236001
+          },
+          {
+            "caption": "Gazebo camera · After move 3 · Moved 0.000 m · Turned +20°",
+            "sum": 534144038
+          }
+        ]
+      },
+      {
+        "backend": "gazebo",
+        "goal": "baseline",
+        "frames": [
+          {
+            "caption": "Gazebo camera · After move 0",
+            "sum": 2114945606
+          },
+          {
+            "caption": "Gazebo camera · After move 1 · Moved 0.051 m · Turned −21°",
+            "sum": 4109475567
+          },
+          {
+            "caption": "Gazebo camera · After move 2 · Moved 0.047 m · Turned +19°",
+            "sum": 3648374520
+          },
+          {
+            "caption": "Gazebo camera · After move 3 · Moved 0.048 m · Turned −20°",
+            "sum": 4186315033
+          }
+        ]
+      }
+    ]
+  },
+  "limitations": [
+    "Camera range uses a floor edge and known mounting geometry. Limited overlap can leave a frame unregistered even when the image updates.",
+    "The measured mapping errors describe the exercised trajectories and synthetic environment."
+  ]
+}

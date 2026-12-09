@@ -1,0 +1,85 @@
+{
+  "environment": "Isolated Gazebo doorway world, independent from the shared gym",
+  "unit": "metres",
+  "metric": "Shortest Euclidean distance of hit to the nearest static wall face in the doorway SDF, including the outside walls.",
+  "stoppedActionSequence": {
+    "snapshots": 11,
+    "jobs": [
+      "start",
+      "forward",
+      "reverse",
+      "reverse",
+      "pivot",
+      "pivot",
+      "pivot",
+      "translate",
+      "translate",
+      "pivot",
+      "reverse"
+    ],
+    "before": {
+      "independentSettledWorldPose": {
+        "count": 396,
+        "mean": 0.011223447089958836,
+        "p95": 0.04662402292319845,
+        "max": 0.10617187283187368
+      },
+      "gymScanMatchedPose": {
+        "count": 396,
+        "mean": 0.003767269285079661,
+        "p95": 0.012575829831843244,
+        "max": 0.023881722495530777
+      }
+    },
+    "after": {
+      "independentSettledWorldPose": {
+        "count": 396,
+        "mean": 0.003534524046084934,
+        "p95": 0.011374870008592719,
+        "max": 0.02072617349582817
+      },
+      "gymScanMatchedPose": {
+        "count": 396,
+        "mean": 0.0034810894848069382,
+        "p95": 0.011113561697575935,
+        "max": 0.02515528654275201
+      }
+    }
+  },
+  "movingNativeScanCheck": {
+    "method": "Use every finite raw Gazebo ray with independently sampled ground-truth base pose interpolated to the Gazebo scan header time and the model's 8 mm lidar offset.",
+    "scansWithBracketingPhysicsPoses": 47,
+    "after": {
+      "count": 16920,
+      "mean": 0.0032496302385657777,
+      "p95": 0.011690179054757444,
+      "max": 0.02386142899946364
+    },
+    "actionRepliesMatchedByAll36Ranges": 8,
+    "exactTimestamps": 8
+  },
+  "localizationRegression": {
+    "liveReplay": {
+      "rawErrorM": 3.26238555619565,
+      "recoveredErrorM": 0.0050392026340299045
+    },
+    "contact": {
+      "moves": 120,
+      "contacts": 118,
+      "maxErrorM": 0.005285339462580778,
+      "maxHeadingErrorRad": 0.0033321678321679895
+    },
+    "rejectedAmbiguousScan": true,
+    "rejectedBadScan": true
+  },
+  "browserRegression": [
+    {
+      "scenario": "doorway",
+      "pixelsAtEarlierHitLocations": 32
+    },
+    {
+      "scenario": "offset",
+      "pixelsAtEarlierHitLocations": 30
+    }
+  ]
+}

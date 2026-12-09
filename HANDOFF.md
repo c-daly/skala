@@ -1,10 +1,18 @@
-# Skala handoff — 2026-12-01
+# Skala handoff — 2026-12-08
+
+The OpenCR failed after its December UART recovery. Skala will use one ROBOTIS OpenRB to control the track motors and one Adafruit BNO085 (BNO080) STEMMA QT / Qwiic breakout for orientation and inertial sensing. Installation and bench results for the replacements are pending. See the [hardware decision](docs/assembly/s1-system-plan.md#motor-controller-and-imu-change) and [BOM](docs/assembly/p0-bom.md).
+
+The [OpenRB-150 and BNO085 mounts](cad/review/openrb-bno085/README.md) have printable STLs and a checked deck layout. Print one of each for an unpowered fit. The next electrical work is to establish the OpenRB motor and stop interfaces and the BNO085 host connection. The OpenCR flash procedure, UART harness, P9 adapter and onboard IMU calibration below describe the previous build. Powered motor testing remains deferred.
+
+## December 1–5 handoff and bench history
+
+For the replacement hardware, begin with [fit and USB inventory](docs/assembly/commissioning-procedures.md#g03-fit-and-identify-the-replacement-boards), [BNO085 pose checks](docs/assembly/commissioning-procedures.md#g1-bno085-reports-and-body-axes) and the [motor-disconnected cutoff tests](docs/assembly/commissioning-procedures.md#g2-bench-check-for-the-physical-cutoff). The tests are pending.
 
 Read this before changing firmware, wiring, the Pi installation, or the shell. This is a continuation of hardware recovery and Pi 5 migration, not a fresh robot setup.
 
 ## Start here
 
-- **OpenCR is running again through a USB-to-UART adapter.** Firmware flashing, bidirectional serial communication, both push buttons, and basic accelerometer/gyroscope movement response passed. Its damaged USB connection has not been recovered. Motor communication and powered outputs remain untested and were explicitly deferred.
+- **On December 1, OpenCR ran through a USB-to-UART adapter.** Firmware flashing, bidirectional serial communication, both push buttons, and basic accelerometer/gyroscope movement response passed. Motor communication and powered outputs were untested when the board failed.
 - **The replacement Pi is a Raspberry Pi 5 Model B Rev 1.1**, running the original Pi 4 SD card: Ubuntu 24.04.5/Noble, kernel `6.8.0-1068-raspi`, native ROS 2 Jazzy. Do not repeat the Humble/Jammy migration or reimage it.
 - **Onboard Wi-Fi firmware is missing.** A USB Wi-Fi adapter carries the SSH connection. A repair script is staged, but successful installation has not been reported or verified. This is the most immediate unfinished software task.
 - **The Pi camera launcher has been corrected** to use the installed Pi 5 PiSP pipeline. The old launcher forced a Pi 4-only custom libcamera build. Camera hardware was disconnected, so image capture has not been qualified on Pi 5.
@@ -296,7 +304,7 @@ timestamps. The dashboard now exposes those streams. Earlier statements
 that a physical ROS IMU bridge was absent were incorrect. Motion-ready
 continuous calibrated IMU acquisition and action/odometry topics remain gaps.
 
-- [ ] **Low priority — deferred:** enable continuous IMU telemetry while armed.
+- **Superseded by the BNO085 selection on December 8.** The earlier proposal was to enable continuous OpenCR IMU telemetry while armed.
   Initialize the sensor before operation, implement periodic sampling without
   delaying motor control or watchdog handling, and update the Pi bridge's
   polling/streaming behavior. This requires firmware changes and a reflash;
@@ -311,7 +319,7 @@ at `/opencr/imu/accel_mps2` plus gyro bias-corrected counts at
 `/opencr/imu/gyro_bias_corrected_counts`. Gyro physical-unit conversion and
 orientation are not implemented. The request interval is 0.05 seconds with
 a 0.01-second polling timer; a live check measured 17.683 Hz, not a full 20 Hz.
-Disarmed-only behavior remains, and the low-priority TODO is unchanged.
+The final OpenCR implementation sampled only while disarmed.
 Updated telemetry source and its supporting `OpenCR.read_line(timeout=...)`
 change were copied from the Pi. The repository dashboard now selects corrected
 IMU topics; the running desktop layout was not reimported because the desktop
@@ -324,7 +332,7 @@ Recommended continuation order:
 1. Recheck Pi wireless repair status and complete authenticated firmware installation if still pending.
 2. Verify onboard Wi-Fi connection before removing the dongle; schedule EEPROM/reboot/Bluetooth checks rather than interrupting the current connection unexpectedly.
 3. Reconnect and qualify camera, then audio and LiDAR when physical assembly permits. Respect the disconnected state; avoid repeatedly reporting absent peripherals as failures.
-4. Design the durable UART harness and Pi 5 packaging using measured actual parts. Identify the ToF model before finalizing its mount.
+4. Fit the replacement board plates on the actual deck and check their cables alongside the Pi 5. Identify the ToF model before finalizing its mount.
 5. Return to motor/relay testing only when that deferred work is requested. No motion qualification is implied by successful IMU recovery.
 
 When asked to commit/push, preserve both Pi and workstation work, verify remote HEAD, and confirm clean trees. Never pipe tests through a command that masks their exit status before committing. Keep the local full-flash backup intact even though it is not a Git artifact.

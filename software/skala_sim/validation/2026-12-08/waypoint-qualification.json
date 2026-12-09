@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "scope": "Waypoint gym. Click and arrival in tracked Gazebo physics and open-floor kinematics, fast practice, browser persistence and frozen evaluations. The November SLAM, floorplan, and teleoperation runs retain their original scope.",
+  "physical_robot_tested": false,
+  "source_sha256": {
+    "software/skala_sim/setup.py": "5425fb48f336ae1453ebde36be1de9c3d744da0707beff9b569e3d5efd083fb7",
+    "scripts/skala-sim": "7cd7c5a3ac45c3e63e9dbdd00000195f4af948f537e9833de47ec4d3f3938125",
+    "software/skala_sim/skala_sim/command_guard.py": "6b3ebdcf106067e3a74c0a64b4e69734ce0d03591fe0c1918764252fa8895504",
+    "software/skala_sim/launch/gym.launch.py": "76ddfb21a8b799ffe7b07adb85c20fde367f05d9d1774d4b72355fbecf7a1323",
+    "software/skala_sim/skala_sim/gym_bridge.py": "e7a7ddc94d2666f3995252023d42d9325d1bc192515774ae93ce19ff2dea2eff",
+    "software/skala_sim/tests/waypoint_training.mjs": "54532bca5ce3cee13c89fe7da0ab51cd82b70f2fb5c1f13dfa2f6bf29e2fe2a8",
+    "software/skala_sim/tests/waypoint_browser.cjs": "eab901b2d6082c2ce13054c1e284038ff1005ed0d847291140839d7e6d19a34b",
+    "software/skala_sim/gym/app.mjs": "a09c596e6a749604989f557a2dc70f7d3fd71ae8c2b397a3279821e8c2172dc8",
+    "software/skala_sim/gym/engine.mjs": "1854f6e4a1b0a7f55fa0eae7bf6cd6a3293eaabc4fdd1cb2229badda541cc021",
+    "software/skala_sim/gym/gym.css": "ea967996085c2cfa05e3e181d0dd2c980fa5d6739402201ee69022fcd3ed9c95",
+    "software/skala_sim/gym/index.html": "b4b93a5a240049557869f3f3b29007bcc7e2a9cb6ccad1777ad09e6d165a5f15"
+  },
+  "artifact_sha256": {
+    "software/skala_sim/validation/2026-12-08/waypoint-training.json": "d055c9f37086537d300afe72ae143afa518c1cbfcfb367b7ee202eabe20c2287",
+    "software/skala_sim/validation/2026-12-08/waypoint-gazebo.json": "a29fc7fa2446451987ca31dc54e7eeac80aaf66dff9f91b69710eb2a0f8323df",
+    "software/skala_sim/validation/2026-12-08/waypoint-kinematic-browser.json": "f65c6a864b31f8a524de123dc80a41d13d6e411bcf9e8d872c2ba539bbea5e5c"
+  }
+}

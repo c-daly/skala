@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Skala · Waypoint gym</title>
+  <link rel="stylesheet" href="./gym.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="page-head">
+      <div class="masthead"><span class="mark" aria-hidden="true"></span><strong>SKALA</strong><span class="divider"></span><span>Simulation</span></div>
+      <div class="title-row"><h1>Waypoint gym</h1><div class="backend-links"><span id="backendLabel" class="model-label">Kinematic simulation</span><a id="gazeboLink" hidden target="_blank" rel="noopener">Open in Gazebo</a></div></div>
+    </header>
+    <section id="inspector" aria-labelledby="traceTitle">
+      <div class="trace-heading">
+        <div><h2 id="traceTitle">State, action &amp; reward</h2><span id="episodeLabel">No active waypoint</span></div>
+        <nav class="trace-links" aria-label="Gym sections"><a href="#trainingFloor">Map</a><a href="#completedTrials">Results</a><a href="#moveHistory">Move history</a><a href="#savedExperience" id="memoryLink">Saved experience</a></nav>
+      </div>
+      <div class="trace-grid">
+        <div><h3>State before</h3><strong id="stateBeforeRange">—</strong><b id="stateBeforeBearing">—</b><small id="beforeBin">State —</small></div>
+        <div><h3>Track action</h3><strong id="actionId">—</strong><b>L <span id="left">—</span></b><b>R <span id="right">—</span></b><small id="actionSource"></small></div>
+        <div><h3>State after</h3><strong id="distance">—</strong><b id="bearing">—</b><small id="afterBin">State —</small></div>
+        <div><h3>Move reward</h3><strong id="reward">—</strong>
+          <small>Progress <b id="moveProgress">—</b></small>
+          <small>Time cost <b id="moveTimeCost">—</b> (<span id="moveDuration">—</span>)</small></div>
+      </div>
+      <div class="episode-score"><span>Episode return <b id="episodeReturn">—</b></span><span>Active time <b id="elapsed">0.00 s</b></span><span id="explorationStats" title="Chance of sampling a random command on this move"></span></div>
+      <p id="emptyTrace">Choose a waypoint on the map or start practice to inspect a move.</p>
+      <p class="trace-caption" id="savedPreview" hidden></p>
+      <p id="waypointScoring" class="trace-caption">A state groups moves by goal distance and bearing, plus blocked sides when lidar is available. Bearing is positive to the left. Reward is progress toward the goal minus <span id="timeRate"></span> per active simulated second.</p>
+      <p id="cameraScoring" class="trace-caption" hidden>Camera policy · +1 for arrival, −0.02 per active simulated second.</p>
+      <p class="trace-caption" id="scanSummary" hidden></p>
+      <p class="trace-caption" id="guideNote" hidden></p>
+      <div id="batchSummary" hidden><span id="batchProgress"></span><span>Mean return per target&nbsp; <b id="batchReturn">—</b></span></div>
+    </section>
+    <div class="console">
+      <section id="trainingFloor" class="map-column" aria-label="Waypoint selection">
+        <div class="panel-heading"><h2>Training floor</h2><span class="unit-note">6 × 6 m</span></div>
+        <div class="layout-controls"><label for="scenario">Floor layout</label><select id="scenario"><option value="open">Open floor</option><option value="doorway">Doorway wall</option><option value="offset">Offset obstacles</option><option value="generated">Generated floor</option></select><span id="poseSource">Simulator pose</span></div>
+        <div class="layout-controls"><label for="layoutKnowledge">Layout knowledge</label><select id="layoutKnowledge"><option value="known">Known layout</option><option value="lidar">Unknown · discover with lidar</option><option value="camera">Unknown · discover with camera</option></select></div>
+        <div class="layout-controls"><label for="goalMode">Goal</label><select id="goalMode"><option value="waypoint">Map waypoint</option><option value="marker">Visible marker · learned policy</option><option value="baseline">Marker · programmed search baseline</option></select></div>
+        <details id="cameraPanel" hidden><summary>Robot camera observation</summary><canvas id="camera" width="640" height="368" aria-label="Robot camera observation"></canvas><p id="cameraReading" class="subtle">Waiting for a camera observation.</p></details>
+        <div class="map-wrap">
+          <canvas id="floor" role="img" aria-label="Robot, track history and destination on the training floor. Select a destination using the map or the coordinate fields below."></canvas>
+          <div id="mapHint">Click the floor to set a waypoint</div>
+        </div>
+        <div class="map-footer"><span><i class="key robot"></i>Skala</span><span id="placedKey" hidden><i class="key marker"></i>Placed marker</span><span><i class="key goal"></i><span id="goalKey">Waypoint</span></span><span><i class="key trace"></i><span id="pathKey">Path</span></span><span id="scanKey" hidden><i class="key lidar"></i>Latest lidar hits</span><span id="pastScanKey" hidden><i class="key past-lidar"></i>Previous hits</span><span class="map-scale">Grid · 0.5 m</span></div>
+        <form id="waypointForm" class="coordinate-form">
+          <label>X <input id="targetX" type="number" step="any" required value="1.0"> m</label>
+          <label>Y <input id="targetY" type="number" step="any" required value="1.0"> m</label>
+          <button id="placeGoal" type="submit">Set waypoint</button>
+        </form>
+        <div id="markerControls" hidden>
+          <div class="layout-controls" id="cameraInputRow"><label for="cameraInput">Policy camera input</label><select id="cameraInput"><option value="rgb">RGB</option><option value="gray">Grayscale</option></select></div>
+          <label><input type="checkbox" id="respawn"> Move marker after arrival</label>
+          <p id="markerStatus" class="trace-caption" role="status"></p>
+        </div>
+      </section>
+      <aside>
+        <section class="controls">
+          <div class="panel-heading"><h2>Session</h2><span id="status" role="status" class="status">Ready</span></div>
+          <div id="backendRow" class="field" hidden><label for="backend">Simulation</label><select id="backend"><option value="local">Kinematic model</option><option value="gazebo">Gazebo lab</option></select></div>
+          <div class="field"><label for="speed">Playback speed</label><select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option><option value="16">16×</option><option value="32">32×</option><option value="64">64×</option></select></div>
+          <div class="field"><label for="learning">Learn from moves</label><input type="checkbox" id="learning" role="switch" checked></div>
+          <div class="field"><label for="maxSteps">Moves per trial</label><input type="text" id="maxSteps" required autocomplete="off" spellcheck="false" aria-describedby="trialSettingsNote"></div>
+          <div class="field"><label for="startEpsilon">Starting ε (%)</label><input type="number" id="startEpsilon" min="0" max="100" step="any" required aria-describedby="trialSettingsNote"></div>
+          <div class="field"><label for="manualEpsilon">Start manual runs at set ε</label><input type="checkbox" id="manualEpsilon" checked aria-describedby="manualEpsilonNote"></div>
+          <p id="manualEpsilonNote" class="subtle">The first move uses Starting ε even with learning on. Automatic retries follow the decay setting.</p>
+          <div class="field"><label for="perTrialDecay">Decay ε per trial</label><input type="checkbox" id="perTrialDecay" aria-describedby="trialSettingsNote"></div>
+          <div class="field"><label for="decayRate">ε decay rate (×)</label><input type="number" id="decayRate" min="0" step="any" required aria-describedby="decayRateNote trialSettingsNote"></div>
+          <p id="decayRateNote" class="subtle">1× is the default. 2× decays twice as fast. 0× holds ε steady.</p>
+          <p id="trialSettingsNote" class="subtle">Changes apply to the next trial or practice batch.</p>
+          <p id="nextEpsilon" class="subtle"></p>
+          <p id="trialMoves" class="subtle" hidden></p>
+          <div class="field"><label for="trialLayout">Next placed trial</label><select id="trialLayout"><option value="fixed">Keep this layout</option><option value="saved">Random saved layout</option><option value="generate">Generate new layout</option></select></div>
+          <div class="field"><label for="resetTimeout">Reset robot on timeout</label><input type="checkbox" id="resetTimeout"></div>
+          <div class="field"><label for="continueTimeout">Auto-continue on timeout</label><input type="checkbox" id="continueTimeout"></div>
+          <div class="field" id="guidanceRow" hidden><label for="guided">Guide detours from lidar <small>(next run)</small></label><input type="checkbox" id="guided" role="switch"></div>
+          <button id="pause" class="full" disabled>Pause run</button>
+          <p id="modeNote" class="subtle" hidden></p>
+        </section>
+        <section class="memory" aria-labelledby="memoryTitle">
+          <div class="panel-heading"><h2 id="memoryTitle">Movement memory</h2><span class="unit-note" id="memCount">0 moves</span></div>
+          <button id="practice" class="full">Practice 100 targets</button>
+          <button id="clearMemory" class="full">Clear movement memory</button>
+          <p id="cameraStats" class="subtle" hidden></p>
+          <p id="memoryNote" class="subtle" role="status">Learning is saved in this browser.</p>
+        </section>
+        <p id="notice" role="alert" hidden></p>
+      </aside>
+    </div>
+    <section id="completedTrials" class="data-panel" aria-labelledby="resultsTitle">
+      <div class="panel-heading"><h2 id="resultsTitle">Completed trials</h2><span class="unit-note">Latest 100 in this tab</span></div>
+      <div class="table-scroll" tabindex="0" aria-label="Trial results, newest first">
+        <table><thead><tr><th>Trial</th><th>Target (x, y)</th><th>Floor</th><th>Outcome</th><th>Total moves</th><th>Search turns</th><th>Active time</th><th>Return</th><th>All pivots</th></tr></thead><tbody id="resultsBody"></tbody></table>
+      </div>
+      <p id="resultsEmpty" class="subtle">Results appear when a trial ends.</p>
+    </section>
+    <section id="moveHistory" class="data-panel" aria-labelledby="historyTitle">
+      <div class="panel-heading"><h2 id="historyTitle">Move history</h2><span id="steps" class="unit-note">0 moves</span></div>
+      <div class="table-scroll" tabindex="0" aria-label="Move history, newest first">
+        <table><thead><tr><th>Move</th><th>State before</th><th>Track action (L / R)</th><th>State after</th><th>Progress</th><th>Time cost</th><th>Reward</th></tr></thead><tbody id="historyBody"></tbody></table>
+      </div>
+      <p id="historyEmpty" class="subtle">Completed moves for the displayed episode appear here, newest first.</p>
+      <nav id="historyPages" class="history-pages" aria-label="Move history pages" hidden>
+        <button type="button" id="olderMoves">Older moves</button>
+        <span id="historyRange"></span>
+        <button type="button" id="newerMoves">Newer moves</button>
+        <button type="button" id="latestMoves">Latest</button>
+      </nav>
+    </section>
+    <details id="savedExperience" class="data-panel">
+      <summary>Saved state–action experience <span id="savedStateCount" class="unit-note">0 states</span></summary>
+      <p class="subtle">Every completed track command counts as a move. Mean progress uses moves with a known goal estimate. Search turns record their motion and time cost.</p>
+      <div class="memory-filter"><label for="memoryState">Remembered state</label><select id="memoryState"><option value="auto">Automatic</option></select><span id="memoryStateLabel" class="unit-note"></span></div>
+      <div class="table-scroll" tabindex="0" aria-label="Actions observed in the selected state">
+        <table><thead><tr><th>Action</th><th>Left track</th><th>Right track</th><th>Observations</th><th>Mean progress</th><th>Mean time</th><th>Mean reward</th></tr></thead><tbody id="memoryBody"></tbody></table>
+      </div>
+      <p id="savedEmpty" class="subtle">Enable learning and complete a move to record the first state.</p>
+    </details>
+  </main>
+</body>
+</html>

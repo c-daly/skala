@@ -25,6 +25,7 @@ class CommandGuard(Node):
         self.mode_state = self.create_publisher(String, '/sim/control_mode/state', 10)
         self.create_subscription(String, '/sim/control_mode', self.set_mode, 10)
         self.create_subscription(Twist, '/sim/cmd_vel', lambda msg: self.velocity(msg, 'demo'), 10)
+        self.create_subscription(Twist, '/sim/gym/cmd_vel', lambda msg: self.velocity(msg, 'gym'), 10)
         self.create_subscription(Twist, '/sim/teleop/cmd_vel', lambda msg: self.velocity(msg, 'manual'), 10)
         self.create_subscription(Twist, '/sim/keyboard/cmd_vel', lambda msg: self.velocity(msg, 'keyboard'), 10)
         self.head = {}
@@ -36,7 +37,7 @@ class CommandGuard(Node):
         self.create_timer(.05, self.tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
 
     def set_mode(self, msg):
-        if msg.data in ('manual', 'keyboard', 'demo', 'stopped'):
+        if msg.data in ('manual', 'keyboard', 'demo', 'gym', 'stopped'):
             self.mode = msg.data
             self.command = Twist()
             self.last_command = float('-inf')

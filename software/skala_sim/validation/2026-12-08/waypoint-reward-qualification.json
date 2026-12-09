@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "scope": "Time cost in earned reward and action selection, migration of untimed motion statistics, independent of playback rate for the same transitions. Includes measured Gazebo action times and a guided doorway crossing.",
+  "physical_robot_tested": false,
+  "source_sha256": {
+    "software/skala_sim/gym/app.mjs": "48d6df6411fb8b1c0e3eb210405470b03d8f6c37c0d7050f7e931a24ee8ad053",
+    "software/skala_sim/gym/engine.mjs": "758bbbfbbe94bee1a64e5b9ff6434f44ae66ab9db89d5bfb77a0c8960694527d",
+    "software/skala_sim/gym/gym.css": "d3a08a2af265cc56f18a183e057aa02b40094469b1970140a84a953a3ef7fb5f",
+    "software/skala_sim/gym/index.html": "16f9b9056d4f4bae21d17edbbcd2e26cfca072feb2ef91b67d4cb73aacd878fc",
+    "software/skala_sim/tests/waypoint_training.mjs": "fcb2ff99d2821c738bb0bc99679ca3453731885836c0767bfffae8ca02f8b338",
+    "software/skala_sim/tests/waypoint_scenarios.mjs": "8bc447187cadb04a0e5151f6621f18ab87d78a3195f152fb15437b10b7f3afe4",
+    "software/skala_sim/tests/waypoint_browser.cjs": "800f9113dafd5aba397dff429384765612b52f9b599e952840967b182d815c38",
+    "software/skala_sim/tests/waypoint_gazebo_route.mjs": "5ba5a7d77e84d63eb08a4b3308be8a3d1f32a7e4109048f6b7576af0fa1afdc4"
+  },
+  "artifact_sha256": {
+    "software/skala_sim/validation/2026-12-08/waypoint-timed-rewards.json": "7e3217c425ce19b6fc839826f66a30e469e9d2c43676dbb27ccf086b40492541"
+  }
+}

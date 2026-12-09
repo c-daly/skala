@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "scope": "Exercised learned camera training, checkpoint persistence, evaluation, and reset. Measured single-marker homing. Both frozen Gazebo trials timed out.",
+  "physical_robot_tested": false,
+  "source_sha256": {
+    "software/skala_sim/gym/app.mjs": "41fdb6ae4923492ab8cad05165fcfe4045b35697a4bb4d956f1b5c4112b45a94",
+    "software/skala_sim/gym/engine.mjs": "b4a829a02c0f23a9f9513b97d9bf742b37c4115df6ebcf8908e1c41f2fef5a4a",
+    "software/skala_sim/gym/index.html": "b39a1946f4b350bb42ff6fe33cb9b766db14fd7e9b54fabba49c6f6474664538",
+    "software/skala_sim/gym/visible-app.mjs": "fd5259c03d927f0183942f55b8e341595e735416eff1d7a3b5ea4e16e7ab0082",
+    "software/skala_sim/gym/visible-scene.mjs": "24b029fbe2466a94b1262c118bbb48d45e40be0e7ad47ebde377b7d3b91f4ec1",
+    "software/skala_sim/gym/camera-policy.mjs": "c850e913e2d84692b5f9d5f0766fa60661d5324924a350cfd0ac9e3e208f771a",
+    "software/skala_sim/gym/camera-training.mjs": "fbead99f4a3fb1d546cd8ba289e3e1017159c8ecbf54160a7590913c99a7eeae",
+    "software/skala_sim/gym/scenarios.mjs": "13dd423e0abd7201f83f2dccf44a705e0b72e2271f4c96b757b03148700b1e11",
+    "software/skala_sim/tests/marker_gym_browser.cjs": "c0403ea313776d3e9a9ce36525794ee7e24671273c02bb52e28352f752b227da",
+    "software/skala_sim/tests/waypoint_training.mjs": "cb319fbda2935fac111ed10dfaca255a2ed1f550c79c83a6e6bb14b8deb488c0",
+    "software/skala_sim/tests/camera_policy_browser.cjs": "f83d69a7e152b847e53cd351b942808e17e185b050bec373d2c685366196f346",
+    "software/skala_sim/tests/learned_camera.mjs": "4bf295bdb361f80470b77abd17b3ab55d26a3286238eba9b71cbc84758629bd0"
+  },
+  "artifact_sha256": {
+    "software/skala_sim/validation/2026-12-09/learned-camera-results.json": "9cd5bae8d63fa5f05978f611f68a0b0a1ff4e7c1e97f9b4219bc9707507792f8"
+  }
+}

@@ -1,20 +1,22 @@
 # Skala commissioning procedures
 
-Created 2026-11-20. Updated 2026-11-27. This page gives the commands, expected results and records for the **commissioning gates** in the [assembly guide, section 13](p0-assembly.md#13-commission-in-stages). A gate is a test with recorded acceptance criteria. The [system plan](s1-system-plan.md) defines the design requirements and H01–H10 holds; a hold is an unresolved design or qualification issue, not a test result.
+**Controller change, 2026-12-08.** The OpenCR failed. The ROBOTIS OpenRB-150 replaces it for track control and the Adafruit BNO085 supplies inertial sensing. Their physical commissioning results are pending. [Controller and IMU decision](s1-system-plan.md#motor-controller-and-imu-change)
+
+Created 2026-11-20. Updated 2026-12-09. For the replacement boards, start with [G0.3, unpowered fit and USB identity](#g03-fit-and-identify-the-replacement-boards). The stationary [BNO085 check](#g1-bno085-reports-and-body-axes) and the motor-disconnected [G2 cutoff test](#g2-bench-check-for-the-physical-cutoff) can then proceed independently. Record results against the [assembly gates](p0-assembly.md#13-commission-in-stages) and the applicable [system holds](s1-system-plan.md). The first powered track check is G3.
 
 The [workstation Jazzy Docker guide](ros2-workstation-docker.md) covers development tools and local message/storage checks on the workstation. That container is running with discovery limited to itself. Pi communication, device drivers and sensor capture remain separate checks below; the workstation installation does not close a commissioning gate.
 
 The [robot connection guide](robot-connection.md) adds the Pi's Foxglove bridge, a Windows SSH tunnel, topic checks and optional bridge startup. Use it to inspect the streams qualified here. Its initial diagnostic-only connection does not close a sensor or powered-driving gate.
 
-**Coverage:** G0 preserves and inventories the existing installation. G1 tests stationary sensors; initial camera and LiDAR streams reached Foxglove on 2026-11-28, while complete capture and power checks remain outstanding. G2–G7 are requirements only, listed at the end with their prerequisites. The repository contains no Skala control implementation, and no complete gate result has been recorded for this robot.
+**Bench baseline.** The [Pi 5 migration audit](pi5-migration-audit-2026-12-01.md) records a boot with the peripherals detached. The November camera/LiDAR checks below were on the previous Pi. The retained OpenCR bench firmware, its Pi telemetry client and its IMU calibration belong to the failed controller. An OpenRB stop/timeout firmware build, an installed BNO085 reporting path, and physical results for either replacement are still outstanding.
 
-**Current software status, 2026-11-28:** the Pi reported Ubuntu 24.04.5 (Noble), kernel `6.8.0-1068-raspi`, aarch64 and native ROS 2 Jazzy. Passwordless SSH and camera, LiDAR, calibration and diagnostic message delivery passed the [Foxglove connection check](robot-connection.md#physical-connection-check--2026-11-28). Continue G0 inventory and complete G1's capture/power checks; this bounded viewing result does not establish audio, calibration, sustained capture or OpenCR operation.
+**Historical Pi 4B check, 2026-11-28.** Ubuntu 24.04.5, kernel `6.8.0-1068-raspi`, aarch64 and native ROS 2 Jazzy were observed. SSH, camera, LiDAR, calibration and diagnostic message delivery are recorded in the [Foxglove connection check](robot-connection.md#physical-connection-check--2026-11-28).
 
 **Pre-upgrade configuration, recorded 2026-11-22:** the Pi ran **ROS 2 Humble on Ubuntu 22.04 (Jammy)**. Its reported kernel mapped to stock `5.15.0-1073-raspi`, subject to the spelling caveat in G0.5. No matching IMX708 module or camera packages were reported for that installation. The old kernel assessment is historical evidence, not an inventory of the upgraded Pi. Camera Module 3 Standard remains the CAD baseline; motor access through the existing OpenCR firmware remains untested.
 
 **Sources:** each command or fact below cites its primary source. Where a vendor documents nothing, the step says so; "from source code" means the behaviour was read from the vendor's code, not observed. Re-check a command against its source if the installed software version differs.
 
-**TurtleBot3 scope, clarified on 2026-11-22:** Skala reuses the Pi, OpenCR and motors but leaves the TurtleBot3 application stack behind. References below identify inherited firmware/configuration, optional baseline diagnostics or vendor examples; they do not require migrating TurtleBot3 launches, navigation or robot descriptions. A fresh Jazzy installation needs Skala's chosen device drivers and later its own control/body implementation. Reuse useful low-level support without inheriting the full application.
+**Inherited hardware.** Historical steps below preserve the TurtleBot3 and OpenCR records. The replacement uses the two XL430 motors and the current Pi/Jazzy installation. Use the OpenRB-specific steps for all new board and drive checks.
 
 ## Recording results
 
@@ -23,7 +25,7 @@ Make one record per gate run: a plain text or Markdown file named `G<n>-<yyyy-mm
 ```text
 Gate / step:            G1.2 camera
 Date, operator:
-Hardware revisions:     (e.g. Pi 4B board revision, OpenCR revision, P10 print, sensor model/serial)
+Hardware revisions:     (Pi model, OpenRB revision/jumper, BNO085 board and mount, motor label/ID as applicable)
 Software:               (OS release, kernel, ROS distro, driver commit hashes)
 Wiring / power state:   (which supplies connected; drive battery absent?)
 Commands run:           (paste exactly, or reference the saved log file)
@@ -37,24 +39,23 @@ Use **pass** only when every criterion for the stated step is met; **fail** when
 
 ## Safety state for G0 and G1
 
-- **Drive battery B1 disconnected** and out of the robot. No supply on the OpenCR battery input.
-- **Both XL430 TTL leads unplugged** from the OpenCR. Head servos unconnected.
-- Pi on its P10 adapter on the bench, supported so no connector or cable carries the board's weight. Open air; no cooler is assumed.
-- Compute supply: the official Raspberry Pi supply if available, otherwise the selected owned 5 V/3 A bank. Record which one (model, output port, cable) in every G1 record.
+- Remove drive battery B1 and disconnect external drive power. Unplug both XL430 leads and the head servo supply. Keep the OpenRB terminal block and VIN free of power during USB inventory.
+- Support the actual Pi on its matching mount or an insulated bench support. Use a compute supply appropriate to that Pi and the attached load. Record model, cable, cooling and throttle flags. The Pi 4B supply results below predate the move to Pi 5.
 
-This diagram shows the **bench test connections**, not the finished robot harness. Connect and disconnect the HAT and CSI ribbon only with Pi power removed. Test one sensor at a time in G1.1–G1.3; connect all three for G1.4.
+Remove power before changing the HAT, CSI ribbon or IMU wiring. Test sensors individually before the combined G1.4 capture.
 
 ```mermaid
 flowchart TB
-  SOURCE["One compute supply: official Pi supply or selected bank"] -->|"USB-C power"| PI["Pi 4B, secured on P10"]
-  PI -. "USB only in G0.3 / G0.4" .-> CR["OpenCR: battery input and both motor leads disconnected"]
+  SOURCE["Bench compute supply"] -->|"USB-C power"| PI["Secured Skala Pi"]
+  PI -. "USB data and power in G0.3" .-> RB["OpenRB-150, external drive power and motor leads disconnected"]
+  PI -->|"Verified sensor interface"| IMU["BNO085 on its recorded mount orientation"]
   PI -->|"G1: 40-pin header"| AUDIO["WM8960; speakers disconnected"]
   PI -->|"G1: CSI ribbon"| CAMERA["Camera Module 3 on secure support"]
   PI -->|"G1: USB, after interface identification"| LIDAR["A1 interface and secured scanner"]
   OFF["Throughout G0/G1: B1 removed; head servos disconnected"]
 ```
 
-The OpenCR USB cable is removed again before G1. This makes sensor testing independent of the unfinished drive-power and stop circuit.
+Disconnect the OpenRB USB cable for standalone Pi sensor checks. The failed OpenCR stays disconnected.
 
 ## Before final assembly: software compatibility checkpoint
 
@@ -63,7 +64,7 @@ The OpenCR USB cable is removed again before G1. This makes sensor testing indep
 1. Retain any pre-upgrade backup and record the upgraded installation using G0.2. Capture the actual OS release, kernel, ROS distribution and camera-library/package versions. A backup made now preserves the updated installation; it cannot recover the old image retrospectively.
 2. Check Camera Module 3 on the upgraded stack under G1.2. Verify kernel/firmware support and the installed libcamera/capture application, then save a real capture. Device enumeration alone is insufficient. The old Jammy 1073 assessment does not describe the new running kernel.
 3. If capture fails, identify the failing layer on the current installation before changing it. Record whether the issue is kernel/firmware support, camera userspace, configuration, cabling or hardware; compare a stack correction or substitute camera where appropriate.
-4. Pass the individual audio/camera/LiDAR checks and G1.4's simultaneous capture test on the updated installation. Qualify the actual replacement camera before committing its mount if a substitute is selected.
+4. Check the camera, audio, LiDAR and BNO085 individually, then record G1.4 on the current host and supply. Qualify the actual camera before committing its mount if a substitute is selected.
 
 **Pass:** record the selected OS/ROS/kernel, camera and driver versions, the keep/change decision, saved captures and the full G1 result. Only then proceed to final sensor mounting and deck installation. This checkpoint settles the software/sensor choice; it does not close the later motor, stop or loaded-driving gates.
 
@@ -122,7 +123,21 @@ If `vcgencmd` is missing (`command not found`), note it; G1.0 installs it once G
 
 **Pass:** the log is saved and every row in the table above is recorded, including "not present".
 
-### G0.3 Identify the OpenCR, motors still unplugged
+### G0.3 Fit and identify the replacement boards
+
+1. With all power removed, fit the [OpenRB and BNO085 plates](../../cad/review/openrb-bno085/README.md) in place of P9. Check the four reused columns, including the relocated IMU column, underside pin clearance, USB-C and sensor cable access. Photograph the mounted IMU relative to robot forward and left. Record any fit failure before tightening.
+2. Photograph the OpenRB power-source jumper. With power off, set it for USB-only use per the [OpenRB-150 manual](https://emanual.robotis.com/docs/en/parts/controller/openrb-150/). Disconnect anything still targeting the old serial port, including the OpenCR telemetry poller if active. With all DYNAMIXEL ports empty and external drive power absent, compare the following on the Pi before and after plugging in only the OpenRB USB-C data cable.
+
+```sh
+lsusb
+ls -l /dev/serial/by-id /dev/serial/by-path
+```
+
+3. Record the new USB identity and resolved tty, then unplug it and verify that the same device disappears. Use the by-path entry if the board has no unique by-id name. Record the board revision, jumper setting, firmware identity if known, and the LED states. The manual documents a power-on default for the DXL power FET and a factory USB bridge sketch. The installed sketch can change the FET state; leave the motors unplugged.
+
+**Pass for G0.3:** both mounts and cable routes checked; the specific OpenRB USB device identified independently of the LiDAR adapter; drive branches remained disconnected. Record an unidentified sketch as unknown. A fit or enumeration result supplies no G2 stop evidence.
+
+### Historical OpenCR USB inventory
 
 **This step and G0.4 extend the G0 state:** the OpenCR is connected to the Pi by USB only, powered from the compute supply through that cable. Keep B1 disconnected and both TTL leads unplugged; nothing else is connected to the OpenCR. Connect the OpenCR to a Pi USB-A port with the data cable (W08); the OpenCR is then powered from USB only.
 
@@ -139,6 +154,8 @@ If `vcgencmd` is missing (`command not found`), note it; G1.0 installs it once G
 **Pass:** USB ID, tty device and board revision recorded; firmware package recorded or marked "unknown".
 
 ### G0.4 Optional: existing bringup with motors unpowered
+
+Historical OpenCR step. Skip it on the OpenRB path and continue with G1 or G2.
 
 Only if G0.2 shows a TurtleBot3 workspace. This shows whether the existing stack still runs; it is not a Skala test. Motors remain unplugged and unpowered.
 
@@ -258,7 +275,7 @@ This starts a Bash shell that sources Jazzy without loading old Humble/workspace
 
 ## G1 — isolated compute and stationary sensors
 
-**Preconditions:** G0 passed; drive battery absent; OpenCR not needed (unplug it). Each sensor is tested on its own first, then all together (G1.4). Secure any sensor whose final mount is not fitted so it cannot fall or short against the boards.
+**Preconditions:** preserve the Pi installation, remove drive power, and secure each sensor on an insulated support. Use the Pi 5 camera/audio notes in the migration audit when applying the individual sensor tests to the current Pi.
 
 ### G1.0 Power and thermal baseline
 
@@ -370,21 +387,45 @@ Any other device with the same USB-serial chip would match the same rule. Record
 
 **Pass:** SDK lines stream; the ROS scan topic publishes at a steady rate; a hand held at known distances appears at the right range and bearing. The power log shows no undervoltage at scanner start-up; the start-up current itself is the H02/H08 measurement and needs a USB current meter if one is available.
 
-### G1.4 All sensors together
+### G1 BNO085 reports and body axes
 
-On the Skala Pi, use `~/.local/bin/skala-camera` for standalone camera checks. This launcher selects the custom libcamera build under `~/.local/share/skala-libcamera`. With the LiDAR already publishing `/scan`, run `bash scripts/test_stationary_sensors.sh` from the repository root. The script uses that launcher by default and records compressed images from `/camera/image_raw/compressed`. Set `CAMERA_TOPIC` to record an already-running ROS camera instead. Pass an output directory as the first argument to record on a drive with more space.
+1. Record the host, physical bus, breakout revision, supply, driver version and enabled report names. For an isolated Pi bench test, the Adafruit 4754 defaults to I²C with both mode-select pins low. With power off, follow the [Adafruit Pi wiring and simple test](https://learn.adafruit.com/adafruit-9-dof-orientation-imu-fusion-breakout-bno085/python-circuitpython) on a verified, available 3.3 V Pi bus. The WM8960 also uses I²C. Check pin use, pull-ups and addresses before sharing the installed bus. If the bench read is unreliable, retain the failure and qualify a supported transport before adopting it in the harness. Record the actual mode straps for that transport. [Breakout pinout and mode table](https://learn.adafruit.com/adafruit-9-dof-orientation-imu-fusion-breakout-bno085/pinouts)
+2. Capture timestamped **rotation vector** (quaternion with component order), **accelerometer including gravity** (m/s²), and **calibrated gyroscope** (rad/s). Verify the reports continue when the board is still. Preserve the first capture, any reset or gap, and the sensor-to-body axis mapping. The Pi's legacy `/opencr/imu/*` topics and `imu-calibration.json` describe a different device.
+3. On a stationary, indexed support, place each body axis upward and then downward. With robot +X forward, +Y left and +Z up, check that the mapped axis carries approximately +g then −g, and that the gyro settles near zero. From a marked start, turn the mount by a known positive quarter-turn about each axis in turn. Check gyro sign during the turn and relative quaternion rotation against the marked angle. Compare relative orientation because the reference heading can vary. Record actual values, angle errors, noise, units and any axis correction.
+4. Power-cycle and repeat the upright and rotation checks with the recorded settings. When mounted on Skala, repeat using the robot frame. Keep the drive off. Verify the Pi-side consumer can save fresh samples with timestamps and frame identity. Record an isolated sensor pass separately if the installed transport or publisher is still pending.
 
-Run audio recording, camera capture and the LiDAR driver at the same time for **10 minutes**, with the power log running and `dmesg -w | tee g1-dmesg.log` in another terminal. Reuse the audio card, LiDAR device and camera route that passed the individual checks. The example below assumes audio card 1, `/dev/rplidar` and `rpicam-apps`; replace those with the recorded values. For a ROS camera, run and record that stream instead of starting `rpicam-vid`. If the camera is unavailable, run audio and LiDAR only and record G1.4 as **partial: camera blocked**; repeat with the camera before G1 closes.
+**Pass for this step:** saved samples across all poses have the expected gravity axis/sign and gyro sign, the relative rotation follows each marked turn within the test fixture's recorded tolerance, and fresh reports resume after restart. A missing stream, unexplained reset or axis mismatch remains open. The bench pose check does not qualify heading accuracy with the motors running.
 
-```sh
-arecord -D hw:1,0 -f S32_LE -r 16000 -c 2 -d 600 g1-all-audio.wav &
-rpicam-vid --nopreview -t 600s -o g1-all-video.h264 &
-ros2 launch sllidar_ros2 sllidar_a1_launch.py serial_port:=/dev/rplidar
-# in another terminal, using the scan topic found in G1.3:
-ros2 topic hz <scan topic> | tee g1-all-lidar-hz.log
+For the isolated default-address I²C test, run this in a Pi Python environment with the Adafruit BNO08x driver and Blinka installed. Power off before connecting or reseating the breakout. The example logs 30 seconds for one marked pose or turn. Keep a separate file per trial. The timestamp is the host read time; assessing sensor report timing under motion belongs to G6.
+
+```bash
+python3 - <<'PY' > g1-bno085-upright.csv
+import csv
+import sys
+import time
+import board
+from adafruit_bno08x import BNO_REPORT_ACCELEROMETER, BNO_REPORT_GYROSCOPE, BNO_REPORT_ROTATION_VECTOR
+from adafruit_bno08x.i2c import BNO08X_I2C
+
+imu = BNO08X_I2C(board.I2C())
+for report in (BNO_REPORT_ACCELEROMETER, BNO_REPORT_GYROSCOPE, BNO_REPORT_ROTATION_VECTOR):
+    imu.enable_feature(report)
+writer = csv.writer(sys.stdout)
+writer.writerow("host_monotonic_ns ax_mps2 ay_mps2 az_mps2 gx_rad_s gy_rad_s gz_rad_s qi qj qk qreal".split())
+end = time.monotonic() + 30
+while time.monotonic() < end:
+    writer.writerow((time.monotonic_ns(), *imu.acceleration, *imu.gyro, *imu.quaternion))
+    time.sleep(0.05)
+PY
 ```
 
-**Pass:** the audio and camera recordings each cover the full 10 minutes; the LiDAR rate log covers the same interval with no observed interruption; `get_throttled` stays `0x0`; temperature stays below 80 °C; and `dmesg` shows no USB disconnects or undervoltage messages. Compare the LiDAR rate with the G1.3 baseline and record any drop. A rate log does not prove that no scan was lost: per-message gap and clock accounting belongs to G6. Listen for LiDAR motor noise in the audio and record the observation; it feeds H08's noise check. Repeat on the selected owned bank if the first run used the official supply, and retain both results.
+### G1.4 All sensors together
+
+On the Skala Pi, use the installed model-aware `~/.local/bin/skala-camera` for standalone checks. With the LiDAR publishing `/scan`, run `bash scripts/test_stationary_sensors.sh` from the repository root. The script covers camera, audio, LiDAR and Pi health. Record the BNO085 reports separately over the same 10-minute interval. Save their timestamps, gaps and reset count with the other captures. A run without the IMU capture is partial for the replacement configuration.
+
+Use the audio card and camera route that passed their individual checks. If a ROS camera is already running, set `CAMERA_TOPIC` to its compressed-image topic so the script records the existing stream. Start the installed IMU logger before the stationary-sensor capture and stop it after the script finishes. If using the example above, extend its duration to cover startup and the full capture. Record which streams ran if any component is still blocked.
+
+**Pass:** audio, camera, LiDAR and timestamped BNO085 captures cover the same 10 minutes on the selected host and supply. Check continuity and observed rates against the individual runs, review IMU resets and gaps, and retain the power and kernel logs. Apply the G1 thermal and throttle criteria. Record any LiDAR noise in the audio for H08. If testing a second supply, repeat and identify it in the record. G6 measures per-message gaps and clock alignment under motion.
 
 ## How the gates connect
 
@@ -404,29 +445,48 @@ flowchart TD
   G6 --> G7["G7: replay and bounded body integration"]
 ```
 
-## Later gates — what each needs before it can be written
+## Drive gates and prerequisites
 
 | Gate | Needed first | Facts already sourced for it |
 | --- | --- | --- |
-| G2 controller and stop | Reviewed Skala OpenCR firmware (start disarmed, explicit arm, command expiry, stop input); confirmed OS/ROS pairing; H05 relay/stop hardware | [ROBOTIS OpenCR setup](https://emanual.robotis.com/docs/en/platform/turtlebot3/opencr_setup/) supplies distribution-specific flashing and recovery instructions. Select the matching package after G0; a stock TurtleBot3 upload does not implement or qualify Skala's stop circuit |
+| G2 controller and stop | Replacement harness pinout, reviewed OpenRB firmware and independent hardware cutoff | Follow the motor-disconnected load test below. Retain the schematic revision, firmware hash, scope traces and latencies. |
 | G3 motor identity | G2 passed; a verified read-only path to the motor bus | Use the [XL430 control table](https://emanual.robotis.com/docs/en/dxl/x/xl430-w250/). Candidate TurtleBot3 settings are left ID 1, right ID 2, 1 Mbps; read the actual values before changing them. Motor access is discussed below |
-| G4 fault tests | Skala firmware implementing the faults to be injected | — |
+| G4 fault tests | G2 and single-track G3 passed on the replacement hardware | Repeat stop, controller reset, lost host commands and USB loss with both tracks raised. Test DYNAMIXEL bus loss separately. Record stopping times, rail voltage and whether either track restarts before explicit rearm. |
 | G5–G7 | G4 passed; H04–H06 and H09/H10 progress | — |
 | Head servo centring | H03 servo/horn match; a PWM source before head firmware exists | — |
 | Wiring continuity and polarity | H05 connector and fuse selection | — |
 
 ### G2 bench check for the physical cutoff
 
-Use the [S1 relay and stop circuit](s1-system-plan.md#two-supplies-and-physical-stop) with the drive battery, both motors, and the head regulator disconnected. The proposed stop is the [IDEC XW1E-BV402MFR](https://www.idec.com/en-us/switches-indicator-lights/switches-pushbuttons/emergency-stop-switches/xw-22mm-estop/xw1e-bv402mfr), a latching switch with two normally closed contacts. The [Pololu 2482](https://www.pololu.com/product/2482) accepts a 3.3 V enable signal. Its 12 V relay specifies a pickup of at most 75% of nominal at 23 °C, or 9.0 V for the coil alone. Measure pickup and release on the actual carrier at the intended 11.1 V bench setting. Coil pickup and a bench cutoff pass do not establish the suitability of the assembled drive harness under motor load.
+**Entry state:** both XL430 leads, drive battery and head regulator unplugged. Use only the fused, current-limited bench drive source for powered tests. Before connecting it, record the actual OpenRB jumper position for terminal VIN, supply polarity, stop input and relay-enable pin assignments, default states, common returns and USB VBUS isolation on the replacement schematic. The [November relay design](s1-system-plan.md#two-supplies-and-physical-stop) supplies the independent hard-cutoff requirement; the former D7/D8 assignments do not specify the OpenRB wiring. Record the reviewed replacement firmware build, its stale-command limit and its explicit arm/acknowledgment interface. If these are missing, perform only unpowered fit, contact continuity and G0 USB inventory; mark the firmware-dependent tests blocked.
 
-1. With all power disconnected, use continuity mode to identify the two isolated switch contacts. Each contact must be closed when reset and open when the button is latched. Verify relay-side polarity and terminal markings against the actual module. Confirm which return is shared by the low-voltage control circuit.
-2. Keep the motor and head branches disconnected. Put a 1 kΩ resistor rated at least ¼ W between the relay's `NO` output and supply return as a test load. Use the fused, current-limited bench supply and measure across that resistor. A steady load avoids relying on a floating output reading.
-3. With the stop reset and the OpenCR disarmed, the load must read near 0 V. After an explicit USB bench arm, it should read near the bench supply voltage. Press stop while keepalives continue. The relay coil supply and the load must both fall near 0 V. Verify the coil contact independently by holding relay enable high with a separate 3.3 V test signal referenced to the relay's `GND`. For this check, disconnect D7 and leave only the test resistor attached to the relay output.
-4. Turn the bench supply off and restore the D7 connection after the independent contact test. Repeat with the OpenCR in control. Reset the stop and confirm the load remains at 0 V until acknowledgment and a fresh arm. Repeat with USB disconnected while armed and with the keepalives halted. Capture the output at a cold start or reset with an instrument that can detect a brief pulse before approving drive power.
+1. **Prove the hard cutoff separately.** With power off, meter both normally closed stop contacts in reset and latched positions. Trace one contact through K1's coil supply and the other to the stop input. Use a 1 kΩ, at least ¼ W dummy load in place of a drive load at the initial 11.1 V bench setting. With the controller output isolated and the relay module enabled from its verified test input, press stop. Measure both the loss of coil power and the collapse of voltage across the dummy load. This tests the physical contact even if firmware were to hold enable asserted. Remove the test enable and restore the reviewed wiring with all supplies off. [Pololu relay carrier](https://www.pololu.com/product/2482)
+2. **Check the rail the actuators actually see.** With motors absent, measure across DXL VDD/GND through a breakout and suitable dummy load. Repeat with compute USB only, drive source only and both supplies, powering off before changing jumper settings or wiring. Check the disconnected host-side VBUS for backfeed using a breakout before connecting a host to a drive-powered board. Record input, K1 output, DXL rail and stop state for each case. In the operational wiring, require the loaded DXL rail to remain de-energized while disarmed or stopped, including when USB is present. ROBOTIS documents an on-board DXL FET, a red DXL indicator and a USB-powered DXL configuration. An LED or a relay click alone cannot verify the actuator rail. [OpenRB-150 power sources and switch](https://emanual.robotis.com/docs/en/parts/controller/openrb-150/)
+3. **Exercise the replacement controller with the dummy load.** Capture cold boot and reset on a scope or recorder that can resolve a transient enable. Require disarmed startup with no energizing pulse. After an explicit bench arm, confirm the intended loaded rail voltage. In separate runs press the latching stop while host commands continue, stop fresh motion commands while other traffic continues, remove the USB link, and reset the controller. Record the last valid command or fault edge, enable drop and rail decay. Compare command expiry with the reviewed setting (the historical proposal is 250 ms); record relay decay separately. Release stop, reconnect or reboot. Power must stay off until fault acknowledgment and a fresh arm.
 
-Keep the motors unplugged if any reading differs, and record the physical switch, relay module, supply, measured voltages, and which fault caused each drop. Complete the applicable H05/H06 checks before the powered motor test.
+**G2 pass:** retain the pinout, jumper and supply photos, load measurements and traces for every state. The independent cutoff removes actuator power, every tested fault leaves the replacement controller disarmed, and no source backfeeds the host. Any unexpected voltage, enable pulse, automatic rearm or unexplained timeout blocks powered tracks. A bench pass at 11.1 V does not close H06 for a fully charged 12.6 V pack.
+
+### G3 read-only XL430 inventory
+
+After G2 passes, secure the chassis with both tracks clear, connect only one XL430 with power off, and use the qualified current-limited bench rail. Record which physical side is connected. Confirm the interface: a direct DYNAMIXEL TTL adapter or an OpenRB firmware build explicitly verified to forward the protocol. Flashing the vendor USB bridge replaces the installed sketch and invalidates the controller-dependent G2 result for motion. Retain a separate inventory path or restore the approved build and recheck G2. Keep the independent cutoff in circuit for any powered inventory.
+
+Use the direct-adapter command below only on the verified adapter. Save model, ID, baud, mode, startup configuration, torque, alerts, input voltage and temperature for each side separately. If the motor fails to answer, recheck power, physical path, ID and baud with torque off. Preserve EEPROM settings. Proceed to the existing single-track low-speed test only after both the stop path and the firmware actually used for motion are verified. [Assembly gate G3](p0-assembly.md#13-commission-in-stages)
+
+The relevant XL430 register addresses are ID **7**, Baud Rate **8** (value 3 = 1 Mbps), Operating Mode **11**, Temperature Limit **31**, Max/Min Voltage Limit **32/34** (0.1 V units), Torque Enable **64**, Bus Watchdog **98** (20 ms units), Present Input Voltage **144**, and Present Temperature **146**. EEPROM changes require torque disabled. The bus watchdog operates with torque enabled and watches bus traffic; it does not replace Skala's command-age timeout.
+
+The [Pi inventory utility](https://github.com/c-daly/skala/blob/609ecfa0302904bc850e39d187a3affa68f71469/software/talos/dynamixel_inventory.py) reads one XL430 over a direct DYNAMIXEL TTL adapter. Use the verified adapter path and the observed or expected ID. With the retained SDK checkout, run from the repo root:
+
+```bash
+PYTHONPATH="$HOME/turtlebot3_ws/src/DynamixelSDK/python/src" \
+  /usr/bin/python3 software/talos/dynamixel_inventory.py \
+  --port /dev/serial/by-id/ADAPTER --id 1 --baud 1000000
+```
+
+An actuator may have startup torque enabled on firmware v45 and later. Secure the chassis so the track cannot touch the bench and keep the other motor unplugged. Use the approved current-limited test supply and physical cutoff before applying power. Save the JSON output for each side. Before a motion test, confirm torque is off, no hardware fault is reported, and startup torque and torque-on-goal-update settings are understood. The inventory command only sends ping and read instructions.
 
 ### Motor access before firmware replacement
+
+**Historical OpenCR interface.** The diagram and TurtleBot3 firmware discussion below describe the removed controller.
 
 The existing TurtleBot3 stack, the OpenCR USB endpoint and a transparent motor-bus bridge are different interfaces. Finding OpenCR over USB does not establish whether DYNAMIXEL Wizard can address the motors behind it.
 
@@ -438,15 +498,3 @@ flowchart LR
 ```
 
 The 2026-11-20 source review found no USB-to-motor forwarding code in the reviewed TurtleBot3 firmware. **That observation is not a test of Wizard access on this board.** First investigate a read-only query through the existing stack. A separate U2D2 is another direct-access option if available. Replacing OpenCR with ROBOTIS's `usb_to_dxl` or `turtlebot3_setup_motor` sketch is a firmware change, not an inventory command; preserve the baseline and review the loss of any Skala stop logic before using that route. Motor power remains governed by G2/G3.
-
-For the eventual G3 procedure, the XL430 addresses are: ID **7**, Baud Rate **8** (value 3 = 1 Mbps), Operating Mode **11**, Temperature Limit **31**, Max/Min Voltage Limit **32/34** (0.1 V units), Torque Enable **64**, Bus Watchdog **98** (20 ms units), Present Input Voltage **144**, and Present Temperature **146**. EEPROM changes require torque disabled. The bus watchdog operates with torque enabled and watches bus traffic; it does not replace Skala's command-age timeout.
-
-The [Pi inventory utility](../../software/talos/dynamixel_inventory.py) reads one XL430 over a direct DYNAMIXEL TTL adapter. Use the verified adapter path and the observed or expected ID. With the retained SDK checkout, run from the repo root:
-
-```bash
-PYTHONPATH="$HOME/turtlebot3_ws/src/DynamixelSDK/python/src" \
-  /usr/bin/python3 software/talos/dynamixel_inventory.py \
-  --port /dev/serial/by-id/ADAPTER --id 1 --baud 1000000
-```
-
-An actuator may have startup torque enabled on firmware v45 and later. Secure the chassis so the track cannot touch the bench and keep the other motor unplugged. Use the approved current-limited test supply and physical cutoff before applying power. Save the JSON output for each side. Before a motion test, confirm torque is off, no hardware fault is reported, and startup torque and torque-on-goal-update settings are understood. The inventory command only sends ping and read instructions.

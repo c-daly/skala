@@ -1,0 +1,27 @@
+{
+  "generated": {
+    "label": "Generated floor", "start": {"x":0,"y":0,"heading":0},
+    "walls": [{"x":-1.6,"y":-1.6,"w":1.15,"h":0.16},{"x":1.6,"y":0,"w":1.15,"h":0.16},{"x":0,"y":1.6,"w":1.15,"h":0.16},{"x":1.6,"y":-1.6,"w":1.15,"h":0.16}]
+  },
+  "open": {
+    "label": "Open floor",
+    "start": {"x": 0, "y": 0, "heading": 0},
+    "walls": []
+  },
+  "doorway": {
+    "label": "Doorway wall",
+    "start": {"x": 0, "y": 0, "heading": 0},
+    "walls": [
+      {"x": 0.5, "y": -1.15, "w": 0.16, "h": 3.70},
+      {"x": 0.5, "y": 2.45, "w": 0.16, "h": 1.10}
+    ]
+  },
+  "offset": {
+    "label": "Offset obstacles",
+    "start": {"x": 0, "y": 0, "heading": 0},
+    "walls": [
+      {"x": -0.75, "y": 0.45, "w": 0.30, "h": 2.50},
+      {"x": 0.95, "y": -0.55, "w": 0.34, "h": 2.60}
+    ]
+  }
+}

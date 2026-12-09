@@ -1,0 +1,157 @@
+{
+  "status": "passed",
+  "scope": "Session move limit, starting epsilon, per-trial or experience-based decay, and automatic retries after a completed timeout or reset.",
+  "physical_robot_tested": false,
+  "source_sha256": {
+    "software/skala_sim/gym/index.html": "b18df9b346d04fdaa3dc60cc223785c93f3fc527be1a91ecb096ed234edef0c3",
+    "software/skala_sim/gym/app.mjs": "8d401bc817708ff7dc925becf97f5a021305a62cc075ea05015eeb5049077512",
+    "software/skala_sim/gym/engine.mjs": "ddae868a9d752dd1c634f9c4f664490a98dfac423e7193d524252347876996d8",
+    "software/skala_sim/gym/camera-policy.mjs": "d00f4db8cb1c801610c0cebbee91517987df3adb7bac9f3080aad0617ba7563f",
+    "software/skala_sim/gym/camera-training.mjs": "9b91940c728297adaf47e46a669abecd12e5e0b54ef120505570b6bcc8ee0ca6",
+    "software/skala_sim/tests/placed_trial_options.cjs": "cc08c26e29568996dac72aaa17c798eb421e85405bd3ce93f59eaf64163e4f9e",
+    "software/skala_sim/tests/learned_camera.mjs": "d075c37b56cf8f18a20bd72bd8d15a115948ceffeed569856b9db8bc68dc8484"
+  },
+  "artifact_sha256": {},
+  "checks": {
+    "existing_checkpoint_on_port_18773": {
+      "saved_moves": 121027,
+      "experience_mode_epsilon_percent": 10,
+      "per_trial_mode_first_move_percent": 20,
+      "persisted_after_reload": true
+    },
+    "without_reset_two_move_retries": [
+      {
+        "goal": "waypoint",
+        "layout": "fixed",
+        "runs": 2,
+        "epsilon_percent": [
+          80,
+          10
+        ]
+      },
+      {
+        "goal": "baseline",
+        "layout": "saved",
+        "runs": 2,
+        "epsilon_percent": [
+          80,
+          10
+        ]
+      },
+      {
+        "goal": "marker",
+        "layout": "fixed",
+        "runs": 2,
+        "epsilon_percent": [
+          80,
+          10
+        ]
+      }
+    ],
+    "late_enable_after_reset_then_automatic_retry": {
+      "kinematic": {
+        "backend": "kinematic",
+        "rows": [
+          [
+            "Learned marker \u00b7 RGB",
+            "0.00, 1.20",
+            "Generated floor \u00b7 883317875 \u00b7 Kinematic",
+            "Timed out",
+            "4",
+            "\u2014",
+            "2.00 s",
+            "\u22120.040 pts",
+            "0"
+          ],
+          [
+            "Learned marker \u00b7 RGB",
+            "0.00, 1.20",
+            "Generated floor \u00b7 2338733776 \u00b7 Kinematic",
+            "Timed out",
+            "4",
+            "\u2014",
+            "2.00 s",
+            "\u22120.040 pts",
+            "0"
+          ],
+          [
+            "Learned marker \u00b7 RGB",
+            "0.00, 1.20",
+            "Generated floor \u00b7 3384158809 \u00b7 Kinematic",
+            "Timed out",
+            "160",
+            "\u2014",
+            "80.00 s",
+            "\u22121.600 pts",
+            "0"
+          ]
+        ],
+        "secondTrial": [
+          "80.0",
+          "40.0",
+          "20.0",
+          "10.0"
+        ],
+        "thirdTrial": [
+          "80.0",
+          "40.0",
+          "20.0",
+          "10.0"
+        ],
+        "reset": true
+      },
+      "gazebo": {
+        "backend": "gazebo",
+        "rows": [
+          [
+            "Learned marker \u00b7 RGB",
+            "0.00, 1.20",
+            "Generated floor \u00b7 3710372957 \u00b7 Gazebo",
+            "Timed out",
+            "4",
+            "\u2014",
+            "5.10 s",
+            "\u22120.102 pts",
+            "0"
+          ],
+          [
+            "Learned marker \u00b7 RGB",
+            "0.00, 1.20",
+            "Generated floor \u00b7 3665677512 \u00b7 Gazebo",
+            "Timed out",
+            "4",
+            "\u2014",
+            "5.24 s",
+            "\u22120.105 pts",
+            "0"
+          ],
+          [
+            "Learned marker \u00b7 RGB",
+            "0.00, 1.20",
+            "Generated floor \u00b7 3490562299 \u00b7 Gazebo",
+            "Timed out",
+            "3",
+            "\u2014",
+            "3.50 s",
+            "\u22120.070 pts",
+            "0"
+          ]
+        ],
+        "secondTrial": [
+          "80.0",
+          "40.0",
+          "20.0",
+          "10.0"
+        ],
+        "thirdTrial": [
+          "80.0",
+          "40.0",
+          "20.0",
+          "10.0"
+        ],
+        "reset": true
+      }
+    },
+    "default_camera_and_waypoint_regression_outputs": "identical to the preceding default evaluation"
+  }
+}

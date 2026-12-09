@@ -1,0 +1,277 @@
+{
+  "scope": "Single-marker homing in the kinematic simulator with per-command exploration during training and frozen evaluation.",
+  "settings": {
+    "epsilon_start": 0.2,
+    "half_life_moves": 10000,
+    "epsilon_floor": 0.05,
+    "training_scene_seed": 500,
+    "evaluation_scene_seed": 418391,
+    "placements_per_layout": 100,
+    "policy_seeds": [
+      91317,
+      7031,
+      20903
+    ]
+  },
+  "lightweight": [
+    {
+      "input": "rgb",
+      "seed": 91317,
+      "initial": {
+        "episodes": 100,
+        "reached": 1,
+        "moves": 15956,
+        "totalReturn": -158.55999999999972
+      },
+      "training": {
+        "episodes": 1152,
+        "reached": 529,
+        "moves": 123847,
+        "totalReturn": -709.4700000000086
+      },
+      "layouts": {
+        "open": {
+          "episodes": 100,
+          "reached": 100,
+          "moves": 3299,
+          "totalReturn": 67.00999999999999
+        },
+        "doorway": {
+          "episodes": 100,
+          "reached": 72,
+          "moves": 7128,
+          "totalReturn": 0.7199999999999575
+        },
+        "offset": {
+          "episodes": 100,
+          "reached": 60,
+          "moves": 8413,
+          "totalReturn": -24.130000000000052
+        }
+      },
+      "blind": {
+        "episodes": 100,
+        "reached": 0,
+        "moves": 16000,
+        "totalReturn": -159.99999999999972
+      }
+    },
+    {
+      "input": "rgb",
+      "seed": 7031,
+      "initial": {
+        "episodes": 100,
+        "reached": 0,
+        "moves": 16000,
+        "totalReturn": -159.99999999999972
+      },
+      "training": {
+        "episodes": 1152,
+        "reached": 553,
+        "moves": 120923,
+        "totalReturn": -656.2300000000073
+      },
+      "layouts": {
+        "open": {
+          "episodes": 100,
+          "reached": 99,
+          "moves": 4536,
+          "totalReturn": 53.639999999999986
+        },
+        "doorway": {
+          "episodes": 100,
+          "reached": 76,
+          "moves": 7371,
+          "totalReturn": 2.2899999999999525
+        },
+        "offset": {
+          "episodes": 100,
+          "reached": 66,
+          "moves": 8689,
+          "totalReturn": -20.89000000000006
+        }
+      },
+      "blind": {
+        "episodes": 100,
+        "reached": 0,
+        "moves": 16000,
+        "totalReturn": -159.99999999999972
+      }
+    },
+    {
+      "input": "rgb",
+      "seed": 20903,
+      "initial": {
+        "episodes": 100,
+        "reached": 8,
+        "moves": 15536,
+        "totalReturn": -147.35999999999976
+      },
+      "training": {
+        "episodes": 1152,
+        "reached": 486,
+        "moves": 130016,
+        "totalReturn": -814.1600000000104
+      },
+      "layouts": {
+        "open": {
+          "episodes": 100,
+          "reached": 100,
+          "moves": 2904,
+          "totalReturn": 70.95999999999998
+        },
+        "doorway": {
+          "episodes": 100,
+          "reached": 74,
+          "moves": 6586,
+          "totalReturn": 8.139999999999956
+        },
+        "offset": {
+          "episodes": 100,
+          "reached": 62,
+          "moves": 8132,
+          "totalReturn": -19.32000000000006
+        }
+      },
+      "blind": {
+        "episodes": 100,
+        "reached": 0,
+        "moves": 16000,
+        "totalReturn": -159.99999999999972
+      }
+    },
+    {
+      "input": "gray",
+      "seed": 91317,
+      "initial": {
+        "episodes": 100,
+        "reached": 1,
+        "moves": 15926,
+        "totalReturn": -158.2599999999997
+      },
+      "training": {
+        "episodes": 1152,
+        "reached": 389,
+        "moves": 139488,
+        "totalReturn": -1005.8800000000132
+      },
+      "layouts": {
+        "open": {
+          "episodes": 100,
+          "reached": 100,
+          "moves": 2895,
+          "totalReturn": 71.04999999999998
+        },
+        "doorway": {
+          "episodes": 100,
+          "reached": 77,
+          "moves": 6130,
+          "totalReturn": 15.69999999999996
+        },
+        "offset": {
+          "episodes": 100,
+          "reached": 64,
+          "moves": 7889,
+          "totalReturn": -14.890000000000054
+        }
+      },
+      "blind": {
+        "episodes": 100,
+        "reached": 0,
+        "moves": 16000,
+        "totalReturn": -159.99999999999972
+      }
+    },
+    {
+      "input": "gray",
+      "seed": 7031,
+      "initial": {
+        "episodes": 100,
+        "reached": 0,
+        "moves": 16000,
+        "totalReturn": -159.99999999999972
+      },
+      "training": {
+        "episodes": 1152,
+        "reached": 428,
+        "moves": 135055,
+        "totalReturn": -922.5500000000108
+      },
+      "layouts": {
+        "open": {
+          "episodes": 100,
+          "reached": 99,
+          "moves": 3478,
+          "totalReturn": 64.21999999999997
+        },
+        "doorway": {
+          "episodes": 100,
+          "reached": 75,
+          "moves": 6906,
+          "totalReturn": 5.939999999999962
+        },
+        "offset": {
+          "episodes": 100,
+          "reached": 71,
+          "moves": 7540,
+          "totalReturn": -4.400000000000051
+        }
+      },
+      "blind": {
+        "episodes": 100,
+        "reached": 1,
+        "moves": 15919,
+        "totalReturn": -158.1899999999997
+      }
+    },
+    {
+      "input": "gray",
+      "seed": 20903,
+      "initial": {
+        "episodes": 100,
+        "reached": 4,
+        "moves": 15906,
+        "totalReturn": -155.05999999999975
+      },
+      "training": {
+        "episodes": 1152,
+        "reached": 520,
+        "moves": 122269,
+        "totalReturn": -702.6900000000093
+      },
+      "layouts": {
+        "open": {
+          "episodes": 100,
+          "reached": 100,
+          "moves": 2850,
+          "totalReturn": 71.5
+        },
+        "doorway": {
+          "episodes": 100,
+          "reached": 77,
+          "moves": 6287,
+          "totalReturn": 14.12999999999996
+        },
+        "offset": {
+          "episodes": 100,
+          "reached": 65,
+          "moves": 7718,
+          "totalReturn": -12.18000000000005
+        }
+      },
+      "blind": {
+        "episodes": 100,
+        "reached": 0,
+        "moves": 16000,
+        "totalReturn": -159.99999999999972
+      }
+    }
+  ],
+  "programmed_search_browser": {
+    "layout": "doorway",
+    "moves": 25,
+    "pivots": 19,
+    "saved_moves_after_reload": 25
+  },
+  "gazebo_motion_retested": false
+}

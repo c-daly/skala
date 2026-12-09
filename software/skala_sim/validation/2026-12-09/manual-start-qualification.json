@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "scope": "Manual epsilon default with continued camera learning",
+  "source_sha256": {
+    "software/skala_sim/gym/index.html": "08306c672fb23c330cb4dc6d00bb4978a4fc1e0c133776820b81ac070a245f1b",
+    "software/skala_sim/tests/trained_run_controls.cjs": "74c7e252f870f09c24a2fe473bd001b5b0f82001d2c6cd1d0a44a315d16f70f7",
+    "software/skala_sim/tests/exploration_continuity.cjs": "039a811dc52518223f776a063e4156f331df7183201760e401e43ab97d98e2b8"
+  },
+  "artifact_sha256": {},
+  "checks": {
+    "kinematic": {
+      "training_moves_before_manual_run": 13614,
+      "starting_epsilon_percent": 37.5,
+      "first_action_epsilon_percent": 37.5,
+      "first_candidate_used_trained_policy": true,
+      "additional_moves": 3,
+      "additional_scored_trials": 1
+    },
+    "gazebo_page": {
+      "learning_checked": true,
+      "manual_epsilon_checked": true
+    },
+    "accumulated_opt_out": {
+      "next_map_epsilon_percent_after_24_moves": 79.867
+    }
+  }
+}

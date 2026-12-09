@@ -1,5 +1,17 @@
 # S1 complete-system design
 
+## Motor controller and IMU change
+
+**Decided 2026-12-08.** The OpenCR failed. One ROBOTIS OpenRB will control the two XL430 track motors. One Adafruit 9-DOF Orientation IMU Fusion Breakout, BNO085 (BNO080), STEMMA QT / Qwiic, will supply inertial measurements and orientation. The replacement boards are selected. Their installation and operation on Skala await bench verification.
+
+| Affected interface | Integration work |
+| --- | --- |
+| Deck and harness | The [printable OpenRB-150 and BNO085 mounts](../../cad/review/openrb-bno085/README.md) replace P9 and reuse its four columns. The IMU plate moves one column five grid holes rearward. Verify board fit, cable bends and reported IMU axes on the robot. |
+| Drive and stop | Establish the OpenRB power path, DYNAMIXEL connection, physical stop and command-timeout behavior before powered drive tests. The OpenCR D7/D8 and UART assignments below apply only to the former board. |
+| IMU and Pi telemetry | Select the BNO085 host connection, then verify orientation, acceleration and angular velocity against known stationary poses and rotations. The existing Pi bridge polls the OpenCR and its calibration belongs to that sensor. |
+
+Use the [replacement commissioning sequence](commissioning-procedures.md#g03-fit-and-identify-the-replacement-boards) for fit, USB identity, stationary BNO085 acceptance and unloaded cutoff tests. The November design below records the former controller, harness and board layout.
+
 Updated 2026-11-23. **This plan describes the intended complete two-fixed-track robot. Its unresolved interfaces are not released for powered assembly.** This page owns the electrical connections, remaining placements, software requirements and closure register. The [assembly guide](p0-assembly.md) owns the work sequence, the [BOM](p0-bom.md) owns purchasing quantities, and the [build review](p0-build-review.md) distinguishes checked geometry from physical evidence.
 
 The intended endpoint is a mobile, teleoperated research platform recording LiDAR, video, stereo audio, IMU, motor feedback and actions, with a tested body interface for later Sophia/Cliste experiments. Camera pan/tilt remains in the intended current payload, with unresolved mechanics explicitly retained. Powered flippers, stairs and self-righting are later work.

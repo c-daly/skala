@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "scope": "Shared decaying epsilon on autonomous commands. Kinematic waypoint, marker and browser checks. Both running gyms served the updated modules. Gazebo driving and physical robot were not tested in this comparison.",
+  "physical_robot_tested": false,
+  "source_sha256": {
+    "software/skala_sim/gym/app.mjs": "f259b9ff2c4409bc4420428d1ac240cdae29ca880296142b40ed46bef43071db",
+    "software/skala_sim/gym/engine.mjs": "6036fdcc0f62cec5fa7e25544dce69c4394d135032aa7843064ce13485bf2f61",
+    "software/skala_sim/gym/camera-policy.mjs": "33dbf0516f5364215443bef68e2b6cc17c77673c7ea2ff8ef1aee92b83d9877d",
+    "software/skala_sim/gym/camera-training.mjs": "063390b0be0051d21e62ce24073d8508e347ab1a3b4fa99cd793e0707a13d218",
+    "software/skala_sim/tests/learned_camera.mjs": "85730ec9094103b92f0afc4db370667f8f3be2688e1babebb89695cc63b1900c",
+    "software/skala_sim/tests/waypoint_scenarios.mjs": "19ce1ae6c7385be309284f9e24a1a76483c94114e418a1dfd569fed9b7372dd1",
+    "software/skala_sim/tests/marker_gym_browser.cjs": "8feb7d331b93e2739beb599583eebaba19c6a2b1ce14fd58d0e5657b496489ca"
+  },
+  "artifact_sha256": {
+    "software/skala_sim/validation/2026-12-09/move-exploration-results.json": "c438060bf1a8addf81bbbb152933bd43f9a832bc16f847b9d727d599f235618f"
+  }
+}

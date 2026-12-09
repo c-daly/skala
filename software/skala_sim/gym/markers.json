@@ -1,0 +1,7 @@
+{
+  "height": 0.22,
+  "arrival_radius_m": 0.12,
+  "width": 0.14,
+  "tolerance": 0.10,
+  "colors": {"magenta": [1, 0, 1], "cyan": [0, 1, 1], "yellow": [1, 1, 0]}
+}

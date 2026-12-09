@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "scope": "Exercise browser inspection, obstacle scenarios, and guided doorway crossings. Unguided cross-wall failures are recorded in the kinematic evaluation.",
+  "physical_robot_tested": false,
+  "source_sha256": {
+    "scripts/skala-sim": "ba69760a97848aaa531df7afb43a26f68ed1a7ce388d5b36ef7eb92fb1e2103c",
+    "software/skala_sim/launch/gym.launch.py": "d6fbb0b88b8625f42dbff4dfc398aadc57bd6fee8b97a2a94eb8ddb318bd9845",
+    "software/skala_sim/skala_sim/gym_bridge.py": "bdbf7aa365bc031d0f51ebef2fcb55a263ef95dce6731b7abe34b94640148cef",
+    "software/skala_sim/gym/engine.mjs": "bd4874af6e93a7fb0ef13bf217d435d0d81c423de9bcff3919815a583c4e14ae",
+    "software/skala_sim/gym/app.mjs": "f1a140d1ba81c04a5edc80bce624c5a45f0dec293f30926927e5d141037700f1",
+    "software/skala_sim/gym/gym.css": "f5373986f298158239a40e4a1e5c092594f0d1ab0b39ee5d4c06ade76a26e15a",
+    "software/skala_sim/gym/index.html": "ec08d8dae8eb881d3f00053c8d0a30f73b0ea70bc6f60b4d80fcfc3f1336ea68",
+    "software/skala_sim/gym/scenarios.mjs": "d4260ce420ed2d5a834afe0f5e530dd9b0c9d4d3b33e985505938fece85de15c",
+    "software/skala_sim/gym/layouts.json": "2827bc134b44f3e108c90340f7d39d06ab5f8f02745edf1e7c6211e2ceaacd8d",
+    "software/skala_sim/tests/waypoint_browser.cjs": "ddf4a99ed4b99a2c0c2cf5a99a156d0f40f9c2cf0ba48930801db3ded0801657",
+    "software/skala_sim/tests/waypoint_training.mjs": "03cc0169c3c8edec356594996255dad401c36306fc36e5d46a847d6448a1c57c",
+    "software/skala_sim/tests/waypoint_scenarios.mjs": "ea12094d1fd8270b564b4210334d53d2bd5ff280debe9cb6f4e8f126005d7db3",
+    "software/skala_sim/tests/waypoint_gazebo_route.mjs": "bfac03e7a70729c5ebc0d2465da001183162a5756acda5663ddc2d961f93df87"
+  },
+  "artifact_sha256": {
+    "software/skala_sim/validation/2026-12-08/waypoint-scenarios.json": "4fb1767d44d8b19eff2d19b169e138437f62265b505b864d315ff47733a61500",
+    "software/skala_sim/validation/2026-12-08/waypoint-inspector.json": "de4f98bb70fe4d2f87040add4e9a2aa9e0f8c6889761b1ae661154333c988690",
+    "software/skala_sim/validation/2026-12-08/waypoint-doorway-crossings.json": "3c00854531b92d86501e4457ccfc782d0d28b681d0b05035645ce02cc3c2f272"
+  }
+}

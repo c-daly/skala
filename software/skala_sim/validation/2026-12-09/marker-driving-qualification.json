@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "scope": "Pixel acquisition, timed search turns and learned approach to a single operator-placed marker, repeat after physical arrival, and browser checkpoint reset in the movement gym.",
+  "physical_robot_tested": false,
+  "checks": {
+    "policy": "100 kinematic waypoint training episodes, frozen during marker trials",
+    "kinematic": {
+      "arrivals": 2,
+      "search_turns": [
+        3,
+        12
+      ],
+      "second_trial_total_moves": 35
+    },
+    "gazebo": {
+      "arrivals": 2,
+      "search_turns": [
+        3,
+        8
+      ],
+      "second_trial_total_moves": 27
+    },
+    "negative_observations": [
+      "opposite hidden placements produce identical camera observations and no goal",
+      "a doorway wall hides the marker for a complete sweep, with elapsed-time cost, no arrival and no respawn"
+    ],
+    "memory_reset": "Cancellation retained learned moves. Confirmation cleared the active simulator checkpoint. Zero moves persisted after reload.",
+    "waypoint_regression": "The existing browser practice and movement inspector checks passed."
+  },
+  "source_sha256": {
+    "software/skala_sim/gym/app.mjs": "be25230537f5ee591b102c8c2a24af99fc89a642c0ccbf2f170e4f3782f53112",
+    "software/skala_sim/gym/index.html": "1db27f5c5007dd3189cb85a951da41277143ee3ea95d9108e8a5e598c8c48e51",
+    "software/skala_sim/gym/gym.css": "ab8f6f488a78cfb8331498959d119a50fdd9b8ad2d5acca34cc456fb711d5783",
+    "software/skala_sim/gym/visible-app.mjs": "384737e14ca78b27f4302ab77a2aa5321f8f7ea76e8cf15f6d473f2238d9362a",
+    "software/skala_sim/gym/visible.html": "42a8b981ad35cd36664feec9f6c87773ba3c29b1e961236138bbe3b0076915d6",
+    "software/skala_sim/gym/visible-scene.mjs": "bcfba51814b8a328fa936935240d332cade0a7cf27668ff5cbb6146b173b6045",
+    "software/skala_sim/gym/locate.mjs": "25914edf6719dc46b6bc4b5698b6d00a0dd3e33fbdf54410b28372087e482ebc",
+    "software/skala_sim/gym/markers.json": "5bda74131a0c54a75ee1f3f52d5327eb0f08f8234620826ce67972037479ab4d",
+    "software/skala_sim/gym/scenarios.mjs": "13dd423e0abd7201f83f2dccf44a705e0b72e2271f4c96b757b03148700b1e11",
+    "software/skala_sim/gym/engine.mjs": "758bbbfbbe94bee1a64e5b9ff6434f44ae66ab9db89d5bfb77a0c8960694527d",
+    "software/skala_sim/launch/gym.launch.py": "51c4d894c2f7bc44275676db15f615a53b07cd171efbeac5e12081e4705b6bf6",
+    "software/skala_sim/skala_sim/gym_bridge.py": "6073f4a65a4e77d46679d2708e9aec47a37f23e1fe830ae90e14e7263c6affce",
+    "software/skala_sim/skala_sim/visible_gym.py": "ab5eccd4c05b719e9f3e315eddc933f26bde21ede046d623b25013ef579c2470",
+    "software/skala_sim/tests/visible_target.mjs": "837c52d4bafa8e4086260822ed121c0ea61d8793280b44747c83980464a842d3",
+    "software/skala_sim/tests/marker_gym_browser.cjs": "b842fe0b0e9e1b6eb5d946f913b21aac241a5d56028d12b06c8cce84da658cdd",
+    "scripts/skala-sim": "8a2fa01ac972d534ab9494a1550f44103d97d8061df47dce4e0453307260cfeb"
+  },
+  "artifact_sha256": {}
+}

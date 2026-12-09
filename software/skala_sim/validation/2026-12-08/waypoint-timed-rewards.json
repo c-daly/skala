@@ -1,0 +1,245 @@
+{
+  "timeCostPerActiveSimSecondM": 0.02,
+  "sameEndpointRoutes": {
+    "direct": {
+      "moves": 4,
+      "elapsedSeconds": 2,
+      "progressM": 0.4,
+      "reward": 0.36000000000000004
+    },
+    "reverseAndReturn": {
+      "moves": 6,
+      "elapsedSeconds": 3,
+      "progressM": 0.4,
+      "reward": 0.34
+    },
+    "fourExtraPivots": {
+      "moves": 8,
+      "elapsedSeconds": 4,
+      "progressM": 0.4,
+      "reward": 0.32
+    }
+  },
+  "frozenOpenFloor": {
+    "matchedPreviousPanels": true,
+    "heldOut": 260,
+    "arrived": 260,
+    "meanMovesByPanel": [
+      39.650000000000006,
+      38.86000000000002
+    ]
+  },
+  "playbackAndPause": {
+    "rates": [
+      1,
+      64
+    ],
+    "identicalInitialMoves": 4,
+    "pausedWallSeconds": 0.7,
+    "pauseKeptStepsTimeAndReturn": true,
+    "firstMove": [
+      "1",
+      "1.500 m · 0°\nState 72",
+      "A5\n+0.20 / 0.00 m/s",
+      "1.451 m · +20°\nState 73",
+      "+0.049 m",
+      "0.010 m\n0.50 s",
+      "+0.039 m"
+    ]
+  },
+  "lightGymBrowser": {
+    "status": "Arrived",
+    "completedMove": {
+      "episode": "Waypoint 1",
+      "step": "6 moves",
+      "action": "A0",
+      "before": "0.186 m",
+      "beforeAngle": "+14°",
+      "beforeBin": "State 1",
+      "after": "0.093 m",
+      "afterAngle": "+30°",
+      "afterBin": "State 2",
+      "left": "+0.20 m/s",
+      "right": "+0.20 m/s",
+      "progress": "+0.093 m",
+      "timeCost": "0.010 m",
+      "duration": "0.50 s",
+      "reward": "+0.083 m",
+      "episodeReturn": "+0.381 m",
+      "elapsed": "3.00 s",
+      "row": [
+        "6",
+        "0.186 m · +14°\nState 1",
+        "A0\n+0.20 / +0.20 m/s",
+        "0.093 m · +30°\nState 2",
+        "+0.093 m",
+        "0.010 m\n0.50 s",
+        "+0.083 m"
+      ]
+    }
+  },
+  "gazeboMeasuredActions": {
+    "backend": "Gazebo doorway",
+    "projection": "36 timestamp-paired lidar ranges and track odometry",
+    "target": {
+      "x": 1.6,
+      "y": 0
+    },
+    "costPerSimSecond": 0.02,
+    "steps": [
+      {
+        "action": 2,
+        "duration": 0.25,
+        "elapsedSeconds": 0.8499999999999943,
+        "progress": 0,
+        "timeCost": 0.016999999999999887,
+        "reward": -0.016999999999999887,
+        "pose": {
+          "x": 0,
+          "y": 0,
+          "heading": 0.1287209483049632
+        }
+      },
+      {
+        "action": 3,
+        "duration": 0.25,
+        "elapsedSeconds": 0.7479999999999905,
+        "progress": 0,
+        "timeCost": 0.014959999999999809,
+        "reward": -0.014959999999999809,
+        "pose": {
+          "x": 0,
+          "y": 0,
+          "heading": -0.0062790516950369125
+        }
+      },
+      {
+        "action": 0,
+        "duration": 0.5,
+        "elapsedSeconds": 1.1899999999999977,
+        "progress": 0.11639752535748049,
+        "timeCost": 0.023799999999999957,
+        "reward": 0.09259752535748053,
+        "pose": {
+          "x": 0.11639770538581,
+          "y": -0.0007308768146289456,
+          "heading": -0.006279051695036952
+        }
+      },
+      {
+        "action": 0,
+        "duration": 1.2,
+        "elapsedSeconds": 1.97199999999998,
+        "progress": 0.1827932542291213,
+        "timeCost": 0.0394399999999996,
+        "reward": 0.1433532542291217,
+        "pose": {
+          "x": 0.2991928007465447,
+          "y": -0.0022930946108461357,
+          "heading": -0.008779051695036953
+        }
+      },
+      {
+        "action": 0,
+        "duration": 1,
+        "elapsedSeconds": 1.802000000000021,
+        "progress": 0,
+        "timeCost": 0.03604000000000042,
+        "reward": -0.03604000000000042,
+        "pose": {
+          "x": 0.2991928007465447,
+          "y": -0.0022930946108461357,
+          "heading": -0.008779051695036953
+        }
+      },
+      {
+        "action": 0,
+        "duration": 0.5,
+        "elapsedSeconds": 1.1899999999999977,
+        "progress": 0,
+        "timeCost": 0.023799999999999957,
+        "reward": -0.023799999999999957,
+        "pose": {
+          "x": 0.2991928007465447,
+          "y": -0.0022930946108461357,
+          "heading": -0.008779051695036953
+        }
+      },
+      {
+        "action": 0,
+        "duration": 1,
+        "elapsedSeconds": 1.7680000000000007,
+        "progress": 0,
+        "timeCost": 0.035360000000000016,
+        "reward": -0.035360000000000016,
+        "pose": {
+          "x": 0.2991928007465447,
+          "y": -0.0022930946108461357,
+          "heading": -0.008779051695036953
+        }
+      },
+      {
+        "action": 1,
+        "duration": 1.75,
+        "elapsedSeconds": 2.380000000000024,
+        "progress": -0.35238459274198664,
+        "timeCost": 0.047600000000000475,
+        "reward": -0.3999845927419871,
+        "pose": {
+          "x": -0.053193619298516945,
+          "y": 0.0008006034666740791,
+          "heading": -0.00627905169503734
+        }
+      }
+    ],
+    "episode": {
+      "moves": 8,
+      "activeSimSeconds": 11.900000000000006,
+      "progressM": -0.05319381315538485,
+      "returnM": -0.29119381315538495
+    }
+  },
+  "gazeboGuidedDoorway": {
+    "scenario": "doorway",
+    "training": "100 kinematic open-floor episodes, then frozen",
+    "navigation": "scan-based route guide with learned track effects",
+    "start": {
+      "x": -0.0531569133955902,
+      "y": 5.887009178806579e-06,
+      "heading": -0.00606954358068739
+    },
+    "target": {
+      "x": 1.6,
+      "y": 0
+    },
+    "status": "reached",
+    "moves": 38,
+    "estimatedFinal": {
+      "x": 1.700282116573105,
+      "y": 0.040373233851182105,
+      "heading": -2.241880732391543
+    },
+    "estimatedDistanceM": 0.10810412071694603,
+    "crossingEstimatedYM": 1.1240808545250665,
+    "lastScanResidualM": 0.006505141702565232,
+    "lastRewardM": 0.0692971240079191,
+    "activeSeconds": 48.95999999999998,
+    "progressM": 1.5450527926891262,
+    "timeCostM": 0.9791999999999995,
+    "returnM": 0.5658527926891266
+  },
+  "gazeboBrowser": {
+    "backend": "Gazebo",
+    "status": "Paused",
+    "measuredSimSeconds": 1.3940000000000055,
+    "inspector": {
+      "steps": "1 moves",
+      "reward": "+0.019 m",
+      "moveProgress": "+0.047 m",
+      "moveTimeCost": "0.028 m",
+      "moveDuration": "1.39 s",
+      "episodeReturn": "+0.019 m",
+      "elapsed": "1.39 s"
+    }
+  }
+}

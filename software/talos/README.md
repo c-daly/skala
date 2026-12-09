@@ -1,5 +1,7 @@
 # talos (body layer)
 
+**Hardware change, 2026-12-08.** OpenRB is selected for the motors and the Adafruit BNO085 for inertial sensing. The existing serial client and IMU publisher target the former OpenCR. The `opencr_imu` frame and the saved bias/scale values belong to that board. [Controller and IMU decision](../../docs/assembly/s1-system-plan.md#motor-controller-and-imu-change)
+
 Updated 2026-12-01.
 
 Body driver and recorder work for the Raspberry Pi 5, using the retained Ubuntu Noble/ROS 2 Jazzy SD card. See the [Pi 5 migration audit](../../docs/assembly/pi5-migration-audit-2026-12-01.md). The [OpenCR USB client](opencr_usb.py) is the first driver component and talks directly to the [D7 bench firmware](../../firmware/opencr_reflex/README.md#d7-output-bench-check).

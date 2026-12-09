@@ -1,0 +1,67 @@
+{
+  "backend": "Gazebo",
+  "worldPoseSource": "/skala/ground_truth/odom, sampled after each run and used only for scoring",
+  "crossings": [
+    {
+      "scenario": "doorway",
+      "training": "100 kinematic open-floor episodes, then frozen",
+      "navigation": "scan-based route guide with learned track effects",
+      "start": {
+        "x": 0.3765044167476501,
+        "y": -0.042467879240629725,
+        "yaw": -2.916814692820459,
+        "heading": -2.893314692820459
+      },
+      "target": {
+        "x": 1.6,
+        "y": 0
+      },
+      "status": "reached",
+      "moves": 52,
+      "estimatedFinal": {
+        "x": 1.698003168372289,
+        "y": 0.042799623054652375,
+        "heading": 0.7663426423311663
+      },
+      "estimatedDistanceM": 0.10694123968155375,
+      "crossingEstimatedYM": 1.2380169446717444,
+      "lastScanResidualM": 0.00869873524319903,
+      "lastRewardM": 0.07695692854526043,
+      "worldPositionAfterStop": {
+        "x": 1.6855922062121393,
+        "y": 0.02196016196450033
+      },
+      "worldDistanceToTargetM": 0.08836444125194509
+    },
+    {
+      "scenario": "doorway",
+      "training": "100 kinematic open-floor episodes, then frozen",
+      "navigation": "scan-based route guide with learned track effects",
+      "start": {
+        "x": 1.6855274581236934,
+        "y": 0.02237258584195314,
+        "heading": 0.767842642331165
+      },
+      "target": {
+        "x": -1,
+        "y": 0
+      },
+      "status": "reached",
+      "moves": 60,
+      "estimatedFinal": {
+        "x": -1.1038009846110066,
+        "y": 0.056082488867171446,
+        "heading": 2.0702482367338533
+      },
+      "estimatedDistanceM": 0.11798258330682052,
+      "crossingEstimatedYM": 1.105876133244248,
+      "lastScanResidualM": 0.006889405590071038,
+      "lastRewardM": 0.09741684401759507,
+      "worldPositionAfterStop": {
+        "x": -1.103490873477919,
+        "y": 0.05172980336958269
+      },
+      "worldDistanceToTargetM": 0.11569932346335617
+    }
+  ]
+}

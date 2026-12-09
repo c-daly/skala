@@ -1,0 +1,65 @@
+{
+  "scenario": "visible",
+  "date": "2026-12-09",
+  "tolerance_m": 0.1,
+  "lightweight": {
+    "seed": 145933,
+    "targets": 300,
+    "maxErrorM": 0.0337835817760697,
+    "negativeFrames": 6
+  },
+  "gazebo": {
+    "camera": "640 x 368 RGB8, stationary robot at its starting pose",
+    "units": "forward, left and error in metres",
+    "worlds": [
+      [
+        {
+          "color": "magenta",
+          "forward": 1.7585227355957032,
+          "left": 0.6283333527904076,
+          "error": 0.009909014765438696,
+          "located": true
+        },
+        {
+          "color": "cyan",
+          "forward": 1.4380304945038587,
+          "left": -0.5003658691529487,
+          "error": 0.010791246643344255,
+          "located": true
+        },
+        {
+          "color": "yellow",
+          "forward": 2.123527787950304,
+          "left": -0.012222222600697585,
+          "error": 0.007771178627159348,
+          "located": true
+        }
+      ],
+      [
+        {
+          "color": "magenta",
+          "forward": 2.0178684306897616,
+          "left": -0.638771949604879,
+          "error": 0.024248178752345275,
+          "located": true
+        },
+        {
+          "color": "cyan",
+          "forward": 2.0518303669520788,
+          "left": 0.7012500217150239,
+          "error": 0.00502691801781784,
+          "located": true
+        },
+        {
+          "color": "yellow",
+          "forward": 1.809851571083069,
+          "left": -0.013750000425784783,
+          "error": 0.016875180122453436,
+          "located": true
+        }
+      ]
+    ],
+    "wrong_estimates_rejected": 6
+  },
+  "browser": "Chrome exercised the scenario link, selection of all three colors in both models, lightweight shuffle, camera canvas and reported grade."
+}

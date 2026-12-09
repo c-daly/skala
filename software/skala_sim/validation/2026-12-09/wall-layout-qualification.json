@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "scope": "Verified both layout modes, learned checkpoint continuity on port 18773, and independent timeout reset and retry. Reproduced RGB epsilon-floor sweep, and recorded two fixed-start Gazebo policy evaluations.",
+  "physical_robot_tested": false,
+  "source_sha256": {
+    "software/skala_sim/gym/app.mjs": "5be4abb746e73d2df575b85614fafd616ec994a68e5615d7c536246c1908142a",
+    "software/skala_sim/gym/engine.mjs": "e7e355aee47eea45af6b8a5301b2a747e683dfe7c1f756dc5a8b1f62a1a13a76",
+    "software/skala_sim/gym/camera-policy.mjs": "9ee22dc9d11c383ffb2211859d8e3ffba5bb3ee198a5fc9d81599d8fc06967f4",
+    "software/skala_sim/gym/camera-training.mjs": "027f415dc55b6b46bc787ce906382d7393b08ea02efb12060e459c5edf0329ed",
+    "software/skala_sim/gym/scenarios.mjs": "889ce3eaf5f08ed2cc7927762d2032f94e407382ab67b36ef09119f8ff3aec99",
+    "software/skala_sim/gym/layouts.json": "04be275235fd147c0c649bf375c530d2fd1ee482e4ff33ea5b2c6933375eaa5a",
+    "software/skala_sim/gym/index.html": "55010b89f445ebb38636bb05e72e145437e95e6cca0eee98ce0e19627207845b",
+    "software/skala_sim/gym/world-api.mjs": "3f238e6245a2eb69811d5611cc9f6dadf5894f5c3473db7d4dcfa9358795f8da",
+    "software/skala_sim/gym/world-api.html": "1c9448054a23b80356684623e718168f1b1a87d39e213c4d9b67b975aab978ec",
+    "software/skala_sim/tests/waypoint_scenarios.mjs": "bdca54ad6f8e8c404a6ccd5377ae55b29fa9c2165434259c45c2e898f2c3fe8a",
+    "software/skala_sim/tests/waypoint_training.mjs": "def73dbe03aae0b7382bf26fbe36b3bd3fb2249d350565528d90ca3e58b48330",
+    "software/skala_sim/tests/learned_camera.mjs": "9b38a27c26d7294add489b1f478f7162935cdfd3ed6c0e4ec07e77871cedc047",
+    "software/skala_sim/tests/camera_policy_browser.cjs": "9aa01cdcad249f0ce8e6dc67a7b084503249cbf5d6a1572ee2a40da4efe4f0e2",
+    "software/skala_sim/tests/layout_connection.cjs": "12451682e3d9d430720384fca2a4a93c901eb4221eb3faea231fed6b5524cfad",
+    "software/skala_sim/tests/placed_trial_options.cjs": "23da0fd968f3ed38094ffb74a0521f6b7c8a858432c81de296ef5d5502c8e005",
+    "software/skala_sim/tests/wall_learning.mjs": "7a73d361afa2ea7d71517c67e4a235957d868022b28cb0d7e843ff260fb7ccb5",
+    "software/skala_sim/skala_sim/visible_gym.py": "fbc0ba7005de8c1d65dee8eff852baa39973aeed59aa0c6fdace65377d526637",
+    "software/skala_sim/launch/gym.launch.py": "1f2707be7d784b18635c8e15ebcb51a035ec7a14db976c09fcbf874d83835915",
+    "scripts/skala-sim": "739c372ad928ff99b5e43ab975d8989647a31ee71038ca33c6f9d85d5f906fc0"
+  },
+  "artifact_sha256": {
+    "software/skala_sim/gym/wall-policy.json": "293197801b70e9cc18b0471a8ac90a46e38a46a2b420f2fe85253420a7b617fa",
+    "software/skala_sim/validation/2026-12-09/wall-learning-and-layouts.json": "86c98bb0735234a84d2f1270072c22fc042276bd2bd6239a56a99a9919d137dd"
+  }
+}

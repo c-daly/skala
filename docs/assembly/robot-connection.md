@@ -1,5 +1,7 @@
 # Connect the physical Skala robot to Foxglove
 
+**Controller change, 2026-12-08.** The OpenCR failed. Its UART instructions and IMU topic checks below apply to the previous build. OpenRB motor communication and Adafruit BNO085 telemetry await integration. [Controller and IMU decision](s1-system-plan.md#motor-controller-and-imu-change)
+
 **Pi 5 update, 2026-12-01:** the original SD card now runs on a Pi 5. See the [migration audit](pi5-migration-audit-2026-12-01.md) for missing onboard wireless firmware, the corrected camera launcher, and peripheral checks that must be repeated. Earlier Pi 4 sensor results below are historical evidence, not Pi 5 qualification.
 
 Updated 2026-11-28. Run native ROS 2 Jazzy and a Foxglove bridge on the Raspberry Pi, then open an SSH tunnel from Windows. Foxglove receives the Pi's live ROS topics through that tunnel. Docker and LAN-wide DDS discovery are unnecessary for this viewing connection.
@@ -284,7 +286,7 @@ Retain the OS/kernel, driver revisions, topic/frame map and physical test condit
 
 Connection commissioning is complete when the diagnostic stream survives a reconnect, actual qualified sensor topics update in Foxglove, a short hardware bag reopens correctly, and the selected startup behavior has been checked after reboot. Retain which of those checks passed; an initial diagnostic-only connection is useful but remains a partial hardware result.
 
-A later ROS application in the workstation container may need direct DDS or another ROS transport to the Pi. That is a separate connection from Foxglove's WebSocket tunnel. Keep the workstation's current local-only Compose profile until that application and its bidirectional tests are defined. Hardware teleoperation requires the local disarm, timeout and stop behavior specified in [G2 and later gates](commissioning-procedures.md#later-gates--what-each-needs-before-it-can-be-written).
+A later ROS application in the workstation container may need direct DDS or another ROS transport to the Pi. That is a separate connection from Foxglove's WebSocket tunnel. Keep the workstation's current local-only Compose profile until that application and its bidirectional tests are defined. Hardware teleoperation requires the local disarm, timeout and stop behavior specified in the [drive gates and prerequisites](commissioning-procedures.md#drive-gates-and-prerequisites).
 
 ## Local configuration check
 

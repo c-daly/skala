@@ -1,0 +1,86 @@
+{
+  "environment": "Open-floor planar kinematics with exact pose",
+  "trainSeed": 7251,
+  "training": {
+    "episodes": 100,
+    "reached": 100,
+    "meanSteps": 44.98,
+    "meanFinalDistance": 0.08568297963442831
+  },
+  "movesRecorded": 4498,
+  "arrivalRadiusM": 0.12,
+  "maxSteps": 160,
+  "memorySha256": "f9d1e57086f1db912fa336fd0576bd1e43dbc251a724b459a675ee8ce263e357",
+  "evaluationFrozen": true,
+  "checkpointReproduced": true,
+  "panels": [
+    {
+      "seed": 2882400018,
+      "episodes": 60,
+      "learned": {
+        "episodes": 60,
+        "reached": 60,
+        "meanSteps": 39.650000000000006,
+        "meanFinalDistance": 0.08524763699809203
+      },
+      "actionEffectsOnly": {
+        "episodes": 60,
+        "reached": 60,
+        "meanSteps": 39.116666666666674,
+        "meanFinalDistance": 0.09139866395399592
+      },
+      "untrained": {
+        "episodes": 60,
+        "reached": 0,
+        "meanSteps": 160,
+        "meanFinalDistance": 2.7442553264060083
+      },
+      "random": {
+        "episodes": 60,
+        "reached": 0,
+        "meanSteps": 160,
+        "meanFinalDistance": 2.7442553264060083
+      },
+      "heuristic": {
+        "episodes": 60,
+        "reached": 60,
+        "meanSteps": 36.84999999999997,
+        "meanFinalDistance": 0.07064295701654413
+      }
+    },
+    {
+      "seed": 137081,
+      "episodes": 200,
+      "learned": {
+        "episodes": 200,
+        "reached": 200,
+        "meanSteps": 38.86000000000002,
+        "meanFinalDistance": 0.08562402777445723
+      },
+      "actionEffectsOnly": {
+        "episodes": 200,
+        "reached": 200,
+        "meanSteps": 38.43000000000003,
+        "meanFinalDistance": 0.08585103399702013
+      },
+      "untrained": {
+        "episodes": 200,
+        "reached": 3,
+        "meanSteps": 158.83999999999992,
+        "meanFinalDistance": 2.9017222919725105
+      },
+      "random": {
+        "episodes": 200,
+        "reached": 3,
+        "meanSteps": 158.83999999999992,
+        "meanFinalDistance": 2.9017222919725105
+      },
+      "heuristic": {
+        "episodes": 200,
+        "reached": 200,
+        "meanSteps": 36.34499999999998,
+        "meanFinalDistance": 0.06973752672750316
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "scope": "Stationary single-frame panel localization using Gazebo camera pixels and published intrinsics, synthetic placement and refusal cases, scoring and browser controls.",
+  "physical_robot_tested": false,
+  "source_sha256": {
+    "scripts/skala-sim": "8a2fa01ac972d534ab9494a1550f44103d97d8061df47dce4e0453307260cfeb",
+    "software/skala_sim/setup.py": "fa7e3b4609bd4e7ab11c517e93675735a33467f43aee1ae1fc1459d4bc46f09f",
+    "software/skala_sim/launch/gym.launch.py": "3bc253b334251a3077f5a7446dbe9c24f3b71e3149144e6beefe09805b9bdb7e",
+    "software/skala_sim/skala_sim/gym_bridge.py": "6073f4a65a4e77d46679d2708e9aec47a37f23e1fe830ae90e14e7263c6affce",
+    "software/skala_sim/skala_sim/visible_gym.py": "51abd73220b79befcba0b5e2e8a566be714e55c663672d3b46386b48e91c942c",
+    "software/skala_sim/gym/app.mjs": "8c625cbbd459711f991c7fad71ff93cfded5e758ee6f8141e63bf4d3d2444e17",
+    "software/skala_sim/gym/index.html": "06217d5ab8bd54ffe6e1b41e6eaf86f857373cf238780d0259a58f773335fcc3",
+    "software/skala_sim/gym/gym.css": "9526f98444bde138f793c2da0439c67c3546c3c2b772db516255e98cb10eeab1",
+    "software/skala_sim/gym/locate.mjs": "25914edf6719dc46b6bc4b5698b6d00a0dd3e33fbdf54410b28372087e482ebc",
+    "software/skala_sim/gym/visible-scene.mjs": "bcfba51814b8a328fa936935240d332cade0a7cf27668ff5cbb6146b173b6045",
+    "software/skala_sim/gym/visible-app.mjs": "49c4d7f558f8d9cdbab2347b8ee9e629b385199425a55cfcbbf218278d07eadb",
+    "software/skala_sim/gym/visible.html": "28f31325d4f9ef9c2ee05c45b3b6bdf75c4073a4476d38e01a5905d9b448fe82",
+    "software/skala_sim/gym/markers.json": "5bda74131a0c54a75ee1f3f52d5327eb0f08f8234620826ce67972037479ab4d",
+    "software/skala_sim/tests/visible_target.mjs": "9e07d6039e2d81a14c9300ad00fbe2453dc6101c831664b604dbfe688d73b14e",
+    "software/skala_sim/worlds/skala_lab.sdf": "160754e95fdc9c55e28b788bed0e3a9de5e40c4ba6e84b3d6df6450f4b5152db",
+    "software/skala_sim/models/skala/model.sdf": "b947b15e99fe7649866286335c604f32e83d6f0d66ab5e3aa376debb350bc355",
+    "software/skala_sim/models/skala/geometry.json": "fd410fcab2678f191455ed7a5b4a5213a2cf893644e2b609a8e1b85655f5c859"
+  },
+  "artifact_sha256": {
+    "software/skala_sim/validation/2026-12-09/visible-targets.json": "ed45a2d75aa540487b2ce1fcae0f0d7ef7f58382131719e0d5c12928ba729090"
+  }
+}

@@ -1,0 +1,229 @@
+{
+  "status": "passed",
+  "scope": "Marker crossing and manual exploration settings for a trained policy. All runs used the simulator.",
+  "source_sha256": {
+    "software/skala_sim/gym/app.mjs": "24475388eaac81304aa08409c16528b8b2b555b09cb8a76ed56822adefedd8ab",
+    "software/skala_sim/gym/index.html": "5b636790985d347cea3da6f6b7420ecaa9b42ee4569bb5b17ca93d7b8de98cc5",
+    "software/skala_sim/gym/engine.mjs": "93e9cb8ea86a038f337783e0178a2c67dce2bf6a93d7fcebe2a5d40cb988050c",
+    "software/skala_sim/gym/camera-policy.mjs": "e3e0eb2434677c38551e017499687617bc10d06607cc0a62dff7312eaff9912d",
+    "software/skala_sim/gym/camera-training.mjs": "6097d6a9d43b3fbc04ee4621d36f27848d9a4575afd0b8aa2660b334179ce5b8",
+    "software/skala_sim/gym/markers.json": "de806a559f8594b353123afdb2e0552ea6a38e81fca34546d61b8c8941a109f2",
+    "software/skala_sim/skala_sim/visible_gym.py": "9281e3234eda60bc6389b51746834cd5bad5680e050a903a060c5068d72173ec",
+    "software/skala_sim/tests/marker_crossing.mjs": "2c1dd82294b99101bd7b6a26563b510f6b189d9e99c5cde6e3478ccbccdd4eeb",
+    "software/skala_sim/tests/marker_crossing_browser.cjs": "28d8eb3b2b85f9d19b624a553920783aca45b4bef7c1afb7d35839c02a3d3b08",
+    "software/skala_sim/tests/trained_run_controls.cjs": "6b5704fa6253d98ec88b6487a31c17a0dfd3767e1092de00de72b9356f7464bf",
+    "software/skala_sim/tests/learned_camera.mjs": "8f4e11a46dcddca8e9498a83702c95cdfdf1a40431f433d97768ec6744c46069"
+  },
+  "artifact_sha256": {},
+  "checks": {
+    "swept_arrival": {
+      "startDistance": 0.2,
+      "endDistance": 0.2083919997791986,
+      "crossing": true,
+      "nearMiss": false,
+      "resetCrossing": false
+    },
+    "interactive_arrivals": [
+      {
+        "backend": "kinematic",
+        "goal": "marker",
+        "x": 0.05,
+        "y": 0.116,
+        "status": "Arrived",
+        "steps": 1
+      },
+      {
+        "backend": "kinematic",
+        "goal": "marker",
+        "x": 0.05,
+        "y": 0.135,
+        "status": "Timed out",
+        "steps": 1
+      },
+      {
+        "backend": "kinematic",
+        "goal": "marker",
+        "x": 0,
+        "y": 0,
+        "status": "Arrived",
+        "steps": 0
+      },
+      {
+        "backend": "kinematic",
+        "goal": "baseline",
+        "x": 0.05,
+        "y": 0.116,
+        "status": "Arrived",
+        "steps": 1
+      },
+      {
+        "backend": "kinematic",
+        "goal": "baseline",
+        "x": 0.05,
+        "y": 0.135,
+        "status": "Timed out",
+        "steps": 1
+      },
+      {
+        "backend": "kinematic",
+        "goal": "baseline",
+        "x": 0,
+        "y": 0,
+        "status": "Arrived",
+        "steps": 0
+      },
+      {
+        "backend": "gazebo",
+        "goal": "marker",
+        "x": 0.05,
+        "y": 0.116,
+        "status": "Arrived",
+        "steps": 1
+      },
+      {
+        "backend": "gazebo",
+        "goal": "marker",
+        "x": 0.05,
+        "y": 0.135,
+        "status": "Timed out",
+        "steps": 1
+      },
+      {
+        "backend": "gazebo",
+        "goal": "marker",
+        "x": 0,
+        "y": 0,
+        "status": "Arrived",
+        "steps": 0
+      },
+      {
+        "backend": "gazebo",
+        "goal": "baseline",
+        "x": 0.05,
+        "y": 0.116,
+        "status": "Arrived",
+        "steps": 1
+      },
+      {
+        "backend": "gazebo",
+        "goal": "baseline",
+        "x": 0.05,
+        "y": 0.135,
+        "status": "Timed out",
+        "steps": 1
+      },
+      {
+        "backend": "gazebo",
+        "goal": "baseline",
+        "x": 0,
+        "y": 0,
+        "status": "Arrived",
+        "steps": 0
+      }
+    ],
+    "trained_camera_sessions": [
+      {
+        "backend": "kinematic",
+        "trainingMoves": 13614,
+        "manual": [
+          80,
+          40,
+          20
+        ],
+        "retry": [
+          10,
+          10,
+          10
+        ],
+        "rates": {
+          "0": [
+            80,
+            80,
+            80
+          ],
+          "2": [
+            80,
+            10,
+            10
+          ],
+          "0.5": [
+            80,
+            47.6,
+            28.3
+          ]
+        },
+        "checkpointUnchanged": true
+      },
+      {
+        "backend": "gazebo",
+        "trainingMoves": 13614,
+        "manual": [
+          80,
+          40,
+          20
+        ],
+        "retry": [
+          10,
+          10,
+          10
+        ],
+        "rates": {
+          "0": [
+            80,
+            80,
+            80
+          ],
+          "2": [
+            80,
+            10,
+            10
+          ],
+          "0.5": [
+            80,
+            47.6,
+            28.3
+          ]
+        },
+        "checkpointUnchanged": true
+      }
+    ],
+    "accumulated_decay": {
+      "backend": "kinematic",
+      "first": {
+        "first": "80.0",
+        "last": "79.9",
+        "map": "Generated floor \u00b7 2484096297",
+        "next": "Next trial starts at \u03b5 79.867% \u00b7 24 accumulated moves"
+      },
+      "second": {
+        "first": "79.9",
+        "last": "79.9",
+        "map": "Generated floor \u00b7 2441082096",
+        "next": "Next trial starts at \u03b5 79.850% \u00b7 27 accumulated moves"
+      },
+      "edited": {
+        "first": "35.0",
+        "last": "34.9",
+        "map": "Generated floor \u00b7 3417238422",
+        "next": "Next trial starts at \u03b5 34.942% \u00b7 24 accumulated moves"
+      },
+      "frozen": {
+        "first": "34.9",
+        "last": "34.9",
+        "map": "Generated floor \u00b7 1032426527",
+        "next": "Next trial starts at \u03b5 34.935% \u00b7 27 accumulated moves"
+      },
+      "perTrial": {
+        "first": "35.0",
+        "last": "10.0",
+        "map": "Generated floor \u00b7 3267265253",
+        "next": "Next trial starts at \u03b5 35.000% \u00b7 per-trial reset"
+      }
+    },
+    "camera_comparison_seeds": [
+      91317,
+      7031,
+      20903
+    ]
+  }
+}

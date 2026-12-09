@@ -50,6 +50,10 @@ PRINT_PARTS = json.loads((REPO / "cad/print_parts.json").read_text())
 SENSOR_PARTS = json.loads((REPO / "cad/sensor_parts.json").read_text())
 SENSOR_FILES = {"cad/out/stl/" + p["stl"]: PROJECT + "attachments/" + p["stl"] for p in SENSOR_PARTS}
 SUPPORT_FILES = {
+    **{f"cad/review/openrb-bno085/{name}": PROJECT + f"attachments/{name}"
+       for name in ("openrb150_mount.stl", "bno085_mount.stl")},
+    "cad/review/openrb-bno085/placement.png": PROJECT + "attachments/openrb-bno085-placement.png",
+    "cad/review/openrb-bno085/validation.json": PROJECT + "attachments/openrb-bno085-validation.json",
     "config/robot/ros-env.bash": PROJECT + "attachments/robot-ros-env.bash",
     "config/robot/foxglove.yaml": PROJECT + "attachments/robot-foxglove.yaml",
     "config/robot/skala-foxglove.service": PROJECT + "attachments/skala-foxglove.service",
@@ -89,6 +93,7 @@ FIT_FILES = {"cad/out/stl/" + p["stl"]: PROJECT + "attachments/" + p["stl"]
 RETAINED_FILES = {"cad/out/stl/" + p["stl"]: PROJECT + "attachments/" + p["stl"]
                   for p in PRINT_PARTS if p["export"] == "retained"}
 PROSE = {
+    "cad/review/openrb-bno085/README.md": PROJECT + "openrb-bno085-mounts.md",
     "docs/assembly/p0-assembly.md": GUIDE,
     "docs/assembly/p0-bom.md": BOM,
     "docs/design/physical-design-spec.md": SPEC,
@@ -114,6 +119,7 @@ TARGETS = {
     **SENSOR_FILES,
     **SUPPORT_FILES,
     "README.md": HOME,
+    "docs/assembly/pi5-migration-audit-2026-12-01.md": PROJECT + "pi5-migration-audit-2026-12-01.md",
     "cad/staged_base.json": PARTS,
     "cad/actuator_options.json": PITCH,
     "cad/bom_r1.json": PITCH + "#R1 reference parts",
@@ -289,9 +295,29 @@ def build(vault):
         SOURCES[name] = expected
 
     simulation = json.loads(source("software/skala_sim/validation/2026-11-27/qualification.json"))
-    if simulation["status"] != "passed":
+    gym = json.loads(source("software/skala_sim/validation/2026-12-08/waypoint-qualification.json"))
+    scenarios = json.loads(source("software/skala_sim/validation/2026-12-08/waypoint-scenario-qualification.json"))
+    lidar = json.loads(source("software/skala_sim/validation/2026-12-08/waypoint-lidar-qualification.json"))
+    timed_reward = json.loads(source("software/skala_sim/validation/2026-12-08/waypoint-reward-qualification.json"))
+    visible = json.loads(source("software/skala_sim/validation/2026-12-09/visible-target-qualification.json"))
+    marker_drive = json.loads(source("software/skala_sim/validation/2026-12-09/marker-driving-qualification.json"))
+    camera_learning = json.loads(source("software/skala_sim/validation/2026-12-09/learned-camera-qualification.json"))
+    exploration = json.loads(source("software/skala_sim/validation/2026-12-09/move-exploration-qualification.json"))
+    wall_layout = json.loads(source("software/skala_sim/validation/2026-12-09/wall-layout-qualification.json"))
+    trial_settings = json.loads(source("software/skala_sim/validation/2026-12-09/session-parameters-qualification.json"))
+    discovery = json.loads(source("software/skala_sim/validation/2026-12-09/layout-discovery-qualification.json"))
+    marker_crossing = json.loads(source("software/skala_sim/validation/2026-12-09/marker-crossing-qualification.json"))
+    manual_start = json.loads(source("software/skala_sim/validation/2026-12-09/manual-start-qualification.json"))
+    qualifications = (simulation, gym, scenarios, lidar, timed_reward, visible, marker_drive, camera_learning,
+                      exploration, wall_layout, trial_settings, discovery, marker_crossing, manual_start)
+    if any(receipt["status"] != "passed" for receipt in qualifications):
         raise ValueError("Simulation qualification did not pass")
-    for name, expected in {**simulation["source_sha256"], **simulation["artifact_sha256"]}.items():
+    # Newer experiments exercise updated sources. Preserve every historical run's artifacts.
+    expected_sources = {}
+    for receipt in qualifications:
+        expected_sources.update(receipt["source_sha256"])
+    expected_artifacts = {name: value for receipt in qualifications for name, value in receipt["artifact_sha256"].items()}
+    for name, expected in {**expected_sources, **expected_artifacts}.items():
         if digest((REPO / name).read_bytes()) != expected:
             raise ValueError("Simulation evidence changed; revalidate: " + name)
         SOURCES[name] = expected
