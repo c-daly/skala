@@ -1,6 +1,8 @@
-# opencr_reflex
+# opencr_reflex — archived controller firmware
 
-**Historical firmware as of 2026-12-08.** The OpenCR failed. This directory preserves the firmware and bench results for that board. The replacement build uses OpenRB for motor control and a separate Adafruit BNO085 for the IMU. [Controller and IMU decision](../../docs/assembly/s1-system-plan.md#motor-controller-and-imu-change)
+**Archived controller firmware.** For the Pi 5 / OpenRB-150 / BNO085 / LM2596 build use [Current controller commissioning](../../docs/assembly/commissioning-v2.md). The material below is retained for the hardware revision and test history it describes.
+
+**Historical firmware as of 2026-12-08.** The OpenCR failed. This directory preserves the firmware and bench results for that board. The replacement build uses OpenRB for motor control and a separate Adafruit BNO085 for the IMU. [Controller and IMU decision](../../docs/assembly/hardware-v2.md)
 
 Updated 2026-12-01.
 

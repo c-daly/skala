@@ -1,6 +1,6 @@
 # Filament guide — FlashForge Adventurer 5M Pro
 
-The current S0/S1 build uses PLA/PLA+ printed parts and the owned ICT-01 track links. **No TPU or printed track links are needed.** Use the [current assembly guide](../assembly/p0-assembly.md#0-print-the-small-fit-article-first) for the exact fit files, bed orientations, supports and print settings. The material notes below describe possible later work, not an additional S0 shopping or printing list.
+The current S0/S1 build uses PLA/PLA+ printed parts and the owned ICT-01 track links. **No TPU or printed track links are needed.** Use the [current assembly guide](../assembly/assembly-v2.md#0-print-the-small-fit-article-first) for the exact fit files, bed orientations, supports and print settings. The material notes below describe possible later work, not an additional S0 shopping or printing list.
 
 The Adventurer 5M Pro has a 220 × 220 × 220 mm build volume. The active carrier STL is already oriented at 45° and fits with the specified brim. Use the slicer's matching machine/nozzle profile; temperatures below are starting points, not measured material qualification.
 
@@ -80,7 +80,7 @@ One habit removes most filament problems: store opened spools sealed with desicc
 ## Test prints before committing
 
 1. Print the current small motor coupon linked in assembly-guide section 0; check the owned motor, four case screws, wheel and terminated lead before printing a carrier.
-2. For the idler retention correction, reprint P3 `tip_hub_p0.stl` with its three rear cap pilots and add P8 `idler_bearing_cap_s1.stl`. Print P3 wheel-flange down and P8 in its exported orientation, countersinks down and shallow bearing relief up; no supports. Use 0.20 mm layers and the same material/hole compensation as the F2 sample. The bore remains a 19.3 mm candidate. Add three M2×6 DIN 965 cap screws, retaining the 626 bearings, M6 axle and plain P4 spacers. Follow the [assembly guide](../assembly/p0-assembly.md) for seating, cap retention and free-rotation checks before duplication.
+2. For the idler retention correction, reprint P3 `tip_hub_p0.stl` with its three rear cap pilots and add P8 `idler_bearing_cap_s1.stl`. Print P3 wheel-flange down and P8 in its exported orientation, countersinks down and shallow bearing relief up; no supports. Use 0.20 mm layers and the same material/hole compensation as the F2 sample. The bore remains a 19.3 mm candidate. Add three M2×6 DIN 965 cap screws, retaining the 626 bearings, M6 axle and plain P4 spacers. Follow the [assembly guide](../assembly/assembly-v2.md) for seating, cap retention and free-rotation checks before duplication.
 3. Print and assemble one current carrier with two fixed brackets. Check one 40-link ICT-01 loop and the specified lead bend/restraint before duplication.
 
 The older generic `coupon_p0`, pivot-shaft coupons, printed track segments and arm-half quantities are not S0 print instructions. Future materials or pivot interfaces will need their own test pieces once selected.

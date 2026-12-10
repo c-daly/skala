@@ -1,6 +1,8 @@
-# Skala assembly guide — fixed tracks, deck and boards
+# Skala assembly guide — fixed tracks, deck and boards — deprecated v1
 
-**Controller change, 2026-12-08.** Replace the P9 OpenCR plate with the [OpenRB-150 and Adafruit BNO085 mounts](../../cad/review/openrb-bno085/README.md). Print one of each and relocate the front-right P9 column 40 mm rearward. The fit guide gives the board orientation and fasteners. The former OpenCR wiring steps below are historical. [Controller and IMU decision](s1-system-plan.md#motor-controller-and-imu-change)
+**Deprecated v1.** For the Pi 5 / OpenRB-150 / BNO085 / LM2596 build use [Assembly v2](assembly-v2.md). The material below is retained for the hardware revision and test history it describes.
+
+**OpenRB-150 fit check, updated 2026-12-09.** The available M2 screw did not pass through the bare OpenRB board. Leave the board off the plate until its corner holes are measured and a fastener fits freely. [OpenRB mounting steps](#mount-the-openrb-150) · [Controller and IMU decision](s1-system-plan.md#motor-controller-and-imu-change)
 
 Updated 2026-11-25. **Resuming with a partly assembled robot? Start with the construction session and bench sequence below.** Steps 2–9 cover the current base/deck/board fit candidate. Steps 10–14 carry the design through sensors, power, wiring, commissioning and research use, with explicit HOLD points for unfinished design interfaces. Software identification and isolated bench checks begin while the deck is still off the chassis; section 13 defines their acceptance gates, not a requirement to finish all assembly before testing. The deck/board candidate remains **P0-U1-2026-11-03**. The [complete-system design](s1-system-plan.md) owns connection details and H01–H10 closure conditions; these steps are not a claim that the whole robot is ready to energize.
 
@@ -10,7 +12,26 @@ The active mechanical candidate is **P0-S1-2026-11-02-R2**. If the installed hub
 
 ## Resume construction with the upper-deck parts
 
-For the Pi 5, OpenRB and BNO085, use the replacement mount instructions above and the [current bench sequence](#bench-checks-before-attaching-the-deck). The P9/OpenCR and P10/Pi 4B installation sequence below records the previous deck.
+### Mount the OpenRB-150
+
+The [OpenRB-150 plate](../../cad/review/openrb-bno085/openrb150_mount.stl) is the **90 × 30 mm plate** with four raised posts. The mount CAD specifies 2.4 mm bores in these posts. The finished diameter of the four PCB corner holes is still unknown.
+
+| Joint | Hardware for one board | Where it goes |
+| --- | --- | --- |
+| OpenRB board to printed plate | **Fastener size pending the bare-board fit check.** | The design places four screw heads above the board and nuts beneath the plate. Check retention against the 2.4 mm printed bores before choosing hardware. |
+| Printed plate to standoffs | **2 × M3×8 mm socket-head screws** and **2 × M3 flat washers** (7 mm outside diameter, 0.5 mm thick) | One screw and washer down through each end of the plate into a standoff. |
+| Standoffs to deck | **2 × 12 mm M3 female–female standoffs**, **2 × M3×8 mm socket-head screws** and **2 of the same washers** | Reuse the two left P9 standoffs. Each has a screw and washer coming up from underneath the deck. Leave these in place if already secure. |
+
+![OpenRB and BNO085 plates on the deck, with the robot front and board connectors marked](../../cad/review/openrb-bno085/placement.png)
+
+1. Disconnect USB and both power supplies. Work with the deck on the bench. If the old P9 OpenCR plate is fitted, remove it. Looking forward along the robot, locate its two **left-hand standoffs**, 80 mm apart front to rear. Both stay in their original holes. If installing them on a bare deck, put a washer under each M3 screw head and fasten the standoff from below.
+2. Check the **bare board** first. Use the four round mounting holes, one at each corner. Measure the screw across the outside of its threads with calipers. To gauge a hole, slide a known-size smooth pin or the blunt shank of a marked drill bit into it by hand. Stop at resistance. Keep the cutting end away from the PCB and leave the holes as manufactured. Record the board marking and the largest diameter that slips through all four holes.
+3. Once a candidate screw slides freely through all four corners, check it against the plate off the deck. The stack includes the PCB, a 9 mm printed post, a 4 mm plate and a nut underneath. Check that the nut bears on the plate around its bore, the threads reach through the nut, and the screw head seats clear of nearby components. Leave the board unfastened if any of these checks fails.
+4. After confirming a fastener, orient the plate posts up with the two larger end holes toward the robot’s left edge. Set the board components up, **USB-C toward the rear and the terminal block toward the front**. Verify its holes align with the posts and its underside pins clear the print. Fit all four board screws and nuts before lowering the plate onto the two left standoffs. Fasten the plate from above with the two M3×8 screws and washers, then check cable access with power disconnected.
+
+The **BNO085** uses the two right-hand standoffs and its own M2×12 mm screws. Only its front standoff moves, five deck holes (40 mm) rearward. [BNO085 mounting steps](../../cad/review/openrb-bno085/README.md#fit-on-the-deck) · [Bench checks before attaching the deck](#bench-checks-before-attaching-the-deck)
+
+### Previous OpenCR and Pi 4B deck assembly
 
 The last physical report, **2026-11-20**, has the tracks assembled and moving by hand, sensor mounts printed, both board adapters off the deck, and the deck off the chassis. Motor operation and the upper-deck completion check are still unrecorded.
 
@@ -303,6 +324,8 @@ Only after these checks pass, make the second P1 and its brackets/restraint. Loa
 
 ## 7. Prepare the upper deck and its four columns
 
+For the OpenRB build, retain the P6 deck and its four 60 mm supports. Use the [OpenRB-150 plate and hardware](#mount-the-openrb-150) in place of the P9 OpenCR adapter listed below.
+
 Keep batteries and USB power disconnected. **Build the upper assembly off the chassis, then attach it from underneath.** The rear deck screws become hidden beneath the OpenCR adapter, and the Pi covers two of its adapter screws. The sequence below avoids having to reach through a fitted board.
 
 Retain P5 and P6. Print one of each new adapter, flat as exported, at 0.20 mm layers, six walls, six top/bottom layers and 40% infill using the existing PLA profile. No supports are needed. Remove the brim and check the holes before offering a PCB to the print. Do not use the old `opencr_adapter_p0.stl` or `pi_adapter_p0.stl`: the first has insufficient material outside its deck holes; the second uses the earlier Pi orientation.
@@ -350,6 +373,8 @@ Check the easy-to-confuse items once: U1 = 60 mm threaded column; U2 = 12 mm thr
 The top stack is screw head → 0.5 mm washer → 4 mm deck → column. M3×8 gives 3.5 mm nominal thread engagement. At the bottom, M3×10 passes through a 0.5 mm washer and 6 mm chassis, also giving 3.5 mm engagement. A screw that stops before clamping indicates a wrong length, blocked thread or incorrect column; do not compensate by piling on washers.
 
 ## 8. Assemble OpenCR and its adapter
+
+This step covers the previous OpenCR board. For the current motor controller, follow [Mount the OpenRB-150](#mount-the-openrb-150).
 
 **Take:** P9, OpenCR 1.0, U2 ×4, U3 ×8, U5 ×12, U6 ×4 and U7 ×4 sets. Reserve four U3 screws and four U5 washers for attaching the adapter to the deck in step 9.
 
@@ -481,8 +506,8 @@ For a stationary sensor check before the final PCB holder exists, secure the ide
 
 #### 10C.1 Fix the pan servo and base
 
-1. **Load P13's two M2 nuts before bolting the base to the chassis.** Insert them from below into the hex pockets beneath the servo flange positions. Feed the pan lead through the **8 × 8 mm forward side window**, then lower the servo body into the rectangular pocket from above. Its shaft points upward and lies towards the robot's rear relative to the servo body centre.
-2. Clamp both servo flanges using two V3 M2×10 screws: **head → washer → servo flange → P13 support → trapped M2 nut**. No washer goes in a hex nut trap. Curve the lead around the base's right side and restrain its insulated bundle with one V8 tie through the two base slots at X=120, Y=−16/−24; the tie crosses the rearward-running lead at Y=−20. Route rearward above the chassis, not under the base. A different cable exit is an interface mismatch to resolve.
+1. **Load P13's two M2 nuts before bolting the base to the chassis.** Insert them from below into the hex pockets beneath the servo flange positions. The pan servo's wire comes straight out of the **front**. Feed it through the **8 × 8 mm opening in the front face of P13** as you lower the servo into the pocket. The shaft points up and sits toward the rear of the pocket.
+2. Clamp both servo flanges using two V3 M2×10 screws, with a washer under each head and a trapped M2 nut beneath each flange support. Looking from the rear toward the nose, let the wire clear the front opening, then curve it gently around P13's **front-right corner** and back along its right side. Keep the bend relaxed where the wire leaves the servo. Lay the insulated bundle between the two narrow tie slots (X=120, Y=−16 and −24 mm), secure it with one V8 tie and run the rest rearward above the chassis. Check that the wire clears the rotating yoke and the front shell when fitted. If the shell presses on the bend, leave the tie loose for the fit check.
 3. Attach P13 using four V1 M3×16 sets: **rows 1 and 3 from the chassis front, column 7 inward from each side**, X=+96/+80, Y=±24. Stack: **head → washer → base 4 → chassis 6 → washer → nyloc**. The base projects forward; the pan axis is X=108, **8 mm ahead of the chassis front**. Install the nuts before other front-bay equipment obstructs them.
 
 #### 10C.2 Join the swivel to the pan servo
@@ -512,7 +537,7 @@ The candidate tilt axis is Z=72. CAD checks cover nominal tilt −45..+30, but h
 
 1. **LiDAR W09:** the functional connection is **scanner → owned scanner cable → interface PCB → USB cable → Pi USB port**. With the PCB securely mounted as described in 10B.2, route the scanner cable rearward and down through an accessible bridge opening to P17; route USB towards the robot's left and down to the Pi. Restrain the insulated cable jackets near both PCB plugs, leaving enough slack to unplug them without pulling on the board. Final restraint positions depend on the identified PCB and plugs; do not tighten ties over components. Keep all slack below the scan plane and clear of the motor/belt. Identify the actual connectors, switches and any auxiliary power input before connecting; this functional route and the core-scanner drawing are not an interface-board pinout.
 2. **Camera W10:** use Pi 4's CSI camera socket with power removed, contacts facing the connector contacts. Start with the 300 mm trial ribbon; connect before fitting the HAT/bridge if needed for latch access. Route toward the two slots at the bridge's front edge (X=56, Y=±10), using a padded restraint on the ribbon's insulated backing, then a broad relaxed loop to the downward-facing camera connector. Reserve the space behind/above the head, below Z=126; do not pull the ribbon tight or crease it over an edge. These are route/anchor allocations, not a proven dynamic cable model.
-3. **Head W14/W15:** run the servo leads rearward separately from CSI, with a loop at the yaw axis and another for tilt. Connect motor power only through the proposed stop-switched head supply after H05/H07 closure; do not use the Pi header for motor power.
+3. **Pan (W14):** follow the front opening and right-hand tie slots in step 10C.1. The pan-servo body stays fixed to P13, so its wire can stay with the chassis. **Tilt (W15):** its servo rides on P14. Leave enough slack where its lead crosses from the turning yoke to the chassis for the full intended pan sweep. Allow the camera ribbon to move through both pan and tilt, and route it separately from the servo leads. Connect servo power through the proposed stop-switched head supply after H05/H07 closure.
 4. With the servos unpowered and horns released as necessary, move the mechanism slowly through its intended range. At every pose, check ribbon slack, connector seating, bends, track/deck/frame contact and whether the ribbon enters the lens view. Reject any path that pulls a latch or rubs an edge. Record the usable angle range and actual cable lengths before powered head motion. Recheck scanning sightlines with all cables, plugs and the eventual stop enclosure installed.
 
 ### 10E. Record the remaining interface checks
@@ -521,6 +546,10 @@ Record H01 seated gap/support fit; H02 scanner model, four feet, interface-board
 Qualify open-air electronics first. If cooling is needed, check a low-profile heatsink under the HAT before choosing a fan. Repeat thermal and audio-noise tests with the scanner bridge installed.
 
 ## 11. Assemble the two supply domains
+
+**Where the servo power parts go.** E06 is the 5 V step-down regulator for the camera servos. The proposed layout puts it with the E04 stop relay and E05 fuse holders on a removable insulated tray under the front of the deck. The E03 stop button goes on the front-right face. The camera base occupies part of the proposed tray space. Tray dimensions, mounting holes and fasteners are still open, and there is no released tray STL. [BOM entries E03–E06](p0-bom.md#remaining-system-materials) · [Physical placement and camera clearance](s1-system-plan.md#hardware-and-placement) · [Regulator options](s1-system-plan.md#power-alternatives-and-head-regulator-selection)
+
+Use one of the available LM2596 buck modules for the E06 bench check. The W13 branch feeds its input through the stop relay and head fuse. Verify 5.0 V across the module output with the servos disconnected before testing the load. Both servos share that output. The OpenCR connections in steps 3–4 below belong to the earlier controller. [Harness schedule](s1-system-plan.md#harness-schedule) · [OpenRB commissioning procedure](commissioning-procedures.md)
 
 **HOLD H04–H06:** the [power diagram, budgets and stop circuit](s1-system-plan.md#two-supplies-and-physical-stop) are a reviewable proposal. Do not fabricate a battery adapter or energize the combined system from a generic block diagram. The [BOM](p0-bom.md#remaining-system-materials) records what is owned, proposed and still unspecified.
 

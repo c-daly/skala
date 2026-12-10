@@ -1,4 +1,6 @@
-# S1 complete-system design
+# S1 complete-system design — deprecated v1
+
+**Deprecated v1.** For the Pi 5 / OpenRB-150 / BNO085 / LM2596 build use [Hardware and wiring v2](hardware-v2.md). The material below is retained for the hardware revision and test history it describes.
 
 ## Motor controller and IMU change
 
@@ -8,6 +10,7 @@
 | --- | --- |
 | Deck and harness | The [printable OpenRB-150 and BNO085 mounts](../../cad/review/openrb-bno085/README.md) replace P9 and reuse its four columns. The IMU plate moves one column five grid holes rearward. Verify board fit, cable bends and reported IMU axes on the robot. |
 | Drive and stop | Establish the OpenRB power path, DYNAMIXEL connection, physical stop and command-timeout behavior before powered drive tests. The OpenCR D7/D8 and UART assignments below apply only to the former board. |
+| Camera pan and tilt | For two servos, the OpenRB side header can supply both position signals. D5 (pan) and D6 (tilt) are candidates pending firmware and bench checks. E06 supplies servo power. An available driver reported as “PCA9865” is an alternative for an independent Pi bench test if its marking and connectors confirm a PCA9685 servo breakout. [OpenRB pinout](https://emanual.robotis.com/docs/en/parts/controller/openrb-150/#pinout) · [PCA9685 servo breakout pinout](https://learn.adafruit.com/16-channel-pwm-servo-driver/pinouts) |
 | IMU and Pi telemetry | Select the BNO085 host connection, then verify orientation, acceleration and angular velocity against known stationary poses and rotations. The existing Pi bridge polls the OpenCR and its calibration belongs to that sensor. |
 
 Use the [replacement commissioning sequence](commissioning-procedures.md#g03-fit-and-identify-the-replacement-boards) for fit, USB identity, stationary BNO085 acceptance and unloaded cutoff tests. The November design below records the former controller, harness and board layout.
@@ -155,9 +158,11 @@ The current baseline retains **independent compute and drive supplies** because 
 | LB-012 plus DFRobot DFR0205 compute converter and a separate head regulator | Evaluated alternative, **not selected or required**. One battery and adjustable 5.1 V compute output | [DFRobot specifies 5 A at 5 V, 25 W, 51.4 × 46.5 × 22 mm](https://www.dfrobot.com/product-752.html). Requires a regulated-output USB-C connection, mounting, new branch protection and a combined battery/fuse budget. Battery sag/depletion affects both branches; stop must leave compute upstream |
 | New Anker A1653 compute bank | Earlier shopping candidate, **superseded by owned-bank reuse** | No order required. Its dimensions and connector arrangement must not be assumed for an owned bank |
 
-The head regulator is an independent choice, not a reason to replace a working compute bank. **Retain the Pololu D24V50F5 if already purchased**; ownership has not been confirmed. If it has not been bought, the [Hobbywing UBEC 5A AIR](https://www.hobbywingdirect.com/collections/ubec/products/ubec-5a-air), set to **5 V**, is the lower-cost candidate. [Hobbywing specifies 5 A continuous and a 50 × 17 × 10 mm body](https://www.hobbywing.com/en/products/ubec-5a93.html); the [Pololu](https://www.pololu.com/product/2851) is fixed 5 V, approximately 17.8 × 20.3 × 8.8 mm, with documented input/thermal-dependent output capability. Record one selected unit, its lead/connector envelope and installed-load results under H03/H05/H08 before releasing its mount/harness. Do not buy both.
+**Updated 2026-12-09.** LM2596 buck modules are on hand. Try one as E06 for both camera servos. W13 feeds its input from the fused, stop-switched LB-012 drive branch. Its 5 V output feeds the two servos, with a common ground for their control signals. The Pi keeps its separate compute supply. The exact module and its continuous output capability are still to be identified. [TI LM2596 specifications](https://www.ti.com/product/LM2596)
 
-The previously discussed AITRIP LM2596 boards are an optional head-supply bench experiment if already available. The [seller](https://www.amazon.com/dp/B0B3M91PNJ) advises less than 2.5 A and heatsinking for prolonged operation; they are not the selected compute supply. Claimed converter current does not establish complete-system qualification.
+Check the chosen module's input rating against the fully charged pack (12.6 V). For the bench check, use a current-limited supply at the nominal pack voltage (11.1 V). With servos disconnected, measure across OUT+ and OUT− and set an adjustable unit to **5.0 V**. Check the module with a dummy load up to the **2 A combined planning allowance** and monitor output voltage and temperature. When the servo controls are ready, measure at the servo connectors while both axes start and reverse, and check temperature over sustained motion. Record the module dimensions, terminal locations and results under H03/H05/H08 before locating its tray holes.
+
+If an owned module cannot hold the required output under load, the alternatives already considered are the fixed-5 V [Pololu D24V50F5](https://www.pololu.com/product/2851) and the [Hobbywing UBEC 5A AIR](https://www.hobbywingdirect.com/collections/ubec/products/ubec-5a-air) set to 5 V. Pololu lists approximately 17.8 × 20.3 × 8.8 mm and input/thermal-dependent output capability. Hobbywing specifies 5 A continuous and a 50 × 17 × 10 mm body. [Hobbywing specifications](https://www.hobbywing.com/en/products/ubec-5a93.html)
 
 ## Harness schedule
 

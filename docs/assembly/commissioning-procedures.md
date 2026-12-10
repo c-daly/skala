@@ -1,4 +1,6 @@
-# Skala commissioning procedures
+# Skala commissioning procedures — deprecated v1
+
+**Deprecated v1.** For the Pi 5 / OpenRB-150 / BNO085 / LM2596 build use [Commissioning v2](commissioning-v2.md). The material below is retained for the hardware revision and test history it describes.
 
 **Controller change, 2026-12-08.** The OpenCR failed. The ROBOTIS OpenRB-150 replaces it for track control and the Adafruit BNO085 supplies inertial sensing. Their physical commissioning results are pending. [Controller and IMU decision](s1-system-plan.md#motor-controller-and-imu-change)
 
@@ -125,7 +127,7 @@ If `vcgencmd` is missing (`command not found`), note it; G1.0 installs it once G
 
 ### G0.3 Fit and identify the replacement boards
 
-1. With all power removed, fit the [OpenRB and BNO085 plates](../../cad/review/openrb-bno085/README.md) in place of P9. Check the four reused columns, including the relocated IMU column, underside pin clearance, USB-C and sensor cable access. Photograph the mounted IMU relative to robot forward and left. Record any fit failure before tightening.
+1. With all power removed, check screw clearance through the bare OpenRB before mounting it. The available M2 screw failed this check. Record the measured screw and hole sizes in the fit record. Follow the [OpenRB-150 assembly steps](p0-assembly.md#mount-the-openrb-150) and the [BNO085 mounting steps](../../cad/review/openrb-bno085/README.md#fit-on-the-deck). Check the four reused columns, including the relocated IMU column, underside pin clearance, USB-C and sensor cable access. Photograph the mounted IMU relative to robot forward and left.
 2. Photograph the OpenRB power-source jumper. With power off, set it for USB-only use per the [OpenRB-150 manual](https://emanual.robotis.com/docs/en/parts/controller/openrb-150/). Disconnect anything still targeting the old serial port, including the OpenCR telemetry poller if active. With all DYNAMIXEL ports empty and external drive power absent, compare the following on the Pi before and after plugging in only the OpenRB USB-C data cable.
 
 ```sh

@@ -1,10 +1,12 @@
 # Skala CAD
 
-The active candidate is **P0-S1-2026-11-02-R2**: two reusable track modules on removable fixed brackets. The [assembly guide](../docs/assembly/p0-assembly.md) owns the build sequence; the [build review](../docs/assembly/p0-build-review.md) owns unresolved conditions. Geometry checks are not a print release.
+**Current v2 print selection.** Use the [v2 parts list](../docs/assembly/bom-v2.md#printed-parts) for Pi 5 centered R2, OpenRB/BNO085, paired forward20 LiDAR parts and the top-loading yoke. The P9/P10 and earlier sensor exports in the catalogs below document previous fits.
 
-Use the [purchasing BOM](../docs/assembly/p0-bom.md) for supplier links, pack sizes and combined hardware quantities for the lower and deck/board assemblies. Upper candidate **P0-U1-2026-11-03** adds P9/P10 while retaining the printed chassis and deck.
+The active candidate is **P0-S1-2026-11-02-R2**: two reusable track modules on removable fixed brackets. The [assembly guide](../docs/assembly/assembly-v2.md) owns the build sequence; the [build review](../docs/assembly/p0-build-review.md) owns unresolved conditions. Geometry checks are not a print release.
 
-The [complete-system design](../docs/assembly/s1-system-plan.md) extends requirements through power, sensors, wiring and commissioning. **P0-U2-2026-11-06** adds eight conditional sensor fit files (P11L/R–P17) while retaining the chassis, deck and board adapters. The electrical enclosure and battery restraints still lack released CAD. U2 adapter columns are not the WM8960 pillars; the sensor candidate specifies a separate M2.5 stack.
+Use the [purchasing BOM](../docs/assembly/bom-v2.md) for supplier links, pack sizes and combined hardware quantities for the lower and deck/board assemblies. The historical **P0-U1-2026-11-03** export added P9/P10 while retaining the printed chassis and deck.
+
+The [complete-system design](../docs/assembly/hardware-v2.md) extends requirements through power, sensors, wiring and commissioning. **P0-U2-2026-11-06** adds eight conditional sensor fit files (P11L/R–P17) while retaining the chassis, deck and board adapters. The electrical enclosure and battery restraints still lack released CAD. U2 adapter columns are not the WM8960 pillars; the sensor candidate specifies a separate M2.5 stack.
 
 ## Sources
 
@@ -102,10 +104,10 @@ Print one [P14 yoke](out/stl/camera_yoke_top_load_s1.stl) and one [removable cro
 
 ![Outside face of the P14 motor wall and matching crossbar with their upper screw holes circled](out/svg/camera_yoke_top_load_fastening.svg)
 
-1. With power off and the cradle out, attach P14 to the pan horn following [§10C.2](../docs/assembly/p0-assembly.md#10c2-join-the-swivel-to-the-pan-servo). Leave the crossbar off. Seat the two servo-flange nuts in the lower pair of recesses on the outside of the slotted wall. A strip of tape across each nut can hold it during fitting. Keep the channel clear.
+1. With power off and the cradle out, attach P14 to the pan horn following [step 10.2](../docs/assembly/assembly-v2.md#102-join-the-swivel-to-the-pan-servo). Leave the crossbar off. Seat the two servo-flange nuts in the lower pair of recesses on the outside of the slotted wall. A strip of tape across each nut can hold it during fitting. Keep the channel clear.
 2. Hold the MG90S above the open channel with its mounting tabs just inside the wall and the lead hanging outside. The shaft points toward the opposite upright. Sight across to its pivot hole to choose the correct orientation of the offset shaft. Lower the servo vertically between the posts. Both tabs should lie flat and their holes should line up with the lower pair of holes. Insert an M2×10 screw and washer through each tab and wall into its nut. Remove any tape. If either tab sits proud or the lead is pinched, lift the servo out before tightening.
 3. From outside, place the bar across the tops of the posts with the raised tongue in the gap. The two round holes are 4 mm below the post tops and 31 mm apart, centre to centre. From inside the U, pass an M2×10 screw and washer horizontally through each post and the bar, then fit a washer and plain nut outside. Snug both. Check that the lead clears the bar and screws.
-4. Fit the P15 horn, pivot bush and camera using [§10C.3, steps 2–6](../docs/assembly/p0-assembly.md#10c3-fit-the-tilt-mechanism-and-camera). Check horn retention, free pivot movement and cable slack on the assembled head before powering it.
+4. Fit the P15 horn, pivot bush and camera using [the cradle and pivot steps](../docs/assembly/assembly-v2.md#103-fit-the-tilt-mechanism-and-camera). Check horn retention, free pivot movement and cable slack on the assembled head before powering it.
 
 Regenerate just this pair with `uv run --frozen cad/camera_yoke_top_load.py`. The normal CAD build also exports them. The channel is 24.0 mm wide for the nominal 22.8 mm case. The generator checks a continuous vertical insertion envelope, seated crossbar clearance, crossbar screw passages, P15 clearance at one-degree intervals from −45° to +30°, and each exported mesh. The lead check assumes it stays outside the wall. Fit of the owned servo, print tolerances and crossbar strength still need a physical check.
 

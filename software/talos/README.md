@@ -1,6 +1,8 @@
-# talos (body layer)
+# talos (body layer) — archived opencr integration instructions
 
-**Hardware change, 2026-12-08.** OpenRB is selected for the motors and the Adafruit BNO085 for inertial sensing. The existing serial client and IMU publisher target the former OpenCR. The `opencr_imu` frame and the saved bias/scale values belong to that board. [Controller and IMU decision](../../docs/assembly/s1-system-plan.md#motor-controller-and-imu-change)
+**Archived OpenCR integration instructions.** For the Pi 5 / OpenRB-150 / BNO085 / LM2596 build use [Current Pi telemetry](../../docs/assembly/telemetry-v2.md). The material below is retained for the hardware revision and test history it describes.
+
+**Hardware change, 2026-12-08.** OpenRB is selected for the motors and the Adafruit BNO085 for inertial sensing. The existing serial client and IMU publisher target the former OpenCR. The `opencr_imu` frame and the saved bias/scale values belong to that board. [Controller and IMU decision](../../docs/assembly/hardware-v2.md)
 
 Updated 2026-12-01.
 

@@ -50,6 +50,14 @@ PRINT_PARTS = json.loads((REPO / "cad/print_parts.json").read_text())
 SENSOR_PARTS = json.loads((REPO / "cad/sensor_parts.json").read_text())
 SENSOR_FILES = {"cad/out/stl/" + p["stl"]: PROJECT + "attachments/" + p["stl"] for p in SENSOR_PARTS}
 SUPPORT_FILES = {
+    "cad/review/pi5-r2/pi5_adapter_centered_r2.stl": PROJECT + "attachments/pi5_adapter_centered_r2.stl",
+    "cad/review/pi5-r2/assembly-preview.png": PROJECT + "attachments/pi5-r2-assembly-preview.png",
+    "cad/review/lidar-carrier-forward20/preview.png": PROJECT + "attachments/lidar-forward20-preview.png",
+    **{f"cad/review/lidar-carrier-forward20/{name}": PROJECT + f"attachments/{name}" for name in
+       ("lidar_bridge_forward20.stl", "lidar_interface_carrier_forward20.stl")},
+    **{f"cad/out/{ext}/{part}.{ext}": PROJECT + f"attachments/{part}.{ext}" for part in
+       ("camera_yoke_top_load_s1", "camera_yoke_top_load_bar_s1") for ext in ("stl", "step")},
+    "cad/out/svg/camera_yoke_top_load_fastening.svg": PROJECT + "attachments/camera_yoke_top_load_fastening.svg",
     **{f"cad/review/openrb-bno085/{name}": PROJECT + f"attachments/{name}"
        for name in ("openrb150_mount.stl", "bno085_mount.stl")},
     "cad/review/openrb-bno085/placement.png": PROJECT + "attachments/openrb-bno085-placement.png",
@@ -92,7 +100,16 @@ FIT_FILES = {"cad/out/stl/" + p["stl"]: PROJECT + "attachments/" + p["stl"]
              for p in PRINT_PARTS if p["export"] == "current"}
 RETAINED_FILES = {"cad/out/stl/" + p["stl"]: PROJECT + "attachments/" + p["stl"]
                   for p in PRINT_PARTS if p["export"] == "retained"}
+WORKSHOP_V2 = {
+    **{f"docs/assembly/{name}-v2.md": PROJECT + f"{name}-v2.md"
+       for name in ("assembly", "bom", "commissioning", "hardware", "telemetry")},
+    "docs/assembly/2026-12-09-build-revision.md": PROJECT + "decisions/2026-12-09-build-revision.md",
+    "HANDOFF.md": PROJECT + "workshop-handoff-v2.md",
+    "HANDOFF-v1.md": PROJECT + "workshop-handoff-v1.md",
+}
 PROSE = {
+    **WORKSHOP_V2,
+    "docs/assembly/research-dashboard.md": PROJECT + "research-dashboard.md",
     "cad/review/openrb-bno085/README.md": PROJECT + "openrb-bno085-mounts.md",
     "docs/assembly/p0-assembly.md": GUIDE,
     "docs/assembly/p0-bom.md": BOM,
@@ -141,6 +158,15 @@ TARGETS = {
 MD_LINK = re.compile(r"(!?)\[([^\]\n]+)\]\(([^)\n]+)\)")
 WIKI_LINK = re.compile(r"!?\[\[([^\]\n]+)\]\]")
 SOURCES = {}
+# These source files are cited in the v1 recovery record and software notes.
+REPOSITORY_REFERENCES = {
+    "firmware/opencr_reflex/opencr_button_bench/opencr_button_bench.ino",
+    "firmware/opencr_reflex/recovered/2026-12-01/README.md",
+    "firmware/opencr_reflex/releases/2026-12-01-uart1-imu/README.md",
+    "cad/vendor/robotis/opencr_rev_h_schematic.pdf",
+    "software/talos/opencr_usb.py",
+    "scripts/test_stationary_sensors.sh",
+}
 
 
 def digest(data):
@@ -186,6 +212,9 @@ def convert(text, repo_name):
                 raise ValueError(f"Unmapped reading link in {repo_name}: {url}")
             target = name
         else:
+            if name in REPOSITORY_REFERENCES:
+                url = "https://github.com/c-daly/skala/blob/c52edbd8f060b1e732caa57d031cb2f96aa765bd/" + name
+                return f"[{label}]({url}" + (f"#{parsed.fragment}" if parsed.fragment else "") + ")"
             if name == "cad/staged_base.py":
                 return "`cad/staged_base.py` (assembly source in the Skala repository)"
             target = TARGETS[name]
@@ -272,6 +301,42 @@ def register(value, level=2):
             return "".join(register(x, level) + "---\n\n" for x in value)
         return "\n".join("- " + cell(x) for x in value) + "\n\n"
     return cell(value) + "\n\n"
+
+
+def workshop_narrative(narrative):
+    heading = "## 2026-12-09 — Version 2 workshop documents"
+    if heading not in narrative:
+        narrative += ("\n\n" + heading + "\n\nThe Pi 5, OpenRB-150, Adafruit BNO085 and LM2596 "
+                      "now have a separate build and commissioning path. The earlier guides are deprecated. "
+                      + wiki(PROSE["docs/assembly/2026-12-09-build-revision.md"], "Build decision") + " · "
+                      + wiki(PROJECT + "assembly-v2.md", "Assembly v2") + " · "
+                      + wiki(PROJECT + "commissioning-v2.md", "Commissioning v2") + "\n")
+    return re.sub(r"^updated: (\d{4}-\d\d-\d\d)$",
+                  lambda m: "updated: " + max(m[1], "2026-12-09"), narrative, flags=re.M)
+
+
+def refresh_skala_profile(talos):
+    name = "docs/design/talos-capability-manifest.md"
+    current = source(name)
+    section = current.split("## Skala S1 capability plan", 1)[1].split("## Open questions", 1)[0]
+    section = "## Skala S1 capability plan" + convert(section, name)
+    talos, count = re.subn(r"## Skala(?:'s manifest \(prototype 0\)| S1 capability plan).*?(?=## Open questions)",
+                           lambda _: section, talos, flags=re.S)
+    if count != 1:
+        raise ValueError("Cannot locate the existing Skala profile in the Talos note")
+    return re.sub(r"^updated:.*$", "updated: " + review_date(talos, current, default="2026-12-09"), talos, flags=re.M)
+
+
+def current_assembly_link(text):
+    return re.sub(r"^\*\*Current guidance:\*\*.*$", lambda m: m[0].replace(
+        wiki(GUIDE, "Assembly guide"), wiki(PROJECT + "assembly-v2.md", "Assembly v2")), text, flags=re.M)
+
+
+def parts_build_guidance():
+    return ("The original catalogs below include superseded upper parts. Use "
+            + wiki(PROJECT + "bom-v2.md", "the v2 parts list") + " for print selection, "
+            + wiki(PROJECT + "assembly-v2.md", "assembly v2") + " for installation and "
+            + wiki(PROJECT + "hardware-v2.md", "hardware v2") + " for power and harness connections.")
 
 
 def build(vault):
@@ -428,8 +493,7 @@ def build(vault):
         "These are the active S0/S1 counts and configured interfaces. Four-module counts cover propulsion, not complete powered joints. "
         "Later two-pitch layouts and four legs with pitch/lateral movement are compared in "
         + wiki(SPEC + "#Form-factor choices and joint counts", "the development-layout table") + "; these lower fit articles do not qualify those future loads. "
-        "Deck/OpenCR/bare-Pi hardware is specified in the guide and BOM. " + wiki(SYSTEM, "The complete-system design") + " owns power, harness endpoints, remaining sensor supports and H01-H10 closure conditions. Use " + wiki(GUIDE, "the assembly guide") + " for procedure and "
-        + wiki(BOM, "the purchasing BOM") + " for lower and upper hardware links, package sizes and combined order quantities.\n\n"
+        + parts_build_guidance() + "\n\n"
         + "## Printed part filenames\n\n"
         + table([{"id": p["id"], "name": p["name"], "file": wiki(PROJECT + "attachments/" + p["stl"], p["stl"]), "identification": p["identify"]} for p in catalog])
         + register(data) + "\n## Sensor mounting candidates\n\n"
@@ -563,6 +627,7 @@ def build(vault):
             "The vault landing page now collects physical construction, CAD, software, power and commissioning progress "
             "with links to each maintained source. Partial assembly and the prior TurtleBot3 installations are recorded "
             "separately from uncompleted Skala qualification. See " + wiki(HOME, "the project overview") + ".\n")
+    narrative = workshop_narrative(narrative)
     latest = max(re.findall(r"^## (\d{4}-\d{2}-\d{2})\b", narrative, re.M))
     narrative = re.sub(r"^updated:.*$", "updated: " + latest, narrative, flags=re.M)
     out[NARRATIVE] = narrative.encode()
@@ -594,7 +659,7 @@ def build(vault):
         old = re.sub(r"^" + re.escape("**Status:**") + r".*$", "**Status:** " + status.capitalize(), old, flags=re.M)
         old = re.sub(r"^" + re.escape("**Full text:**") + r".*$", "**Current guidance:** "
                      + wiki(SPEC, "Physical design") + " and "
-                     + wiki(GUIDE, "Assembly guide"), old, flags=re.M)
+                     + wiki(PROJECT + "assembly-v2.md", "Assembly v2"), old, flags=re.M)
         # Normalize old relative wiki links so the whole project can be validated.
         def historical_link(match):
             target, _, label = match.group(1).partition("|")
@@ -611,7 +676,7 @@ def build(vault):
             old = old.replace(marker, "\n" + notice + " " + explanation + " See "
                               + wiki(HOME, "current progress") + " and " + wiki(CAD, "CAD workflow")
                               + ".\n" + marker, 1)
-        out[path] = old.encode()
+        out[path] = current_assembly_link(old).encode()
 
     talos = existing(TALOS)
     # Retire stale Skala implementation and power-off claims in the shared design context.
@@ -624,14 +689,7 @@ def build(vault):
         ("What to do next, in order: settle the first two questions, write `manifest.py` with the four kinds and a validator, write skala's manifest as its test fixture, then write the OpenCR firmware against the actuators and sensors it must expose.", "Current Skala sequence: preserve and inventory the existing hardware software, qualify stationary sensors and power/stop behavior, adapt two-track control, then map the exercised devices into the maintained Talos interfaces. Implement a Skala-specific adapter and recorder where needed; do not assume a new shared manifest schema or library is required."),
     ):
         talos = talos.replace(before, after)
-    current = source("docs/design/talos-capability-manifest.md")
-    section = current.split("## Skala S1 capability plan", 1)[1].split("## Open questions", 1)[0]
-    section = convert(section, "docs/design/talos-capability-manifest.md")
-    talos, count = re.subn(r"## Skala(?:'s manifest \(prototype 0\)| S1 capability plan).*?(?=## Open questions)",
-        "## Skala S1 capability plan" + section, talos, flags=re.S)
-    if count != 1:
-        raise ValueError("Cannot locate the existing Skala profile in the Talos note")
-    talos = re.sub(r"^updated:.*$", "updated: " + review_date(talos, current), talos, flags=re.M)
+    talos = refresh_skala_profile(talos)
     talos = re.sub(r"^source:.*$", 'source: "Talos design note; Skala profile refreshed from Skala repository docs/design/talos-capability-manifest.md"', talos, flags=re.M)
     out[TALOS] = talos.encode()
     return out
@@ -676,8 +734,63 @@ def validate(out, vault):
     return count
 
 
-def prepare(stage, vaults):
-    out = build(vaults[0])
+def build_workshop(vault):
+    """Render the workshop manuals and their referenced assets independently of historical CAD audits."""
+    out = {}
+    related = ("cad/review/openrb-bno085/README.md", "cad/README.md", "docs/design/physical-design-spec.md",
+               "docs/design/filament-guide-adventurer-5m-pro.md", "docs/design/exterior-shell-concept.md",
+               "docs/assembly/ros2-workstation-docker.md", "docs/simulation/skala-slam.md")
+    documents = {**WORKSHOP_V2, "README.md": HOME, **{name: PROSE[name] for name in related}}
+    assets = {target: name for name, target in
+              {**FIGURES, **FIT_FILES, **RETAINED_FILES, **SENSOR_FILES, **SUPPORT_FILES}.items()}
+    for name, target in documents.items():
+        body = convert(source(name), name)
+        if target == HOME:
+            body += "\n## Decision history\n\n" + wiki(NARRATIVE, "Dated narrative") + "\n"
+        else:
+            body = body.replace("\n", "\n\n" + wiki(HOME, "Project overview") + "\n", 1)
+        existing = (vault / target).read_text() if (vault / target).exists() else ""
+        out[target] = frontmatter(existing, body, "Skala repository " + name,
+                                  review_date(existing, body, default="2026-12-09")).encode()
+        for link in WIKI_LINK.findall(body):
+            path = link.replace(r"\|", "|").split("|", 1)[0].split("#", 1)[0]
+            if path in assets and path not in out:
+                data = (REPO / assets[path]).read_bytes()
+                SOURCES[assets[path]] = digest(data)
+                out[path] = data
+    # Preserve annotations, historical URLs and appended evidence in existing vault copies.
+    for name in ("docs/assembly/p0-assembly.md", "docs/assembly/p0-bom.md", "docs/assembly/s1-system-plan.md",
+                 "docs/assembly/commissioning-procedures.md", "docs/assembly/robot-connection.md",
+                 "docs/assembly/research-dashboard.md", "docs/assembly/p0-build-review.md",
+                 "firmware/opencr_reflex/README.md", "software/talos/README.md"):
+        target = PROSE[name]
+        file = vault / target
+        if file.exists():
+            title, notice, _ = source(name).split("\n\n", 2)
+            text = file.read_text()
+            banner = convert(notice, name)
+            if banner not in text:
+                text, count = re.subn(r"^# .+$", lambda _: title + "\n\n" + banner,
+                                      text, count=1, flags=re.M)
+                if count != 1:
+                    raise ValueError("Cannot locate historical title in " + target)
+            out[target] = text.encode()
+    out[NARRATIVE] = workshop_narrative((vault / NARRATIVE).read_text()).encode()
+    out[TALOS] = refresh_skala_profile((vault / TALOS).read_text()).encode()
+    parts = (vault / PARTS).read_text()
+    parts = re.sub(r"Deck/OpenCR/bare-Pi hardware is specified in the guide and BOM\.[^\n]*",
+                   lambda _: parts_build_guidance(), parts, count=1)
+    out[PARTS] = parts.encode()
+    for path in (vault / PROJECT / "decisions").glob("*.md"):
+        old = path.read_text()
+        revised = current_assembly_link(old)
+        if revised != old:
+            out[path.relative_to(vault).as_posix()] = revised.encode()
+    return out
+
+
+def prepare(stage, vaults, builder=build):
+    out = builder(vaults[0])
     manifest = {"vaults": {}, "sources": SOURCES, "files": {}}
     counts = {}
     for vault in vaults:
@@ -739,11 +852,12 @@ def main():
     parser.add_argument("--stage", type=Path, required=True)
     parser.add_argument("--vault", type=Path, action="append")
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--workshop-v2", action="store_true", help="stage v2 workshop manuals and linked assets")
     args = parser.parse_args()
     if args.apply:
         apply(args.stage.resolve())
     elif args.vault:
-        prepare(args.stage.resolve(), [p.resolve() for p in args.vault])
+        prepare(args.stage.resolve(), [p.resolve() for p in args.vault], build_workshop if args.workshop_v2 else build)
     else:
         parser.error("--vault is required when preparing a bundle")
 

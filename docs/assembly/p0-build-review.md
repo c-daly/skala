@@ -1,4 +1,6 @@
-# Skala build review
+# Skala build review — historical build review
+
+**Historical build review.** For the Pi 5 / OpenRB-150 / BNO085 / LM2596 build use [Current commissioning gates](commissioning-v2.md). The material below is retained for the hardware revision and test history it describes.
 
 Updated 2026-11-23. **P0-S1-2026-11-02-R2 and upper candidate P0-U1-2026-11-03 have CAD checks, but no recorded loaded physical qualification.** Active scope extends through a complete two-fixed-track research robot with Pi/OpenCR, LiDAR, camera and audio. The [assembly guide](p0-assembly.md) owns procedure, the [physical spec](../design/physical-design-spec.md) owns architecture and the [system plan](s1-system-plan.md) owns electrical/remaining integration requirements. This page records evidence and outstanding conditions.
 
