@@ -1,10 +1,10 @@
 # Skala
 
-Skala is a two-track research robot with a Raspberry Pi 5, OpenRB-150 motor controller, Adafruit BNO085 IMU, camera, stereo microphones and LiDAR. One owned LM2596 buck module is the candidate 5 V supply for pan and tilt. The OpenRB drives the XL430s over DYNAMIXEL TTL and can supply the two camera-servo position signals.
+Skala is a two-track research robot with a Raspberry Pi 5, OpenRB-150 motor controller, Adafruit BNO085 IMU, camera, stereo microphones and LiDAR. A PCA9685 board connects the two camera servos to the Pi; the OpenRB drives the XL430s over DYNAMIXEL TTL. The owned 5 V/3 A bank still needs a combined Pi and servo load check.
 
 ## Current progress
 
-Updated 2026-12-09. The tracks have been assembled and turned by hand. The Pi 5 booted Noble/Jazzy with peripherals disconnected. The available M2 screw stopped at the bare OpenRB board. The BNO085 mounting orientation, readout and body axes, loaded LM2596 supply, independent stop and powered motion await physical verification. The proposed under-deck electronics tray overlaps the camera base and has no released print.
+Updated 2026-12-11. The tracks have been assembled and turned by hand. The Pi 5 booted Noble/Jazzy with peripherals disconnected. The available M2 screw stopped at the bare OpenRB board. The BNO085 mounting orientation, readout and body axes, loaded 5 V supply, manual actuator cutoff and powered motion await physical verification. The proposed under-deck electronics tray overlaps the camera base and has no released print.
 
 | Workstream | Established so far | Next evidence or unresolved work |
 | --- | --- | --- |
@@ -14,13 +14,14 @@ Updated 2026-12-09. The tracks have been assembled and turned by hand. The Pi 5 
 
 ## Next workshop session
 
-Start with the [v2 assembly guide](docs/assembly/assembly-v2.md), [hardware and wiring](docs/assembly/hardware-v2.md) and [parts list](docs/assembly/bom-v2.md). Follow [v2 commissioning](docs/assembly/commissioning-v2.md) for the Pi and sensor checks, isolated converter test, two-rail cutoff and raised-track checks. The [handoff](HANDOFF.md) records the immediate fit issue and the [Pi 5 audit](docs/assembly/pi5-migration-audit-2026-12-01.md) records the latest compute migration evidence.
+Start with the [v2 assembly guide](docs/assembly/assembly-v2.md), [hardware and wiring](docs/assembly/hardware-v2.md) and [parts list](docs/assembly/bom-v2.md). Follow [v2 commissioning](docs/assembly/commissioning-v2.md) for the Pi and sensor checks, PCA9685 and 5 V load checks, independent cutoffs and raised-track checks. The [handoff](HANDOFF.md) records the immediate fit issue and the [Pi 5 audit](docs/assembly/pi5-migration-audit-2026-12-01.md) records the latest compute migration evidence.
 
 ## Find the useful information
 
 | Need | Maintained document |
 | --- | --- |
-| Assemble or resume construction; identify holes, screws and parts | [Assembly guide](docs/assembly/assembly-v2.md) |
+| Assemble or resume construction and see the assembled robot | [Illustrated assembly guide](docs/assembly/assembly-v2.md) |
+| Connect the PCA9685 and pan/tilt servos | [Servo controller wiring](docs/assembly/assembly-v2.md#111-connect-the-camera-servo-controller) |
 | Fit the current Pi and sensor deck | [Sensor deck assembly](docs/assembly/assembly-v2.md#9-fit-camera-audio-and-lidar) |
 | Plan the exterior shell and service access | [Selected shell concept and panel plan](docs/design/exterior-shell-concept.md) |
 | Identify what is owned, required or still awaiting selection | [BOM](docs/assembly/bom-v2.md) |
@@ -44,7 +45,7 @@ The [v1 assembly](docs/assembly/p0-assembly.md) and [v1 commissioning procedures
 
 `cad/build.py` runs both current exporters: **nine lower/board fit articles and eight sensor-mount fit articles**, with STEP/STL files in `cad/out/step/` and `cad/out/stl/`. `cad/print_parts.json` and `cad/sensor_parts.json` map names and guide/BOM IDs to filenames. Export receipts record hashes and mesh checks; retained chassis/deck/spacer files are identified separately. The normal build excludes the superseded articulated design, which requires explicit `--legacy`.
 
-Use the v2 BOM for the separately exported Pi R2, LiDAR forward20 and controller/IMU plates. From the repository root:
+The build also exports the rear-exit P13 and the top-loading P14 with its crossbar. To regenerate just the new pan base, run `uv run cad/camera_pan_base_rear_exit.py`. Use the v2 BOM for the separately exported Pi R2, LiDAR forward20 and controller/IMU plates. From the repository root:
 
 ```sh
 uv sync

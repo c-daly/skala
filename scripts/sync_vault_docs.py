@@ -35,7 +35,7 @@ BASE = PROJECT + "attachments/s1-fixed-base.svg"
 FIGURES = {
     **{f"docs/assembly/figures/{name}.svg": PROJECT + f"attachments/{name}.svg"
        for name in ("v2-complete", "v2-deck-boards", "v2-lidar-exploded", "v2-servo-power",
-                    "v2-mounting-plan", "v2-lm2596-placement", "v2-lm2596-mount",
+                    "v2-mounting-plan",
                     "v2-camera-parts", "v2-camera-pan-assembly", "v2-tilt-cradle-assembly",
                     "v2-tilt-cradle-connection")},
     "docs/concept/exterior-shell-panel-plan.svg": PROJECT + "attachments/exterior-shell-panel-plan.svg",
@@ -311,15 +311,16 @@ def register(value, level=2):
 
 
 def workshop_narrative(narrative):
-    heading = "## 2026-12-09 — Version 2 workshop documents"
+    heading = "## 2026-12-11 — Camera servo controller and power"
     if heading not in narrative:
-        narrative += ("\n\n" + heading + "\n\nThe Pi 5, OpenRB-150, Adafruit BNO085 and LM2596 "
-                      "now have a separate build and commissioning path. The earlier guides are deprecated. "
+        narrative += ("\n\n" + heading + "\n\nThe Pi 5 commands both camera servos through a confirmed PCA9685 board. "
+                      "A direct 5 V servo feed replaces the earlier converter path; the owned 5 V/3 A USB-C bank "
+                      "still needs a combined Pi and servo load and connector check. "
                       + wiki(PROSE["docs/assembly/2026-12-09-build-revision.md"], "Build decision") + " · "
                       + wiki(PROJECT + "assembly-v2.md", "Assembly v2") + " · "
                       + wiki(PROJECT + "commissioning-v2.md", "Commissioning v2") + "\n")
     return re.sub(r"^updated: (\d{4}-\d\d-\d\d)$",
-                  lambda m: "updated: " + max(m[1], "2026-12-09"), narrative, flags=re.M)
+                  lambda m: "updated: " + max(m[1], "2026-12-11"), narrative, flags=re.M)
 
 
 def refresh_skala_profile(talos):

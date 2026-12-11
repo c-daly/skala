@@ -1,6 +1,6 @@
 # S1 complete-system design — deprecated v1
 
-**Deprecated v1.** For the Pi 5 / OpenRB-150 / BNO085 / LM2596 build use [Hardware and wiring v2](hardware-v2.md). The material below is retained for the hardware revision and test history it describes.
+**Deprecated v1.** For the Pi 5 / OpenRB-150 / BNO085 / PCA9685 build use [Hardware and wiring v2](hardware-v2.md). The material below is retained for the hardware revision and test history it describes.
 
 ## Motor controller and IMU change
 
@@ -158,7 +158,7 @@ The current baseline retains **independent compute and drive supplies** because 
 | LB-012 plus DFRobot DFR0205 compute converter and a separate head regulator | Evaluated alternative, **not selected or required**. One battery and adjustable 5.1 V compute output | [DFRobot specifies 5 A at 5 V, 25 W, 51.4 × 46.5 × 22 mm](https://www.dfrobot.com/product-752.html). Requires a regulated-output USB-C connection, mounting, new branch protection and a combined battery/fuse budget. Battery sag/depletion affects both branches; stop must leave compute upstream |
 | New Anker A1653 compute bank | Earlier shopping candidate, **superseded by owned-bank reuse** | No order required. Its dimensions and connector arrangement must not be assumed for an owned bank |
 
-**Updated 2026-12-09.** LM2596 buck modules are on hand. Try one as E06 for both camera servos. W13 feeds its input from the fused, stop-switched LB-012 drive branch. Its 5 V output feeds the two servos, with a common ground for their control signals. The Pi keeps its separate compute supply. The exact module and its continuous output capability are still to be identified. [TI LM2596 specifications](https://www.ti.com/product/LM2596)
+**Superseded 2026-12-11 by the PCA9685 path in the v2 wiring guide.** LM2596 buck modules are on hand. Try one as E06 for both camera servos. W13 feeds its input from the fused, stop-switched LB-012 drive branch. Its 5 V output feeds the two servos, with a common ground for their control signals. The Pi keeps its separate compute supply. The exact module and its continuous output capability are still to be identified. [TI LM2596 specifications](https://www.ti.com/product/LM2596)
 
 Check the chosen module's input rating against the fully charged pack (12.6 V). For the bench check, use a current-limited supply at the nominal pack voltage (11.1 V). With servos disconnected, measure across OUT+ and OUT− and set an adjustable unit to **5.0 V**. Check the module with a dummy load up to the **2 A combined planning allowance** and monitor output voltage and temperature. When the servo controls are ready, measure at the servo connectors while both axes start and reverse, and check temperature over sustained motion. Record the module dimensions, terminal locations and results under H03/H05/H08 before locating its tray holes.
 

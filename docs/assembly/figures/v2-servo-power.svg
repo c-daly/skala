@@ -2,25 +2,25 @@
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="context-stroke"/></marker></defs>
 <rect width="100%" height="100%" fill="white"/>
 <g font-family="DejaVu Sans,Arial,sans-serif" stroke-linejoin="round" stroke-linecap="round">
-<text x="34" y="38" font-size="26" fill="#172b3a" text-anchor="start" font-weight="700">Wire one LM2596 for both camera servos</text>
-<text x="34" y="67" font-size="17" fill="#526473" text-anchor="start" font-weight="400">Match the labels on the actual board. Terminal positions in this diagram are schematic.</text>
+<text x="34" y="38" font-size="26" fill="#172b3a" text-anchor="start" font-weight="700">Pi-controlled camera servos</text>
+<text x="34" y="67" font-size="17" fill="#526473" text-anchor="start" font-weight="400">PCA9685 logic and servo power have separate inputs. Confirm markings on the actual board.</text>
 <line x1="34" y1="83" x2="1166" y2="83" stroke="#d4dde3" stroke-width="2"/>
-<rect x="425" y="150" width="310" height="177" rx="0" fill="#dcebef" stroke="#172b3a" stroke-width="2"/>
-<text x="580" y="245" font-size="24" fill="#172b3a" text-anchor="middle" font-weight="700">LM2596</text>
-<text x="42" y="181" font-size="17" fill="#9a412a" text-anchor="start" font-weight="700">Switched + through head fuse FH</text>
-<line x1="42" y1="195" x2="425" y2="195" stroke="#9a412a" stroke-width="3"/>
-<text x="440" y="200" font-size="19" fill="#9a412a" text-anchor="start" font-weight="700">IN+</text>
-<text x="42" y="276" font-size="17" fill="#354b5a" text-anchor="start" font-weight="700">Actuator supply negative</text>
-<line x1="42" y1="290" x2="425" y2="290" stroke="#354b5a" stroke-width="3"/>
-<text x="440" y="295" font-size="19" fill="#354b5a" text-anchor="start" font-weight="700">IN−</text>
-<text x="719" y="200" font-size="19" fill="#9a412a" text-anchor="end" font-weight="700">OUT+</text>
-<line x1="735" y1="195" x2="1156" y2="195" stroke="#9a412a" stroke-width="3"/>
-<text x="769" y="181" font-size="17" fill="#9a412a" text-anchor="start" font-weight="700">+5 V to pan and tilt</text>
-<text x="719" y="295" font-size="19" fill="#354b5a" text-anchor="end" font-weight="700">OUT−</text>
-<line x1="735" y1="290" x2="1156" y2="290" stroke="#354b5a" stroke-width="3"/>
-<text x="769" y="276" font-size="17" fill="#354b5a" text-anchor="start" font-weight="700">Both servo grounds + OpenRB GND</text>
-<text x="40" y="398" font-size="18" fill="#172b3a" text-anchor="start" font-weight="400">OpenRB D5 → pan signal; D6 → tilt signal. Check 3.3 V pulses and the actual plug pin order.</text>
-<text x="40" y="445" font-size="18" fill="#172b3a" text-anchor="start" font-weight="400">OUT− joins OpenRB GND. Measure +5.0 V at BOTH unplugged servo plugs before connection.</text>
+<rect x="42" y="125" width="220" height="110" rx="0" fill="#dcebef" stroke="#172b3a" stroke-width="2"/>
+<text x="152" y="180" font-size="21" fill="#172b3a" text-anchor="middle" font-weight="700">Raspberry Pi 5</text>
+<rect x="420" y="125" width="320" height="228" rx="0" fill="#dcebef" stroke="#172b3a" stroke-width="2"/>
+<text x="580" y="161" font-size="24" fill="#172b3a" text-anchor="middle" font-weight="700">PCA9685</text>
+<rect x="42" y="299" width="220" height="82" rx="0" fill="#f5e7d8" stroke="#172b3a" stroke-width="2"/>
+<text x="152" y="338" font-size="21" fill="#172b3a" text-anchor="middle" font-weight="700">5 V battery</text>
+<line x1="262" y1="175" x2="420" y2="175" stroke="#266992" stroke-width="3"/>
+<text x="273" y="165" font-size="15" fill="#266992" text-anchor="start" font-weight="400">3.3 V VCC; SDA; SCL; GND</text>
+<line x1="262" y1="340" x2="420" y2="340" stroke="#9a412a" stroke-width="3"/>
+<text x="273" y="330" font-size="16" fill="#9a412a" text-anchor="start" font-weight="400">5 V V+ and GND</text>
+<line x1="740" y1="208" x2="1135" y2="208" stroke="#266992" stroke-width="3"/>
+<line x1="740" y1="293" x2="1135" y2="293" stroke="#266992" stroke-width="3"/>
+<text x="775" y="195" font-size="19" fill="#172b3a" text-anchor="start" font-weight="400">Channel 0 → pan servo (P13)</text>
+<text x="775" y="280" font-size="19" fill="#172b3a" text-anchor="start" font-weight="400">Channel 1 → tilt servo (P14)</text>
+<text x="42" y="421" font-size="17" fill="#172b3a" text-anchor="start" font-weight="400">Bank is rated 5 V / 3 A: combined Pi + two-servo load and a V+ connection remain unqualified.</text>
+<text x="42" y="456" font-size="17" fill="#172b3a" text-anchor="start" font-weight="400">Measure VCC, V+ and output polarity before plugging in servos; keep a reachable V+ cutoff.</text>
 <line x1="34" y1="499" x2="1166" y2="499" stroke="#d4dde3" stroke-width="2"/>
 <text x="34" y="523" font-size="14" fill="#526473" text-anchor="start" font-weight="400">S0/S1 candidate • simplified assembly illustration • dimensions in mm • not a fabrication template</text>
 </g>

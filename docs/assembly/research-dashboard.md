@@ -1,6 +1,6 @@
 # Research telemetry dashboard — deprecated v1
 
-**Deprecated v1.** For the Pi 5 / OpenRB-150 / BNO085 / LM2596 build use [Pi telemetry v2](telemetry-v2.md). The material below is retained for the hardware revision and test history it describes.
+**Deprecated v1.** For the Pi 5 / OpenRB-150 / BNO085 / PCA9685 build use [Pi telemetry v2](telemetry-v2.md). The material below is retained for the hardware revision and test history it describes.
 
 **IMU source change, 2026-12-08.** The saved layout’s `/opencr/imu/*` panels display telemetry from the former OpenCR. The selected Adafruit BNO085 needs a publisher and verified frame and units before the dashboard can show its readings.
 

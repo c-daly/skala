@@ -1,6 +1,6 @@
 # Connect the physical Skala robot to Foxglove — deprecated v1
 
-**Deprecated v1.** For the Pi 5 / OpenRB-150 / BNO085 / LM2596 build use [Pi telemetry v2](telemetry-v2.md). The material below is retained for the hardware revision and test history it describes.
+**Deprecated v1.** For the Pi 5 / OpenRB-150 / BNO085 / PCA9685 build use [Pi telemetry v2](telemetry-v2.md). The material below is retained for the hardware revision and test history it describes.
 
 **Controller change, 2026-12-08.** The OpenCR failed. Its UART instructions and IMU topic checks below apply to the previous build. OpenRB motor communication and Adafruit BNO085 telemetry await integration. [Controller and IMU decision](s1-system-plan.md#motor-controller-and-imu-change)
 

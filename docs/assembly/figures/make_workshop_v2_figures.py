@@ -63,7 +63,6 @@ def overview():
              for name, shape in lower.items()]
     parts.extend((upper.standoff(60, xy, 0), STEEL) for xy in upper.DECK_COLUMNS)
     parts.extend(deck_boards())
-    parts.extend(trial_converter())
     parts.extend(pan_lead_route())
     for name, part in bridge_parts().items():
         colour = (PCB if name == "audio_hat" else CARRIER if name == "interface_carrier" else
@@ -91,7 +90,7 @@ def overview():
         d.label(*project(point), 826, y, title, detail)
     cad_view(d, parts, (0, -1, 0), 40, 740, 354, 224)
     d.text(435, 799, "Right side   /   front →", 20, bold=True)
-    d.text(435, 840, "The camera sits ahead of the deck. Its pan lead exits the back of P13.\nThe orange LM2596 under the deck’s front edge shows its trial position.\nCheck fit with the actual module, harness and battery strap.", 17)
+    d.text(435, 840, "The camera sits ahead of the deck. Its pan lead exits the back of P13.\nThe PCA9685 mount awaits measurements of the actual board.\nCheck the camera leads, deck and battery strap before closing the deck.", 17)
     return d
 
 
@@ -169,22 +168,24 @@ def boards():
 
 
 def servo_power():
-    d = Drawing("v2-servo-power", "Wire one LM2596 for both camera servos",
-                "Match the labels on the actual board. Terminal positions in this diagram are schematic.", 540)
-    d.rect(425, 150, 310, 177, "#dcebef")
-    d.text(580, 245, "LM2596", 24, bold=True, anchor="middle")
-    for y, name, dest, colour in [(195, "IN+", "Switched + through head fuse FH", "#9a412a"),
-                                  (290, "IN−", "Actuator supply negative", "#354b5a")]:
-        d.text(42, y-14, dest, 17, colour, True)
-        d.line(42, y, 425, y, colour, 3)
-        d.text(440, y+5, name, 19, colour, True)
-    for y, name, dest, colour in [(195, "OUT+", "+5 V to pan and tilt", "#9a412a"),
-                                  (290, "OUT−", "Both servo grounds + OpenRB GND", "#354b5a")]:
-        d.text(719, y+5, name, 19, colour, True, anchor="end")
-        d.line(735, y, 1156, y, colour, 3)
-        d.text(769, y-14, dest, 17, colour, True)
-    d.text(40, 398, "OpenRB D5 → pan signal; D6 → tilt signal. Check 3.3 V pulses and the actual plug pin order.", 18)
-    d.text(40, 445, "OUT− joins OpenRB GND. Measure +5.0 V at BOTH unplugged servo plugs before connection.", 18)
+    d = Drawing("v2-servo-power", "Pi-controlled camera servos",
+                "PCA9685 logic and servo power have separate inputs. Confirm markings on the actual board.", 540)
+    d.rect(42, 125, 220, 110, "#dcebef")
+    d.text(152, 180, "Raspberry Pi 5", 21, bold=True, anchor="middle")
+    d.rect(420, 125, 320, 228, "#dcebef")
+    d.text(580, 161, "PCA9685", 24, bold=True, anchor="middle")
+    d.rect(42, 299, 220, 82, "#f5e7d8")
+    d.text(152, 338, "5 V battery", 21, bold=True, anchor="middle")
+    d.line(262, 175, 420, 175, "#266992", 3)
+    d.text(273, 165, "3.3 V VCC; SDA; SCL; GND", 15, "#266992")
+    d.line(262, 340, 420, 340, "#9a412a", 3)
+    d.text(273, 330, "5 V V+ and GND", 16, "#9a412a")
+    d.line(740, 208, 1135, 208, "#266992", 3)
+    d.line(740, 293, 1135, 293, "#266992", 3)
+    d.text(775, 195, "Channel 0 → pan servo (P13)", 19)
+    d.text(775, 280, "Channel 1 → tilt servo (P14)", 19)
+    d.text(42, 421, "Bank is rated 5 V / 3 A: combined Pi + two-servo load and a V+ connection remain unqualified.", 17)
+    d.text(42, 456, "Measure VCC, V+ and output polarity before plugging in servos; keep a reachable V+ cutoff.", 17)
     return d
 
 
@@ -457,7 +458,8 @@ if __name__ == "__main__":
              "placement": converter_placement, "mount": converter_mount, "power": servo_power,
              "camera-parts": camera_parts, "pan-joint": camera_joint,
              "tilt-cradle": tilt_cradle, "tilt-connection": tilt_connection}
-    for key in args.views or views:
+    current_views = [key for key in views if key not in ("placement", "mount")]
+    for key in args.views or current_views:
         if key not in views:
             parser.error(f"unknown view: {key}")
         drawing = views[key]()

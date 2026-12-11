@@ -1,10 +1,10 @@
 # Skala assembly v2
 
-Updated 2026-12-09. Build this revision with the Pi 5, OpenRB-150, separate Adafruit BNO085 and an LM2596 buck converter for the camera servos. Jump to [install and wire the LM2596](#111-install-the-lm2596-buck-converter) or [connect actuator power](#112-connect-actuator-power). Use the [v2 parts list](bom-v2.md) to sort hardware.
+Updated 2026-12-11. Build this revision with the Pi 5, OpenRB-150, separate Adafruit BNO085 and a Pi-controlled camera servo board. Jump to [connect the servo controller](#111-connect-the-camera-servo-controller) or [connect drive power](#112-connect-drive-power). Use the [v2 parts list](bom-v2.md) to sort hardware.
 
 ![Complete v2 mechanical assembly from the front right, with labeled tracks, camera head, rear board mounts, Pi and LiDAR](figures/v2-complete.svg)
 
-The overview shows the assembled geometry for steps 1–10 with the deck seated. The [deck-off LM2596 placement drawing](figures/v2-lm2596-placement.svg) shows the lower chassis behind the camera base and the short pan lead running straight back toward the converter. Leave the deck removable until step 12.
+The overview shows the assembled geometry for steps 1–10 with the deck seated. The pan lead exits the rear of P13 and must reach the servo controller on an insulated, retained mount. Leave the deck removable until step 12.
 
 **Resuming the partly assembled robot:** the lower tracks have been reported to turn by hand. Check the installed fasteners and retention in steps 2–6; an already sound assembly can stay together. Start the upper deck at [step 7](#7-prepare-the-upper-deck). If the pan lead projects from the nose, swap the fixed P13 base using [step 10.1](#101-fix-the-pan-servo-and-base). The OpenRB board fastener and power tray still need a physical fit check.
 
@@ -325,7 +325,7 @@ The HAT stack in the drawing is conditional on the measured header gap. The two 
 
 ### 10.1 Fix the pan servo and base
 
-Print one [rear-exit P13 STL](../../cad/out/stl/camera_pan_base_rear_exit_s1.stl) with the broad foot flat as exported. The [editable STEP](../../cad/out/step/camera_pan_base_rear_exit_s1.step) uses the same bed orientation. The revised pocket turns the pan servo 180° around its output shaft. The four chassis fixings, pan horn, yoke, crossbar, cradle and tilt bush can all be reused. The [placement drawing](figures/v2-lm2596-placement.svg) shows the raised tie saddle facing the drive battery.
+Print one [rear-exit P13 STL](../../cad/out/stl/camera_pan_base_rear_exit_s1.stl) with the broad foot flat as exported. The [editable STEP](../../cad/out/step/camera_pan_base_rear_exit_s1.step) uses the same bed orientation. The revised pocket turns the pan servo 180° around its output shaft. The four chassis fixings, pan horn, yoke, crossbar, cradle and tilt bush can all be reused. The raised tie saddle faces the drive battery.
 
 1. With actuator power disconnected, remove the horn’s centre screw and lift the yoke and horn together if swapping an assembled head. Release the old tie, remove the pan servo and unbolt P13. Load the two M2 nuts from below into the new base’s hex pockets before bolting it down.
 2. Hold the servo with its shaft up and toward the robot’s nose, lead end toward the battery. Lay the insulated lead into the open slot beside the rear flange seat, slide it to the center of the rear window and lower the servo. The plug stays outside the base. Check that both flanges sit flat. Fit the two V3 M2×10 screws and washers into the nuts and check that their tips clear the wire.
@@ -369,46 +369,25 @@ The candidate tilt axis is Z=72. CAD checks cover nominal tilt −45..+30, but h
 
 ### Route the head leads
 
-**Pan (W14):** follow the rear window and saddle in step 10.1. The pan-servo body stays fixed to P13, so its wire can stay with the chassis. **Tilt (W15):** its servo rides on P14. Leave enough slack where its lead crosses from the turning yoke to the chassis for the full intended pan sweep. Allow the camera ribbon to move through both pan and tilt, and route it separately from the servo leads. The servo supply and ground connections are shown in [step 11.1](#111-install-the-lm2596-buck-converter).
+**Pan (W14):** follow the rear window and saddle in step 10.1. The pan-servo body stays fixed to P13, so its wire can stay with the chassis. **Tilt (W15):** its servo rides on P14. Leave enough slack where its lead crosses from the turning yoke to the chassis for the full intended pan sweep. Allow the camera ribbon to move through both pan and tilt, and route it separately from the servo leads. The controller and servo supply connections are shown in [step 11.1](#111-connect-the-camera-servo-controller).
 Check the loose ribbon and tilt lead over the actual usable travel with the mechanism unpowered. Set electrical endpoints short of binding during commissioning.
 
 ## 11. Install and inspect the power hardware
 
-### 11.1 Install the LM2596 buck converter
+### 11.1 Connect the camera servo controller
 
-Use **one of the owned LM2596 modules for both pan and tilt**. Set it up on the bench while the deck is off. Leave the battery, both servo plugs and the OpenRB disconnected.
+The Pi commands pan and tilt through a three-pin servo controller. The controller is confirmed as PCA9685. Check this particular board’s VCC, V+, GND, SDA, SCL and output-pin markings before wiring. The board's physical mount must be designed against its measured outline and hole locations; restrain it on an insulated bench support until then.
 
-![Orange LM2596 on the chassis between the battery and rear-exit P13, with a seated-deck side view and the short pan lead passing over its saddle](figures/v2-lm2596-placement.svg)
+![Pi I²C control, separate controller logic and 5 V servo rail, and two three-pin servo outputs](figures/v2-servo-power.svg)
 
-**What it sits on.** Print one [LM2596 trial plate](../../cad/out/stl/lm2596_mount_43x21_trial.stl) and two [4 mm insulating spacers](../../cad/out/stl/lm2596_mount_spacer_4mm.stl). The board rests on the plate's four raised pads, leaving space for underside solder joints; the two spacers lift the plate off the lower chassis so the board nuts cannot bear on it. The [exploded mounting view](figures/v2-lm2596-mount.svg) shows the stack. Both parts print flat as exported without supports; their [editable STEP files](../../cad/out/step/lm2596_mount_43x21_trial.step) and `cad/lm2596_chassis_mount.py` are the source for this trial.
+1. With the 5 V supply off and both servos unplugged, connect Pi **3.3 V** to controller **VCC** (logic), Pi **GND** to controller **GND**, Pi GPIO2/SDA1 (physical pin 3) to **SDA**, and Pi GPIO3/SCL1 (physical pin 5) to **SCL**. The IMU and audio HAT also use I²C; scan and check the actual addresses before combined operation. [Controller pinout](https://learn.adafruit.com/16-channel-pwm-servo-driver/pinouts)
+2. Connect a separately rated, switched **5 V** output to the controller's **V+ servo-power terminal** and its return to controller ground. VCC powers controller logic; V+ powers the servos. The owned USB-C bank is rated 5 V/3 A, but its available ports, total current budget with Pi 5, and a safe breakout for V+ have not been verified. Do not cut or tap the Pi's USB-C lead; qualify an appropriate power connection and combined load before installing it. [Pi 5 supply requirements](https://www.raspberrypi.com/documentation/computers/getting-started.html)
+3. Check the signal/positive/ground order printed beside each output against the **actual servo plug**. Plug the fixed pan servo into channel **0** and the moving tilt servo into channel **1** with power off. The pan cable exits P13's rear saddle; the tilt cable needs slack through the full pan sweep. Keep both clear of the CSI ribbon and pivot. Record the actual connector orientation and channel map.
+4. With the servos still unplugged, measure the controller's VCC and V+ against its ground, then measure 5 V at both empty output power pins and check polarity. Confirm the servo cutoff removes V+ while the Pi remains running. Continue with [G2 and G3 commissioning](commissioning-v2.md#g2--verify-power-and-independent-cutoff) before connecting and moving either servo.
 
-This mount follows a publicly documented [43 × 21 mm board outline](https://make.epfl.ch/storage/media/1205/Module_LM2596.pdf#page=3) and a [two-hole layout about 6 mm from the board ends](https://surplustronics.co.nz/products/6943-dc-dc-adjustable-step-down-module-lm2596). It uses slots near both long edges because boards sold as LM2596 differ. **Compare the actual board to the plate before mounting**: its holes must land fully over two opposite pad slots (or all four if provided), with all components and terminals clear. Do not force a mismatched board, drill its PCB, or treat the printed pattern as a verified match to the owned module.
+### 11.2 Connect drive power
 
-With the nose pointing away from you, put the plate directly behind P13 and ahead of the drive battery, centered at X=+48, Y=0 mm with its long side left to right. It uses two existing lower-chassis holes at X=+48, Y=±32 mm, clear of the board-fixing pads. For a bench test, support the loose module on a stable nonconductive surface with its underside clear of metal. Check the installed trial mount and leads against the battery strap, deck edge and returning pan wire before wiring.
-
-![LM2596 wiring, with switched and fused actuator power at the input and both servo plugs on the 5 V output](figures/v2-servo-power.svg)
-
-1. Read the four terminal labels on the module. With a current-limited bench supply switched off, wire its positive to **IN+** and negative to **IN−**. Put a multimeter in DC volts across **OUT+** and **OUT−**, red probe on OUT+. Apply 11.1 V to the input and adjust the trim screw until the meter reads **+5.0 V**. If the module has fixed output, verify that reading before using it. Turn the supply off and complete the [isolated load test](commissioning-v2.md#g2--verify-regulator-and-independent-cutoff) before attaching a servo.
-2. With power removed, first bolt the matching board to the loose plate through two diagonal pad slots using M2×12 screws, nylon washers against the PCB and plain M2 nuts under the plate; use all four holes if the board has a matching four-hole pattern. Fit the two printed spacers under the plate's chassis holes and attach it using two M3×20 screws, four Ø7 × Ø3.2 × 0.5 washers and two M3 nylocs: head → washer → plate → spacer → 6 mm chassis → washer → nut. Hold the deck in place and sweep the head by hand. Check clearance under solder joints and around the regulator, plus access to the trimmer and terminals. Secure cable jackets to the stationary chassis. Complete these fit checks on the actual board before powering it on the robot.
-3. Wire the installed harness against the table. Identify the pinout on each servo plug before inserting contacts.
-
-| LM2596 terminal | Connection on the robot |
-| --- | --- |
-| **IN+** | Switched actuator positive through the head-branch fuse FH |
-| **IN−** | Actuator supply negative |
-| **OUT+** | Split to the +5 V pins of the pan and tilt plugs |
-| **OUT−** | Split to both servo ground pins and provide the common signal reference to OpenRB GND |
-
-| Camera servo | Supply pin | Return pin | Signal pin and cable route |
-| --- | --- | --- | --- |
-| **Pan, W14** in fixed P13 | E06 OUT+ → verified red pin | E06 OUT− → verified brown pin | Verified orange pin → proposed OpenRB **D5**. The lead exits P13's rear saddle and stays with the chassis. |
-| **Tilt, W15** on rotating P14 | E06 OUT+ → verified red pin | E06 OUT− → verified brown pin | Verified orange pin → proposed OpenRB **D6**. Leave a free loop between the turning yoke and fixed chassis; keep it clear of the CSI ribbon and pivot. |
-
-These colors describe the candidate MG90S; confirm the actual servo leads and plug orientation before making either three-pin harness. Join E06 OUT− to **OpenRB GND** for the signal reference. Keep E06 OUT+ separate from the Pi, the OpenRB 5 V pin and all DYNAMIXEL sockets; never put +5 V on D5 or D6. With **both servos unplugged**, check continuity from each connector to its intended terminal and check for shorts between supply, return and signal. Power the regulator and measure +5.0 V with correct polarity at **each plug** relative to its own return; check that switching off actuator power removes it while OpenRB remains on USB. Then switch power off before connecting a servo. Follow the [one-at-a-time and combined head tests](commissioning-v2.md#g3--identify-and-move-one-actuator-at-a-time) before full travel.
-
-### 11.2 Connect actuator power
-
-For bench work, use the current-limited supply's reachable output switch. The original ROBOTIS battery died; the replacement candidate is a 3S pack with an XT60 main connector. For battery operation, use a correctly polarized matching XT60 pigtail, then run battery positive through a main fuse near the pack and a reachable, maintained DC on/off switch. Split its output into the fused OpenRB Terminal VIN drive feed and the fused LM2596 IN+ feed. Connect the battery negative return to OpenRB GND and LM2596 IN−. Use the pack's main XT60 plug, not its balance connector. Check actual connector polarity before mating the harness and set the OpenRB jumper for Terminal VIN. **Do not connect the full pack to the XL430 drive branch yet:** the 3S pack reaches 12.6 V fully charged, above the XL430's stated 12.0 V maximum; select and qualify drive-side voltage conditioning first. Size the switch, fuses and wire for the actual pack voltage and combined DC load, including startup. The Pi keeps its own supply so recordings can continue with the tracks and head switched off. [Power diagram](hardware-v2.md#power-and-signal-connections)
+For bench work, use the current-limited supply's reachable output switch. The original ROBOTIS battery died; the replacement candidate is a 3S pack with an XT60 main connector. For battery operation, use a correctly polarized matching XT60 pigtail, then run battery positive through a main fuse near the pack, a reachable DC on/off switch and the drive fuse to OpenRB Terminal VIN. Battery negative returns to OpenRB GND. Use the pack's main XT60 plug, not its balance connector. Check actual connector polarity before mating the harness and set the OpenRB jumper for Terminal VIN. **Do not connect the full pack to the XL430 drive branch yet:** the 3S pack reaches 12.6 V fully charged, above the XL430's stated 12.0 V maximum; select and qualify drive-side voltage conditioning first. Size the switch, fuse and wire for the actual pack voltage and drive load, including startup. The Pi and servo controller use the separate 5 V source described above. [Power diagram](hardware-v2.md#power-and-signal-connections)
 
 ## 12. Close the deck and commission
 

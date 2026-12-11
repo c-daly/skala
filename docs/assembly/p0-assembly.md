@@ -1,6 +1,6 @@
 # Skala assembly guide — fixed tracks, deck and boards — deprecated v1
 
-**Deprecated v1.** For the current robot see the [illustrated v2 assembly](assembly-v2.md) or go straight to [installing the LM2596 buck converter](assembly-v2.md#111-install-the-lm2596-buck-converter). The material below records the earlier hardware revision.
+**Deprecated v1.** For the current robot see the [illustrated v2 assembly](assembly-v2.md) or go straight to [connecting the PCA9685](assembly-v2.md#111-connect-the-camera-servo-controller). The material below records the earlier hardware revision.
 
 **OpenRB-150 fit check, updated 2026-12-09.** The available M2 screw did not pass through the bare OpenRB board. Leave the board off the plate until its corner holes are measured and a fastener fits freely. [OpenRB mounting steps](#mount-the-openrb-150) · [Controller and IMU decision](s1-system-plan.md#motor-controller-and-imu-change)
 
