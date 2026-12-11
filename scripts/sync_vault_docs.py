@@ -33,6 +33,11 @@ TALOS = "10-projects/LOGOS/talos/2026-10-24-capability-manifest-design.md"
 MODULE = PROJECT + "attachments/s1-track-module.svg"
 BASE = PROJECT + "attachments/s1-fixed-base.svg"
 FIGURES = {
+    **{f"docs/assembly/figures/{name}.svg": PROJECT + f"attachments/{name}.svg"
+       for name in ("v2-complete", "v2-deck-boards", "v2-lidar-exploded", "v2-servo-power",
+                    "v2-mounting-plan", "v2-lm2596-placement", "v2-lm2596-mount",
+                    "v2-camera-parts", "v2-camera-pan-assembly", "v2-tilt-cradle-assembly",
+                    "v2-tilt-cradle-connection")},
     "docs/concept/exterior-shell-panel-plan.svg": PROJECT + "attachments/exterior-shell-panel-plan.svg",
     "docs/assembly/figures/s1-00-idler-parts.svg": PROJECT + "attachments/s1-00-idler-parts.svg",
     "docs/assembly/figures/s1-01-overview.svg": BASE,
@@ -56,7 +61,8 @@ SUPPORT_FILES = {
     **{f"cad/review/lidar-carrier-forward20/{name}": PROJECT + f"attachments/{name}" for name in
        ("lidar_bridge_forward20.stl", "lidar_interface_carrier_forward20.stl")},
     **{f"cad/out/{ext}/{part}.{ext}": PROJECT + f"attachments/{part}.{ext}" for part in
-       ("camera_yoke_top_load_s1", "camera_yoke_top_load_bar_s1") for ext in ("stl", "step")},
+       ("camera_yoke_top_load_s1", "camera_yoke_top_load_bar_s1", "camera_pan_base_rear_exit_s1",
+        "lm2596_mount_43x21_trial", "lm2596_mount_spacer_4mm") for ext in ("stl", "step")},
     "cad/out/svg/camera_yoke_top_load_fastening.svg": PROJECT + "attachments/camera_yoke_top_load_fastening.svg",
     **{f"cad/review/openrb-bno085/{name}": PROJECT + f"attachments/{name}"
        for name in ("openrb150_mount.stl", "bno085_mount.stl")},
@@ -373,8 +379,15 @@ def build(vault):
     discovery = json.loads(source("software/skala_sim/validation/2026-12-09/layout-discovery-qualification.json"))
     marker_crossing = json.loads(source("software/skala_sim/validation/2026-12-09/marker-crossing-qualification.json"))
     manual_start = json.loads(source("software/skala_sim/validation/2026-12-09/manual-start-qualification.json"))
+    start_controls = json.loads(source("software/skala_sim/validation/2026-12-10/start-controls-qualification.json"))
+    recent_actions = json.loads(source("software/skala_sim/validation/2026-12-10/recent-actions-and-marker-placement-qualification.json"))
+    toggle_visibility = json.loads(source("software/skala_sim/validation/2026-12-10/recent-actions-visibility-qualification.json"))
+    marker_memory = json.loads(source("software/skala_sim/validation/2026-12-10/marker-memory-qualification.json"))
+    trial_dictionary = json.loads(source("software/skala_sim/validation/2026-12-10/trial-action-dictionary-qualification.json"))
+    search_coverage = json.loads(source("software/skala_sim/validation/2026-12-10/search-coverage-qualification.json"))
     qualifications = (simulation, gym, scenarios, lidar, timed_reward, visible, marker_drive, camera_learning,
-                      exploration, wall_layout, trial_settings, discovery, marker_crossing, manual_start)
+                      exploration, wall_layout, trial_settings, discovery, marker_crossing, manual_start, start_controls,
+                      recent_actions, toggle_visibility, marker_memory, trial_dictionary, search_coverage)
     if any(receipt["status"] != "passed" for receipt in qualifications):
         raise ValueError("Simulation qualification did not pass")
     # Newer experiments exercise updated sources. Preserve every historical run's artifacts.
@@ -770,7 +783,9 @@ def build_workshop(vault):
             text = file.read_text()
             banner = convert(notice, name)
             if banner not in text:
-                text, count = re.subn(r"^# .+$", lambda _: title + "\n\n" + banner,
+                # Refresh an existing deprecation notice without duplicating it.
+                text, count = re.subn(r"^# .+$(?:\n\n\*\*Deprecated v1\.\*\*[^\n]*)?",
+                                      lambda _: title + "\n\n" + banner,
                                       text, count=1, flags=re.M)
                 if count != 1:
                     raise ValueError("Cannot locate historical title in " + target)

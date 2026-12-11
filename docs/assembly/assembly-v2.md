@@ -1,8 +1,12 @@
 # Skala assembly v2
 
-Updated 2026-12-09. Build this revision with the Pi 5, OpenRB-150, separate Adafruit BNO085 and LM2596 camera-servo supply. Use the [v2 parts list](bom-v2.md) to sort hardware and the [wiring plan](hardware-v2.md) to identify connectors.
+Updated 2026-12-09. Build this revision with the Pi 5, OpenRB-150, separate Adafruit BNO085 and an LM2596 buck converter for the camera servos. Jump to [install and wire the LM2596](#111-install-the-lm2596-buck-converter) or [connect actuator power](#112-connect-actuator-power). Use the [v2 parts list](bom-v2.md) to sort hardware.
 
-**Resuming the partly assembled robot:** the lower tracks have been reported to turn by hand. Check the installed fasteners and retention in steps 2–6; an already sound assembly can stay together. Start the upper deck at [step 7](#7-prepare-the-upper-deck). The OpenRB board fastener and the power tray still have open mechanical interfaces. The pan wire exits the front of its base.
+![Complete v2 mechanical assembly from the front right, with labeled tracks, camera head, rear board mounts, Pi and LiDAR](figures/v2-complete.svg)
+
+The overview shows the assembled geometry for steps 1–10 with the deck seated. The [deck-off LM2596 placement drawing](figures/v2-lm2596-placement.svg) shows the lower chassis behind the camera base and the short pan lead running straight back toward the converter. Leave the deck removable until step 12.
+
+**Resuming the partly assembled robot:** the lower tracks have been reported to turn by hand. Check the installed fasteners and retention in steps 2–6; an already sound assembly can stay together. Start the upper deck at [step 7](#7-prepare-the-upper-deck). If the pan lead projects from the nose, swap the fixed P13 base using [step 10.1](#101-fix-the-pan-servo-and-base). The OpenRB board fastener and power tray still need a physical fit check.
 
 ## 0. Print the small fit article first
 
@@ -162,7 +166,7 @@ The four fixed-mount holes are separate from the future root interface. Removing
 
 **Check before continuing:** the loop closes within the slot travel, runs without binding or derailing by hand, and cannot reach the lead through its available slack. No numerical tension, loaded retention or service life is yet established. Tightening the axle nut clamps the chosen position; it does not set track tension.
 
-At S0, continue with the first module's chassis attachment and restraint in step 6, then perform the first-module acceptance checks. A powered bench test needs the completed supply/stop arrangement and controller procedure specified in [v2 commissioning procedure](commissioning-v2.md). Do not duplicate a failed fit.
+At S0, continue with the first module's chassis attachment and restraint in step 6, then perform the first-module acceptance checks. A powered bench test needs the bench supply, a reachable output switch and the controller checks in [v2 commissioning](commissioning-v2.md). Do not duplicate a failed fit.
 
 ## 6. Attach the modules to the chassis
 
@@ -241,10 +245,12 @@ This completes the **proposed unpowered lower assembly**. After its fit checks p
 4. Check the R12 lead bend, tie and free tail throughout that motion. Unplug and reconnect the motor lead once with the track fitted. Inspect insulation for pinching or scraping.
 5. Attach the first module and its restraint to the retained chassis. Confirm the structure sits without rocking and that each specified nut can be reached. Mark the M4 joints and axle clamp with witness lines. Record unloaded ground clearance and any looseness.
 
-Only after these checks pass, make the second P1 and its brackets/restraint. Loaded driving qualification remains a physical test after power/stop design is complete: increase payload in measured increments, record chassis deflection, axle migration, motor temperature and lateral play, and inspect the witness marks after steering. There is no claimed payload rating or stair capability from the fit checks.
+Only after these checks pass, make the second P1 and its brackets/restraint. Loaded driving qualification remains a physical test after the actuator power switch is checked. Increase payload in measured increments, record chassis deflection, axle migration, motor temperature and lateral play, and inspect the witness marks after steering. There is no claimed payload rating or stair capability from the fit checks.
 
 
 ## 7. Prepare the upper deck
+
+![Chassis and deck viewed from above, with the four matching column holes identified on each plate](figures/u1-01-deck-holes.svg)
 
 Remove USB, compute and drive power. Stand the retained P6 deck on its four 60 mm M3 female–female columns. U3 is M3×8, U4 is M3×10 and U5 is a 7 mm OD, 0.5 mm thick washer.
 
@@ -258,9 +264,15 @@ The top stack is screw head → 0.5 mm washer → 4 mm deck → column. M3×8 gi
 
 Before fitting the board adapters, mount the handed P11 bridge frame feet at X=+40/−32, Y=±56 mm, feet inward. Use four V1 M3×16 sets from below: washer, deck, foot, washer, nyloc. Keep the deck removable while fitting connectors and sensors.
 
+![V2 top view showing the bridge holes on the upper deck, the camera holes on the chassis and the three board positions](figures/v2-mounting-plan.svg)
+
 ## 8. Fit the Pi 5 and rear boards
 
+![Step 8 before fitting the bridge, showing the three v2 board mounts and their fastening stacks](figures/v2-deck-boards.svg)
+
 Use the [Pi 5 centered R2 plate](../../cad/review/pi5-r2/pi5_adapter_centered_r2.stl). Print flat at 100%. The 64 × 128 × 3 mm plate has four 2.7 mm board holes and four 3.4 mm standoff holes. Face the USB sockets toward robot left. Place the four 12 mm M3 supports on the **24 × 96 mm** grid at X=−8/+16, Y=−48/+48 mm. Secure each support through the deck and plate with an M3×8 screw and washer at each end. Mount the Pi with four 6 mm insulating spacers and matched M2.5 through fasteners. Check driver access and insert the SD card before covering it. [Pi placement drawing](../../cad/review/pi5-r2/assembly-preview.png)
+
+![Centered Pi 5 R2 plate in plan, with red deck-column holes and blue Pi screw holes](../../cad/review/pi5-r2/assembly-preview.png)
 
 ### Mount the OpenRB-150
 
@@ -287,33 +299,44 @@ With the plate off the deck, insert four M2×12 screws (heads ≤4 mm diameter) 
 
 ## 9. Fit camera, audio and LiDAR
 
+![Exploded v2 LiDAR fixture from the rear, with scanner, four tall columns, bridge, two short columns, underslung carrier and deck](figures/v2-lidar-exploded.svg)
+
 Fit the Pi 5 **22-pin-to-15-pin camera cable** to the selected CAM/DISP socket and Camera Module 3 with supplies disconnected. Follow connector contact markings at each end and close both latches squarely. Seat the WM8960 on the 40-pin header. Check its actual support height, underside component clearance, cooler clearance and microphone openings before tightening. Keep the Pi SD and cable latch accessible. The Pi 5 audit records the software and hardware still to test. [Pi 5 migration audit](pi5-migration-audit-2026-12-01.md)
 
 Use the matched [forward20 bridge](../../cad/review/lidar-carrier-forward20/lidar_bridge_forward20.stl) and [forward20 interface carrier](../../cad/review/lidar-carrier-forward20/lidar_interface_carrier_forward20.stl). Place the scanner motor/connector to the rear. Use four 35 mm M3 columns for the A1, M3×10 with a washer from below the bridge and another from above each scanner foot. Confirm the actual foot holes and screw reach. Suspend the carrier at X=−24, Y=±24 mm on the two 15 mm M2.5 columns. Use the V5 hardware in the BOM. Confirm both connectors can be inserted and removed with a straight exit and a relaxed cable bend. A board-specific insulating cradle and strain relief are still needed for mobile use. A secured separate bench support suffices for stationary checks. [Bridge placement drawing](../../cad/review/lidar-carrier-forward20/preview.png)
 
 Attach the bridge to the P11 top rails with four V1 M3×16 sets from above (washer, bridge, rail, washer, nyloc). Check scanner rotation, USB access, HAT clearance and cable removal with the actual equipment.
 
+![Top views of the two forward20 prints, with the matching relocated suspension holes ringed in orange](../../cad/review/lidar-carrier-forward20/preview.png)
+
+![Fastener order for the bridge feet, bridge top, scanner, audio HAT and interface carrier](figures/u2-03-sensor-stacks.svg)
+
+The HAT stack in the drawing is conditional on the measured header gap. The two short carrier columns go in the orange-ringed holes on the forward20 prints.
+
 ## 10. Assemble the pan and tilt head
 
 **The camera base and swivel join through the pan servo and its horn.** P13 is the fixed base on the chassis. P14 is the U-shaped rotating yoke (the swivel). The servo body is held in P13; the servo's supplied horn bolts beneath P14 and fits onto the servo's upward-facing splined shaft. There is no direct P13-to-P14 bolt. P16 belongs to the separate horizontal **tilt** pivot, not between the base and swivel.
 
-![Camera part identification: P13 fixed base, P14 rotating yoke, P15 cradle with slotted and plain-hole ears, and P16 tilt bush](figures/u2-06-camera-part-identification.svg)
+![Rear-exit P13 base and tie saddle, top-loading P14 yoke and crossbar, P15 cradle and P16 tilt bush](figures/v2-camera-parts.svg)
 
-**Take:** P13, the top-loading P14 and its crossbar, P15, P16, two matched positional MG90S servos, their horns and supplied centre screws, five V1 M3×16 sets (four base fixings and one tilt pivot), all eight V3 M2×10 sets, four V4 camera fixing sets and one V8 cable tie. For the P14 crossbar also take two M2×10 screws, four 0.5 mm M2 washers and two plain M2 nuts. P16 is the temporary fit bush; V6 is its nylon replacement for running. These are allocations from the [sensor hardware BOM](bom-v2.md#sensor-mounting-hardware), not extra quantities.
+**Take:** P13, the top-loading P14 and its crossbar, P15, P16, two matched positional MG90S servos, their horns and supplied centre screws, four V1 M3×16 base sets and one V1 M3×14 passive-pivot set, all eight V3 M2×10 sets, four V4 camera fixing sets and one V8 cable tie. For the P14 crossbar also take two M2×10 screws, four 0.5 mm M2 washers and two plain M2 nuts. P16 is the temporary fit bush; V6 is its nylon replacement for running. These are allocations from the [sensor hardware BOM](bom-v2.md#sensor-mounting-hardware), not extra quantities.
 
 **Match the bought interfaces:** nominal MG90S body 22.8 × 12.4 × 22.5, 32.5 mm flange span, 27.5 mm flange-hole pitch, 2.5 mm flange thickness and 5.5 mm shaft offset from the body centre. The [TowerPro listing](https://torqpro.com/product/mg90s/) does not fix every horn/flange offset. Each horn must fit the relieved centre and accept two M2 through-fixings at radius 6–9 mm; the candidate assumes a 2.5 mm horn plate. Confirm the supplied centre screw's thread and reach through the printed part. A matching spline alone does not establish a matching horn. Resolve a mismatch before assembly; the illustration's orange horn is schematic.
 
 ### 10.1 Fix the pan servo and base
 
-1. **Load P13's two M2 nuts before bolting the base to the chassis.** Insert them from below into the hex pockets beneath the servo flange positions. The pan servo's wire comes straight out of the **front**. Feed it through the **8 × 8 mm opening in the front face of P13** as you lower the servo into the pocket. The shaft points up and sits toward the rear of the pocket.
-2. Clamp both servo flanges using two V3 M2×10 screws, with a washer under each head and a trapped M2 nut beneath each flange support. Looking from the rear toward the nose, let the wire clear the front opening, then curve it gently around P13's **front-right corner** and back along its right side. Keep the bend relaxed where the wire leaves the servo. Lay the insulated bundle between the two narrow tie slots (X=120, Y=−16 and −24 mm), secure it with one V8 tie and run the rest rearward above the chassis. Check that the wire clears the rotating yoke and the front shell when fitted. If the shell presses on the bend, leave the tie loose for the fit check.
+Print one [rear-exit P13 STL](../../cad/out/stl/camera_pan_base_rear_exit_s1.stl) with the broad foot flat as exported. The [editable STEP](../../cad/out/step/camera_pan_base_rear_exit_s1.step) uses the same bed orientation. The revised pocket turns the pan servo 180° around its output shaft. The four chassis fixings, pan horn, yoke, crossbar, cradle and tilt bush can all be reused. The [placement drawing](figures/v2-lm2596-placement.svg) shows the raised tie saddle facing the drive battery.
+
+1. With actuator power disconnected, remove the horn’s centre screw and lift the yoke and horn together if swapping an assembled head. Release the old tie, remove the pan servo and unbolt P13. Load the two M2 nuts from below into the new base’s hex pockets before bolting it down.
+2. Hold the servo with its shaft up and toward the robot’s nose, lead end toward the battery. Lay the insulated lead into the open slot beside the rear flange seat, slide it to the center of the rear window and lower the servo. The plug stays outside the base. Check that both flanges sit flat. Fit the two V3 M2×10 screws and washers into the nuts and check that their tips clear the wire.
 3. Attach P13 using four V1 M3×16 sets: **rows 1 and 3 from the chassis front, column 7 inward from each side**, X=+96/+80, Y=±24. Stack: **head → washer → base 4 → chassis 6 → washer → nyloc**. The base projects forward; the pan axis is X=108, **8 mm ahead of the chassis front**. Install the nuts before other front-bay equipment obstructs them.
+4. Lay the wire straight back across the raised saddle. Thread the V8 tie sideways through the tunnel above the chassis and close it loosely over the jacket. Bring the mating three-pin servo harness up to the plug, leaving enough slack to unplug it by its housing. Seat the deck and check that neither it nor the battery strap touches the plug. Hand-sweep the head, then snug the tie without flattening the lead.
 
 ### 10.2 Join the swivel to the pan servo
 
 The exploded view below shows the pan horn stack. The top-loading tilt wall and its two crossbar screws are shown in the following tilt step.
 
-![Exploded pan assembly showing the supplied centre screw, P14 yoke, separate servo horn, pan servo and fixed P13 base, plus the horn fastening stack](figures/u2-05-camera-pan-assembly.svg)
+![Exploded rear-exit P13, pan servo, horn and yoke, with details of the open cable slot and raised rear tie saddle](figures/v2-camera-pan-assembly.svg)
 
 1. **Bolt the horn to P14 while both are off the servo.** Put the horn against the **underside of P14's floor**, with its splined socket facing downward. Align its centre with P14's centre opening and two opposite horn holes with the floor's elongated slots. Use two V3 M2×10 bolts, inserted from inside the U-shaped yoke: **head → washer → P14 floor → horn → washer → M2 plain nut**. These two bolts attach the horn to the print; neither enters the servo shaft.
 2. Lower the P14/horn subassembly onto the pan servo's spline. The horn, rather than a bolt between the prints, connects the rotating yoke to the servo. P14's floor sits above P13; it must not be clamped against the base.
@@ -327,33 +350,68 @@ Use the [top-loading P14](../../cad/out/stl/camera_yoke_top_load_s1.stl) and [ma
 
 ![Crossbar fixing holes on the outside of P14](../../cad/out/svg/camera_yoke_top_load_fastening.svg)
 
-1. With power off and the cradle out, attach P14 to the pan horn following [the horn steps above](#102-join-the-swivel-to-the-pan-servo). Leave the crossbar off. Seat the two servo-flange nuts in the lower pair of recesses on the outside of the slotted wall. A strip of tape across each nut can hold it during fitting. Keep the channel clear.
-2. Hold the MG90S above the open channel with its mounting tabs just inside the wall and the lead hanging outside. The shaft points toward the opposite upright. Sight across to its pivot hole to choose the correct orientation of the offset shaft. Lower the servo vertically between the posts. Both tabs should lie flat and their holes should line up with the lower pair of holes. Insert an M2×10 screw and washer through each tab and wall into its nut. Remove any tape. If either tab sits proud or the lead is pinched, lift the servo out before tightening.
+![Exploded P15 above P14 with fastening diagrams for the driven horn, supplied servo centre screw and M3 passive pivot](figures/v2-tilt-cradle-connection.svg)
+
+1. With power off and the cradle out, attach P14 to the pan horn following [the horn steps above](#102-join-the-swivel-to-the-pan-servo). Leave the crossbar off. The two lower outside hex pockets stop the servo-flange nuts turning, but **do not retain them** while the servo is lowered. Before fitting the servo, put an M2×10 screw through each empty flange hole from inside P14 and thread a 4 mm AF M2 nut onto it outside. Use the screws as handles to seat both nuts fully in their pockets; do not pull a tight nut in by force. Put a tiny spot of five-minute epoxy across one outside edge of each seated nut and the adjacent pocket wall, keeping the threaded holes and servo seat clean. Let it cure, then remove the two temporary screws. The epoxy only holds the nuts during assembly; the finished screws clamp the joint. Keep the top-loading channel clear.
+2. Hold the MG90S above the open channel with its mounting tabs just inside the wall and the lead hanging outside. The shaft points toward the opposite upright. Sight across to its pivot hole to choose the correct orientation of the offset shaft. Lower the servo vertically between the posts. Both tabs should lie flat and their holes should line up with the lower pair of holes. Reuse the two M2×10 screws with a washer under each head, passing them through each tab and wall into the now-held nuts. If either tab sits proud or the lead is pinched, lift the servo out before tightening.
 3. From outside, place the bar across the tops of the posts with the raised tongue in the gap. The two round holes are 4 mm below the post tops and 31 mm apart, centre to centre. From inside the U, pass an M2×10 screw and washer horizontally through each post and the bar, then fit a washer and plain nut outside. Snug both. Check that the lead clears the bar and screws.
 
 4. Identify P15's driven ear by its **two elongated slots and small centre screw hole**. Both cradle ears have the same outside diameter; the other ear has only the plain Ø5.3 pivot hole. Attach the matched tilt horn to the driven ear's **outer face, towards the tilt servo**, using the remaining two V3 horn fixings with washers and plain nuts. The shaft relief faces the servo.
 5. With the camera PCB still off, fit the cradle between the yoke arms, engage the tilt horn with its servo spline and install the supplied centre screw **from inside the cradle**. Preserve access to this screw until its thread/reach and retention are checked; do not force the cradle or yoke to overcome a horn mismatch. Align the plain-hole ear with the opposite yoke arm and fit the pivot described below.
-6. For the passive pivot, read the stack from **outside the yoke towards the camera**: **M3×16 head → Ø7 washer → yoke wall 4 → P16 bush 4 → Ø7 washer → M3 nyloc**. P16 passes through the cradle ear's Ø5.3 hole. The **3 mm ear surrounds the 4 mm bush**; it is not another layer squeezed between the bush and washer. Nominal axial play is 0.5 mm at each end. The fixed wall and inner Ø7 washer retain the ear.
-7. Tighten the pivot nut onto the stationary bush. Check the passive joint for free movement with the tilt horn disengaged during fitting. Binding means a bush/print-fit problem, not a reason to leave the nut loose. Complete the horn retention and pivot checks before adding the PCB. Use the same-size V6 nylon bush for running.
-8. Attach Camera Module 3 Standard to P15's **four integral 8 mm posts**, lens forward and CSI connector downward. Use four V4 M2×16 screws from the camera side, Ø4.5 × Ø2.2 × 0.5 nylon washers against the PCB, and matching washers/M2 nuts behind the cradle. Nominal thread projection is about 1.3 mm using the drawing's 1.12 mm board allowance. Check that the tilt centre-screw head clears the PCB. Open the CSI latch and fit the ribbon while connector access is clear; do not place the PCB directly against the rear plate.
+6. For the passive pivot, insert the **M3×14** screw **from outside the yoke**, where its head and hex key have a clear approach. Read the stack towards the camera: **M3×14 head → Ø7 × Ø3.2 × 0.5 washer → yoke wall 4 → P16 bush 4 → Ø7 × Ø3.2 × 0.5 washer → M3 nyloc**. P16 passes through the cradle ear's Ø5.3 hole. The **3 mm ear surrounds the 4 mm bush**; it is not another layer squeezed between the bush and washer. Nominal axial play is 0.5 mm at each end. The fixed wall and inner Ø7 washer retain the ear. The M3×16 tip intersects a camera support post in the CAD; do not use it here.
+7. The camera support posts block a straight socket approach to the **inner nut**. With the camera PCB still off, bring a slim 5.5 mm open-end spanner in from the cradle's open front to hold the nyloc, and turn the screw head from outside the yoke. The CAD leaves a nominal side approach to the nut and clearance for the M3×14 tip, but check the actual spanner, printed posts, full nylon-ring engagement and screw reach before tightening. If the nylon ring is not fully engaged, stop and revise the stack; do not substitute M3×16. Do not force a tool between the posts. Tighten onto the stationary bush, then check the passive joint for free movement with the tilt horn disengaged during fitting. Binding means a bush/print-fit problem, not a reason to leave the nut loose. Complete the horn retention and pivot checks before adding the PCB. Use the same-size V6 nylon bush for running.
 
-![Section through the passive tilt pivot: the bolt clamps the bush while the cradle ear rotates around it](figures/u2-02-camera-pivot.svg)
+![Closeups of P15's driven horn with the servo pulled away, and the assembled passive bush and pivot in P14](figures/v2-tilt-cradle-assembly.svg)
+
+8. Attach Camera Module 3 Standard to P15's **four integral 8 mm posts**, lens forward and CSI connector downward. Use four V4 M2×16 screws from the camera side, Ø4.5 × Ø2.2 × 0.5 nylon washers against the PCB, and matching washers/M2 nuts behind the cradle. Nominal thread projection is about 1.3 mm using the drawing's 1.12 mm board allowance. Check that the tilt centre-screw head clears the PCB. Open the CSI latch and fit the ribbon while connector access is clear; do not place the PCB directly against the rear plate.
 
 The candidate tilt axis is Z=72. CAD checks cover nominal tilt −45..+30, but horn fit, electrical limits and the real ribbon sweep still require qualification. Check the head leads below before powered motion.
 
 ### Route the head leads
 
-**Pan (W14):** follow the front opening and right-hand tie slots in step 10.1. The pan-servo body stays fixed to P13, so its wire can stay with the chassis. **Tilt (W15):** its servo rides on P14. Leave enough slack where its lead crosses from the turning yoke to the chassis for the full intended pan sweep. Allow the camera ribbon to move through both pan and tilt, and route it separately from the servo leads. Use the LM2596 servo branch after the G2 cutoff check.
+**Pan (W14):** follow the rear window and saddle in step 10.1. The pan-servo body stays fixed to P13, so its wire can stay with the chassis. **Tilt (W15):** its servo rides on P14. Leave enough slack where its lead crosses from the turning yoke to the chassis for the full intended pan sweep. Allow the camera ribbon to move through both pan and tilt, and route it separately from the servo leads. The servo supply and ground connections are shown in [step 11.1](#111-install-the-lm2596-buck-converter).
 Check the loose ribbon and tilt lead over the actual usable travel with the mechanism unpowered. Set electrical endpoints short of binding during commissioning.
 
 ## 11. Install and inspect the power hardware
 
-Use [the v2 power diagram and connector schedule](hardware-v2.md#power-and-signal-connections). Trial-fit E03 stop on the front-right face and E04 relay, E05 fuses and E06 LM2596 in the proposed front under-deck area. P13 occupies part of that space. Record the actual module outline, terminal clearances, access and enclosure before fastening. The tray and battery restraints still need fitted drawings. The Pi and camera-servo supplies are separate.
+### 11.1 Install the LM2596 buck converter
 
-Label the converter's IN+, IN−, OUT+ and OUT− on the actual unit. The fused, stop-switched drive branch feeds its input. Split its 5 V output to both servo plugs and provide a common signal ground. Leave the leads disconnected through inspection and the unloaded adjustment in commissioning. Keep the battery leads covered, the main fuse close to the battery positive and all exposed conductors insulated. Leave the pack disconnected during bench checks.
+Use **one of the owned LM2596 modules for both pan and tilt**. Set it up on the bench while the deck is off. Leave the battery, both servo plugs and the OpenRB disconnected.
+
+![Orange LM2596 on the chassis between the battery and rear-exit P13, with a seated-deck side view and the short pan lead passing over its saddle](figures/v2-lm2596-placement.svg)
+
+**What it sits on.** Print one [LM2596 trial plate](../../cad/out/stl/lm2596_mount_43x21_trial.stl) and two [4 mm insulating spacers](../../cad/out/stl/lm2596_mount_spacer_4mm.stl). The board rests on the plate's four raised pads, leaving space for underside solder joints; the two spacers lift the plate off the lower chassis so the board nuts cannot bear on it. The [exploded mounting view](figures/v2-lm2596-mount.svg) shows the stack. Both parts print flat as exported without supports; their [editable STEP files](../../cad/out/step/lm2596_mount_43x21_trial.step) and `cad/lm2596_chassis_mount.py` are the source for this trial.
+
+This mount follows a publicly documented [43 × 21 mm board outline](https://make.epfl.ch/storage/media/1205/Module_LM2596.pdf#page=3) and a [two-hole layout about 6 mm from the board ends](https://surplustronics.co.nz/products/6943-dc-dc-adjustable-step-down-module-lm2596). It uses slots near both long edges because boards sold as LM2596 differ. **Compare the actual board to the plate before mounting**: its holes must land fully over two opposite pad slots (or all four if provided), with all components and terminals clear. Do not force a mismatched board, drill its PCB, or treat the printed pattern as a verified match to the owned module.
+
+With the nose pointing away from you, put the plate directly behind P13 and ahead of the drive battery, centered at X=+48, Y=0 mm with its long side left to right. It uses two existing lower-chassis holes at X=+48, Y=±32 mm, clear of the board-fixing pads. For a bench test, support the loose module on a stable nonconductive surface with its underside clear of metal. Check the installed trial mount and leads against the battery strap, deck edge and returning pan wire before wiring.
+
+![LM2596 wiring, with switched and fused actuator power at the input and both servo plugs on the 5 V output](figures/v2-servo-power.svg)
+
+1. Read the four terminal labels on the module. With a current-limited bench supply switched off, wire its positive to **IN+** and negative to **IN−**. Put a multimeter in DC volts across **OUT+** and **OUT−**, red probe on OUT+. Apply 11.1 V to the input and adjust the trim screw until the meter reads **+5.0 V**. If the module has fixed output, verify that reading before using it. Turn the supply off and complete the [isolated load test](commissioning-v2.md#g2--verify-regulator-and-independent-cutoff) before attaching a servo.
+2. With power removed, first bolt the matching board to the loose plate through two diagonal pad slots using M2×12 screws, nylon washers against the PCB and plain M2 nuts under the plate; use all four holes if the board has a matching four-hole pattern. Fit the two printed spacers under the plate's chassis holes and attach it using two M3×20 screws, four Ø7 × Ø3.2 × 0.5 washers and two M3 nylocs: head → washer → plate → spacer → 6 mm chassis → washer → nut. Hold the deck in place and sweep the head by hand. Check clearance under solder joints and around the regulator, plus access to the trimmer and terminals. Secure cable jackets to the stationary chassis. Complete these fit checks on the actual board before powering it on the robot.
+3. Wire the installed harness against the table. Identify the pinout on each servo plug before inserting contacts.
+
+| LM2596 terminal | Connection on the robot |
+| --- | --- |
+| **IN+** | Switched actuator positive through the head-branch fuse FH |
+| **IN−** | Actuator supply negative |
+| **OUT+** | Split to the +5 V pins of the pan and tilt plugs |
+| **OUT−** | Split to both servo ground pins and provide the common signal reference to OpenRB GND |
+
+| Camera servo | Supply pin | Return pin | Signal pin and cable route |
+| --- | --- | --- | --- |
+| **Pan, W14** in fixed P13 | E06 OUT+ → verified red pin | E06 OUT− → verified brown pin | Verified orange pin → proposed OpenRB **D5**. The lead exits P13's rear saddle and stays with the chassis. |
+| **Tilt, W15** on rotating P14 | E06 OUT+ → verified red pin | E06 OUT− → verified brown pin | Verified orange pin → proposed OpenRB **D6**. Leave a free loop between the turning yoke and fixed chassis; keep it clear of the CSI ribbon and pivot. |
+
+These colors describe the candidate MG90S; confirm the actual servo leads and plug orientation before making either three-pin harness. Join E06 OUT− to **OpenRB GND** for the signal reference. Keep E06 OUT+ separate from the Pi, the OpenRB 5 V pin and all DYNAMIXEL sockets; never put +5 V on D5 or D6. With **both servos unplugged**, check continuity from each connector to its intended terminal and check for shorts between supply, return and signal. Power the regulator and measure +5.0 V with correct polarity at **each plug** relative to its own return; check that switching off actuator power removes it while OpenRB remains on USB. Then switch power off before connecting a servo. Follow the [one-at-a-time and combined head tests](commissioning-v2.md#g3--identify-and-move-one-actuator-at-a-time) before full travel.
+
+### 11.2 Connect actuator power
+
+For bench work, use the current-limited supply's reachable output switch. For battery operation, run battery positive through a main fuse near the pack, then through a reachable, maintained DC on/off switch. Split its output into the fused OpenRB drive feed and the fused LM2596 input. Size the switch for the pack voltage and the combined DC load, including startup. The Pi keeps its own supply so recordings can continue with the tracks and head switched off. [Power diagram](hardware-v2.md#power-and-signal-connections)
 
 ## 12. Close the deck and commission
 
 Route the two XL430 leads inboard to the OpenRB, separate them from the camera ribbon and check all plugs can be released with the deck seated. Leave slack for service. Hand-sweep the head, turn the tracks and check wires against the shell. Once all underside work is accessible and secure, seat the four deck columns on the chassis. Fit four U4 M3×10 screws with washers from the chassis underside into the columns.
 
-Proceed through [v2 commissioning G0–G6](commissioning-v2.md). Record physical fit and test results separately. Finish a run by disarming, opening the stop and isolating actuator power before stopping recorders and shutting down the Pi.
+Proceed through [v2 commissioning G0–G6](commissioning-v2.md). Finish a run by commanding zero motion and switching off actuator power before stopping recorders and shutting down the Pi.

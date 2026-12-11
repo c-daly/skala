@@ -74,7 +74,7 @@ def run():
     # exceeds the 3 mm moving ear, leaving 0.5 mm end play on each side.
     check('pivot_captured_without_clamping_ear',4-3==1 and 5.3>5)
     for name,length,stack in [('bridge_feet',16,4+6+1+4),('bridge_top',16,4+6+1+4),
-                              ('camera_base',16,4+6+1+4),('pivot',16,4+4+1+4),
+                              ('camera_base',16,4+6+1+4),('pivot',14,4+4+1+4),
                               ('camera_pcb',16,1.12+8+3+1+1.6)]:
         check(name+'_thread_projection',length-stack>=.9,projection_mm=round(length-stack,3))
     check('hat_opposed_screws_do_not_meet',12-4.4-3.9>3,tip_gap_mm=3.7)

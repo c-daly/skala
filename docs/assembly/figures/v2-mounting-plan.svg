@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="835" viewBox="0 0 1200 835">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="DejaVu Sans,Arial,sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<text x="34" y="38" font-size="26" fill="#172b3a" text-anchor="start" font-weight="700">Find the bridge and camera mounting holes</text>
+<text x="34" y="67" font-size="17" fill="#526473" text-anchor="start" font-weight="400">Top view • robot front is up, robot left is left • coordinates in millimetres</text>
+<line x1="34" y1="83" x2="1166" y2="83" stroke="#d4dde3" stroke-width="2"/>
+<rect x="123.79999999999998" y="158.99999999999997" width="372.40000000000003" height="490.00000000000006" rx="0" fill="#f1f1ed" stroke="#172b3a" stroke-width="2"/>
+<rect x="163.0" y="271.7" width="294.0" height="401.8" rx="0" fill="#d8e3e9" stroke="#172b3a" stroke-width="2"/>
+<rect x="205.875" y="296.2" width="208.25000000000003" height="137.20000000000002" rx="0" fill="#b7d7c2" stroke="#172b3a" stroke-width="2"/>
+<rect x="223.02499999999998" y="479.95" width="61.25000000000001" height="161.70000000000002" rx="0" fill="#b7d7c2" stroke="#172b3a" stroke-width="2"/>
+<rect x="357.285" y="581.7965" width="62.230000000000004" height="56.007000000000005" rx="0" fill="#b7d7c2" stroke="#172b3a" stroke-width="2"/>
+<circle cx="447.20000000000005" cy="482.4" r="6" fill="#a0492f" stroke="#a0492f" stroke-width="2"/>
+<circle cx="172.79999999999998" cy="482.4" r="6" fill="#a0492f" stroke="#a0492f" stroke-width="2"/>
+<circle cx="447.20000000000005" cy="306.0" r="6" fill="#a0492f" stroke="#a0492f" stroke-width="2"/>
+<circle cx="172.79999999999998" cy="306.0" r="6" fill="#a0492f" stroke="#a0492f" stroke-width="2"/>
+<circle cx="368.8" cy="208.0" r="6" fill="#266992" stroke="#266992" stroke-width="2"/>
+<circle cx="251.2" cy="208.0" r="6" fill="#266992" stroke="#266992" stroke-width="2"/>
+<circle cx="368.8" cy="168.79999999999998" r="6" fill="#266992" stroke="#266992" stroke-width="2"/>
+<circle cx="251.2" cy="168.79999999999998" r="6" fill="#266992" stroke="#266992" stroke-width="2"/>
+<circle cx="388.4" cy="600.0" r="6" fill="white" stroke="#414c52" stroke-width="2"/>
+<circle cx="231.6" cy="600.0" r="6" fill="white" stroke="#414c52" stroke-width="2"/>
+<circle cx="388.4" cy="345.2" r="6" fill="white" stroke="#414c52" stroke-width="2"/>
+<circle cx="231.6" cy="345.2" r="6" fill="white" stroke="#414c52" stroke-width="2"/>
+<text x="310.0" y="372.25" font-size="16" fill="#172b3a" text-anchor="middle" font-weight="700">Pi 5</text>
+<text x="253.65" y="565.8" font-size="16" fill="#172b3a" text-anchor="middle" font-weight="700">RB</text>
+<text x="388.4" y="614.8" font-size="16" fill="#172b3a" text-anchor="middle" font-weight="700">IMU</text>
+<text x="310" y="140" font-size="20" fill="#172b3a" text-anchor="middle" font-weight="700">FRONT  ↑</text>
+<circle cx="583" cy="195" r="6" fill="#266992" stroke="#266992" stroke-width="2"/>
+<text x="604" y="201" font-size="20" fill="#266992" text-anchor="start" font-weight="700">Camera base   /   P13</text>
+<text x="604" y="236" font-size="16" fill="#172b3a" text-anchor="start" font-weight="400">Four blue holes on the lower chassis.</text>
+<text x="604" y="259" font-size="16" fill="#172b3a" text-anchor="start" font-weight="400">Rows 1 and 3 from its front, column 7 from either side.</text>
+<text x="604" y="282" font-size="16" fill="#172b3a" text-anchor="start" font-weight="400">X = +96 / +80, Y = ±24.</text>
+<circle cx="583" cy="354" r="6" fill="#a0492f" stroke="#a0492f" stroke-width="2"/>
+<text x="604" y="360" font-size="20" fill="#a0492f" text-anchor="start" font-weight="700">Bridge feet   /   P11 left and right</text>
+<text x="604" y="395" font-size="16" fill="#172b3a" text-anchor="start" font-weight="400">Four rust-colored holes on the upper deck.</text>
+<text x="604" y="418" font-size="16" fill="#172b3a" text-anchor="start" font-weight="400">Rows 2 and 11 from its front, outermost columns.</text>
+<text x="604" y="441" font-size="16" fill="#172b3a" text-anchor="start" font-weight="400">X = +40 / −32, Y = ±56.</text>
+<circle cx="583" cy="513" r="6" fill="white" stroke="#414c52" stroke-width="2"/>
+<text x="604" y="519" font-size="20" fill="#414c52" text-anchor="start" font-weight="700">Deck to chassis   /   four columns</text>
+<text x="604" y="554" font-size="16" fill="#172b3a" text-anchor="start" font-weight="400">White circles mark the upper ends of the 60 mm supports.</text>
+<text x="604" y="577" font-size="16" fill="#172b3a" text-anchor="start" font-weight="400">Deck rows 4 and 17 from its front, column 4 from either side.</text>
+<text x="604" y="600" font-size="16" fill="#172b3a" text-anchor="start" font-weight="400">Install the top screws before the boards cover them.</text>
+<text x="40" y="755" font-size="18" fill="#172b3a" text-anchor="start" font-weight="400">Count from the front edge of the named plate. The upper deck and lower chassis have different first rows.</text>
+<line x1="34" y1="794" x2="1166" y2="794" stroke="#d4dde3" stroke-width="2"/>
+<text x="34" y="818" font-size="14" fill="#526473" text-anchor="start" font-weight="400">S0/S1 candidate • simplified assembly illustration • dimensions in mm • not a fabrication template</text>
+</g>
+</svg>

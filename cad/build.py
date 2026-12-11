@@ -46,6 +46,10 @@ def main(argv=None):
         export_sensors()
         from camera_yoke_top_load import main as export_top_load_yoke
         export_top_load_yoke()
+        from camera_pan_base_rear_exit import main as export_rear_exit_base
+        export_rear_exit_base()
+        from lm2596_chassis_mount import main as export_lm2596_mount
+        export_lm2596_mount()
         return
     unknown = set(args.parts) - set(PARTS)
     if unknown:

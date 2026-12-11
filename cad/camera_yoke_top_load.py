@@ -69,8 +69,13 @@ def check_fit(yoke, bar):
         check_clear(yoke, shank, "crossbar screw through post")
         check_clear(bar, shank, "crossbar screw through bar")
     cradle = camera.camera_cradle()
+    # Include the entire installed passive-pivot screw, not just the head.
+    # The former 16 mm shank reaches a camera support post at zero tilt.
+    pivot_shank = camera.cyl(1.5, 14, (0, -28.5, camera.TILT_Z), "y")
     for angle in range(-45, 31):
         check_clear(camera.tilt(cradle, angle), bar, f"P15 at {angle} degrees")
+        check_clear(camera.tilt(cradle, angle), pivot_shank,
+                    f"M3×14 pivot and P15 at {angle} degrees")
 
 
 def main():
