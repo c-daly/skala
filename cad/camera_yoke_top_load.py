@@ -72,10 +72,15 @@ def check_fit(yoke, bar):
     # Include the entire installed passive-pivot screw, not just the head.
     # The former 16 mm shank reaches a camera support post at zero tilt.
     pivot_shank = camera.cyl(1.5, 14, (0, -28.5, camera.TILT_Z), "y")
+    # Existing 16 mm screw with three extra 0.5 mm washers outside the wall:
+    # the under-head plane moves 1.5 mm outward without squeezing P15.
+    shimmed_pivot_shank = camera.cyl(1.5, 16, (0, -30, camera.TILT_Z), "y")
     for angle in range(-45, 31):
         check_clear(camera.tilt(cradle, angle), bar, f"P15 at {angle} degrees")
         check_clear(camera.tilt(cradle, angle), pivot_shank,
                     f"M3×14 pivot and P15 at {angle} degrees")
+        check_clear(camera.tilt(cradle, angle), shimmed_pivot_shank,
+                    f"shimmed M3×16 pivot and P15 at {angle} degrees")
 
 
 def main():
