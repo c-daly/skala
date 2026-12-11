@@ -9,7 +9,7 @@ Updated 2026-12-09. Use this wiring plan with the [v2 assembly guide](assembly-v
 | Pi 5 and WM8960 | Centered R2 adapter, USB sockets to robot left. Leave access to the CSI latch and microSD before fitting the HAT and LiDAR bridge. |
 | OpenRB-150 | On the two left 12 mm standoffs of the rear board group. USB-C faces rear, power terminal forward. The available M2 screw stopped at the bare PCB. Measure the corners and select retention before installing. |
 | BNO085 | On the separate right-hand plate with the arrow forward. Move the front-right standoff five 8 mm grid spaces rearward. Photograph the board's orientation for the axis test. |
-| B1 drive battery and B2 compute supply | LB-012 across the centre bay. The rear bay is proposed for an owned USB bank after its connector, retention and Pi 5 load checks. Use a Pi 5-compatible bench supply for initial compute checks. |
+| B1 drive battery and B2 compute supply | The original ROBOTIS pack died. Trial-fit the replacement 3S XT60 pack across the centre bay; check its actual dimensions, strap and connector clearance before using it. The rear bay is proposed for an owned USB bank after its connector, retention and Pi 5 load checks. Use a Pi 5-compatible bench supply for initial compute checks. |
 | E03 actuator switch, E05 fuses | For bench work use the supply's output switch. On the mobile chassis put the actuator switch within reach from outside the tracks. Trial-fit the covered fuses with the deck seated. |
 | E06 LM2596 | On the [43 × 21 mm trial plate and two printed spacers](assembly-v2.md#111-install-the-lm2596-buck-converter) on the lower chassis between the drive battery and P13, conditional on the actual board fitting the slotted pads. The short pan lead exits P13 toward this bay. Position the mating harness plug within slack reach and check the battery strap and terminal access. [Deck-off placement drawing](figures/v2-lm2596-placement.svg) |
 
@@ -21,7 +21,7 @@ flowchart LR
   PI -->|"CSI / header / USB"| S["Camera / audio HAT / LiDAR adapter"]
   PI -. "3.3 V I²C bench path" .-> IMU["Adafruit BNO085"]
   PI -. "USB data; check VBUS behavior" .-> RB["OpenRB-150"]
-  B1["LB-012"] --> F0["Main fuse near B1 positive"]
+  B1["Replacement 3S XT60 pack; verify actual label"] --> F0["Main fuse near B1 positive"]
   F0 --> SW["Reachable DC on/off switch"]
   SW --> FD["Drive fuse"] --> RB
   SW --> FH["Head fuse"] --> BUCK["LM2596 set to 5.0 V"]
@@ -30,7 +30,7 @@ flowchart LR
   BUCK -->|"Servo power"| HEAD
 ```
 
-W01 carries the battery feed through the main fuse and switch to the two branch fuses. Label both ends with the supply disconnected. For a bench test, the current-limited supply and its output switch take the place of the battery and panel switch.
+The original ROBOTIS battery died. W01 is planned for the replacement [3S XT60 pack identified by ASIN B0FVMC8CLC](https://www.amazon.com/dp/B0FVMC8CLC). Use a matching polarized XT60 pigtail on its **main** power plug, not the balance lead. It carries battery positive through the main fuse and switch to the two branch fuses; battery negative returns to OpenRB GND and LM2596 IN−. The physical harness remains to be built and checked against the actual pack. Label both ends with the pack disconnected. For a bench test, the current-limited supply and its output switch take the place of the battery and panel switch.
 
 | Interface | Endpoints and checks |
 | --- | --- |
@@ -49,7 +49,7 @@ A board reported as “PCA9865” remains an optional Pi bench controller only i
 
 Check the actual LM2596 module and its components for an input rating covering a full 3S pack (12.6 V). At the nominal bench input of 11.1 V, 5 V × 2 A is 10 W of output, about 1.06 A input at an assumed 85% efficiency. The **2 A figure is a combined design allowance**. Measure startup and simultaneous motion at the servo connectors. The regulator IC's rating alone does not establish the assembled module's continuous output or cooling. [TI LM2596](https://www.ti.com/product/LM2596)
 
-The XL430's published operating range is 6.5–12.0 V. Test first on a current-limited 11.1 V bench source. Resolve the drive-side voltage at a fully charged 12.6 V before using the pack with motors. E06 regulates only the camera servo branch. [XL430 specifications](https://emanual.robotis.com/docs/en/dxl/x/xl430-w250/)
+The XL430's published operating range is 6.5–12.0 V. Test first on a current-limited 11.1 V bench source. The replacement 3S pack can reach 12.6 V fully charged; select and qualify drive-side voltage conditioning before connecting that pack to the XL430s. E06 regulates only the camera servo branch. [XL430 specifications](https://emanual.robotis.com/docs/en/dxl/x/xl430-w250/)
 
 ## Stop and release conditions
 

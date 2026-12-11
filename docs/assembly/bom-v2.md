@@ -102,7 +102,7 @@ Use the [assembly guide](assembly-v2.md) for hardware placement and acceptance c
 
 ## Electronics and remaining system items
 
-Use one Pi 5, Camera Module 3 Standard, WM8960 HAT, RPLIDAR A1 with its interface board and cable, and the retained LB-012 and charger. Verify the specific external parts and cables at the bench.
+Use one Pi 5, Camera Module 3 Standard, WM8960 HAT, and RPLIDAR A1 with its interface board and cable. The original ROBOTIS battery died. The replacement identified by the supplied [Amazon ASIN B0FVMC8CLC](https://www.amazon.com/dp/B0FVMC8CLC) is listed as an 11.1 V, 3S, 2200 mAh pack with an XT60 main connector; verify its label, connector and measured polarity on the owned pack before making a harness. Verify the charger matches this replacement pack.
 
 | ID | Item / quantity | Selection, link and readiness |
 | --- | --- | --- |
@@ -113,7 +113,7 @@ Use one Pi 5, Camera Module 3 Standard, WM8960 HAT, RPLIDAR A1 with its interfac
 | E05 | DC fuses and enclosed holders, 3 circuits | F0 main **5 A**, FD drive **3 A**, FH head input **1.5 A** are provisional. Match actual wire, connectors, inrush, interrupt rating and fuse curves before battery use. [Littelfuse families](https://www.littelfuse.com/products/fuses) |
 | E06 | LM2596 buck converter, 1 | Use one of the owned modules for pan and tilt together. Set to 5.0 V unloaded and qualify under load. [Four terminals and installation](assembly-v2.md#111-install-the-lm2596-buck-converter) |
 | E06 mount | [Trial plate](../../cad/out/stl/lm2596_mount_43x21_trial.stl) ×1, [4 mm spacer](../../cad/out/stl/lm2596_mount_spacer_4mm.stl) ×2; M3×20 screws ×2, Ø7 × Ø3.2 × 0.5 washers ×4, M3 nylocs ×2; M2×12 screws, Ø4.5 × Ø2.2 × 0.5 nylon washers and plain M2 nuts ×2 each (×4 if the board has four matching holes) | Uses two existing lower-chassis holes. The board screw pattern must match the slotted pads before installation. [Mounting view and steps](assembly-v2.md#111-install-the-lm2596-buck-converter) |
-| E07 | Battery/board mating pigtails and distribution terminals, 1 harness set | Match the LB-012 and selected OpenRB supply connection. Verify polarity, current rating and the switched feed under H05 before specifying the harness |
+| E07 | Battery/board mating pigtails and distribution terminals, 1 harness set | Match the replacement pack's actual XT60 main connector with a correctly polarized mating pigtail. Route through F0, a DC-rated switch, then FD to OpenRB Terminal VIN and FH to LM2596 IN+; use a shared battery return to OpenRB GND and LM2596 IN−. The small balance connector is not the robot power connection. Verify polarity, current rating and the switched feed under H05. The full 3S voltage still needs a qualified drive-side solution for the XL430 |
 | E08 | Main/branch wire, 18 AWG stranded copper, 1 m red + 1 m black allowance | **Proposed stock allowance**, not finished lengths; W01/W02/W13. Fuse/connector coordination H05; reuse suitable owned wire |
 | E09 | Signal wiring and terminal housings | Two servo signals with common ground and the BNO085 cable. Confirm lengths and keyed connectors on the actual parts. |
 | E10 | Pi to OpenRB USB data cable, 1 | Pi USB host to OpenRB USB-C; qualify VBUS interaction at G2. |
