@@ -8,6 +8,7 @@ import lidar_display
 
 from build123d import Axis, import_step
 import camera_pan_base_rear_exit as pan
+import camera_pivot_bush_4p5_trial as pivot_trial
 import camera_yoke_top_load as head
 import lm2596_chassis_mount as buck_mount
 import lidar_carrier_forward20 as forward
@@ -289,12 +290,12 @@ def tilt_head_parts():
     # The horn is schematic: its spline and bolt pattern must match the servo.
     horn = sensors.cyl(3.5, 2.5, (0, 17, sensors.TILT_Z), "y")
     horn += sensors.box((23, 2.5, 4), (0, 18.25, sensors.TILT_Z))
-    bush = sensors.pivot_bush().rotate(Axis.X, -90).translate((0, -24, sensors.TILT_Z))
-    pivot_bolt = sensors.cyl(1.5, 14, (0, -28.5, sensors.TILT_Z), "y")
-    pivot_bolt += sensors.cyl(2.8, 2, (0, -30.5, sensors.TILT_Z), "y")
-    outer_washer = sensors.cyl(3.5, .5, (0, -28.5, sensors.TILT_Z), "y")
-    inner_washer = sensors.cyl(3.5, .5, (0, -20, sensors.TILT_Z), "y")
-    nut = sensors.cyl(3.15, 4, (0, -19.5, sensors.TILT_Z), "y")
+    bush = pivot_trial.part().rotate(Axis.X, -90).translate((0, -24, sensors.TILT_Z))
+    pivot_bolt = sensors.cyl(1.5, 16, (0, -29.5, sensors.TILT_Z), "y")
+    pivot_bolt += sensors.cyl(2.8, 2, (0, -31.5, sensors.TILT_Z), "y")
+    outer_washer = sensors.cyl(3.5, 1.5, (0, -29.5, sensors.TILT_Z), "y")
+    inner_washer = sensors.cyl(3.5, .5, (0, -19.5, sensors.TILT_Z), "y")
+    nut = sensors.cyl(3.15, 4, (0, -19, sensors.TILT_Z), "y")
     return [(yoke, MOUNT), (bar, CARRIER), (sensors.tilt_servo(), TRACK),
             (sensors.camera_cradle(), MOUNT), (horn, CARRIER),
             (bush, STEEL), (pivot_bolt, STEEL),
@@ -313,9 +314,9 @@ def tilt_cradle():
     d.label(*p((0, 41, sensors.TILT_Z)), 335, 745, "Tilt servo shaft", "It engages the fitted horn.")
     d.text(627, 125, "Passive side  /  bush and pivot bolt", 21, bold=True)
     p = cad_view(d, parts, (1.1, -1.5, .8), 621, 148, 539, 480)
-    d.label(*p((0, -25, sensors.TILT_Z)), 785, 659, "P16 inside P15 ear", "Ear rotates on the fixed bush.")
+    d.label(*p((0, -25, sensors.TILT_Z)), 785, 659, "4.5 mm trial sleeve", "Ear rotates on the fixed sleeve.")
     d.label(*p((0, -33, sensors.TILT_Z)), 785, 745, "M3 pivot bolt", "Clamp bush; check free tilt.")
-    d.text(42, 846, "Hold the inner nut from P15's open front with a slim 5.5 mm spanner; turn the bolt head from outside.", 17)
+    d.text(42, 846, "M3×16: three outer washers and one inner washer. Hold the inner nut; turn the head from outside.", 17)
     d.text(42, 886, "The camera PCB goes on the posts after both joints are checked. Verify actual tool, spline and screw fit.", 16)
     return d
 
@@ -361,16 +362,17 @@ def tilt_connection():
     d.text(1130, 788, "Inside P15", 16, anchor="end")
     d.line(657, 862, 990, 862, color="#4d6170", width=4, arrow=True)
     d.rect(672, 837, 20, 50, "#aab7bf")
-    d.rect(702, 829, 7, 66, "#c3cdd2")
+    for x in (698, 706, 714):
+        d.rect(x, 829, 6, 66, "#c3cdd2")
     d.rect(720, 817, 36, 90, "#b6dce0")
     d.rect(758, 832, 46, 60, "#aab7bf")
     d.rect(766, 817, 30, 90, "none", "#236493")
     d.rect(806, 829, 7, 66, "#c3cdd2")
     d.rect(825, 830, 33, 64, "#aab7bf")
     d.text(738, 936, "P14 wall", 15, anchor="middle")
-    d.text(780, 962, "P16 through P15 ear", 15, anchor="middle")
-    d.text(636, 1013, "M3×14 head → washer → P14 wall →", 16)
-    d.text(636, 1040, "P16 bush through P15 ear → washer →", 16)
+    d.text(780, 962, "4.5 mm sleeve through P15 ear", 15, anchor="middle")
+    d.text(636, 1013, "M3×16 head → 3 washers → P14 wall →", 16)
+    d.text(636, 1040, "4.5 mm sleeve through P15 ear → washer →", 16)
     d.text(636, 1067, "M3 nyloc. Insert from outside P14.", 16)
     d.text(636, 1116, "Hold nut from the open front; turn the head.", 16)
     d.text(45, 1195, "Keep the camera PCB off until both joints are checked. Simplified bought hardware is not fit evidence.", 16)

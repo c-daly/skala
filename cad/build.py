@@ -50,6 +50,8 @@ def main(argv=None):
         export_rear_exit_base()
         from lm2596_chassis_mount import main as export_lm2596_mount
         export_lm2596_mount()
+        from camera_pivot_bush_4p5_trial import main as export_pivot_bush_trial
+        export_pivot_bush_trial()
         return
     unknown = set(args.parts) - set(PARTS)
     if unknown:

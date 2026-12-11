@@ -49,16 +49,18 @@
 <text x="1130" y="788" font-size="16" fill="#172b3a" text-anchor="end" font-weight="400">Inside P15</text>
 <line x1="657" y1="862" x2="990" y2="862" stroke="#4d6170" stroke-width="4" marker-end="url(#arrow)"/>
 <rect x="672" y="837" width="20" height="50" rx="0" fill="#aab7bf" stroke="#172b3a" stroke-width="2"/>
-<rect x="702" y="829" width="7" height="66" rx="0" fill="#c3cdd2" stroke="#172b3a" stroke-width="2"/>
+<rect x="698" y="829" width="6" height="66" rx="0" fill="#c3cdd2" stroke="#172b3a" stroke-width="2"/>
+<rect x="706" y="829" width="6" height="66" rx="0" fill="#c3cdd2" stroke="#172b3a" stroke-width="2"/>
+<rect x="714" y="829" width="6" height="66" rx="0" fill="#c3cdd2" stroke="#172b3a" stroke-width="2"/>
 <rect x="720" y="817" width="36" height="90" rx="0" fill="#b6dce0" stroke="#172b3a" stroke-width="2"/>
 <rect x="758" y="832" width="46" height="60" rx="0" fill="#aab7bf" stroke="#172b3a" stroke-width="2"/>
 <rect x="766" y="817" width="30" height="90" rx="0" fill="none" stroke="#236493" stroke-width="2"/>
 <rect x="806" y="829" width="7" height="66" rx="0" fill="#c3cdd2" stroke="#172b3a" stroke-width="2"/>
 <rect x="825" y="830" width="33" height="64" rx="0" fill="#aab7bf" stroke="#172b3a" stroke-width="2"/>
 <text x="738" y="936" font-size="15" fill="#172b3a" text-anchor="middle" font-weight="400">P14 wall</text>
-<text x="780" y="962" font-size="15" fill="#172b3a" text-anchor="middle" font-weight="400">P16 through P15 ear</text>
-<text x="636" y="1013" font-size="16" fill="#172b3a" text-anchor="start" font-weight="400">M3×14 head → washer → P14 wall →</text>
-<text x="636" y="1040" font-size="16" fill="#172b3a" text-anchor="start" font-weight="400">P16 bush through P15 ear → washer →</text>
+<text x="780" y="962" font-size="15" fill="#172b3a" text-anchor="middle" font-weight="400">4.5 mm sleeve through P15 ear</text>
+<text x="636" y="1013" font-size="16" fill="#172b3a" text-anchor="start" font-weight="400">M3×16 head → 3 washers → P14 wall →</text>
+<text x="636" y="1040" font-size="16" fill="#172b3a" text-anchor="start" font-weight="400">4.5 mm sleeve through P15 ear → washer →</text>
 <text x="636" y="1067" font-size="16" fill="#172b3a" text-anchor="start" font-weight="400">M3 nyloc. Insert from outside P14.</text>
 <text x="636" y="1116" font-size="16" fill="#172b3a" text-anchor="start" font-weight="400">Hold nut from the open front; turn the head.</text>
 <text x="45" y="1195" font-size="16" fill="#172b3a" text-anchor="start" font-weight="400">Keep the camera PCB off until both joints are checked. Simplified bought hardware is not fit evidence.</text>

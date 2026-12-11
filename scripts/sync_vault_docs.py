@@ -55,6 +55,7 @@ PRINT_PARTS = json.loads((REPO / "cad/print_parts.json").read_text())
 SENSOR_PARTS = json.loads((REPO / "cad/sensor_parts.json").read_text())
 SENSOR_FILES = {"cad/out/stl/" + p["stl"]: PROJECT + "attachments/" + p["stl"] for p in SENSOR_PARTS}
 SUPPORT_FILES = {
+    "cad/camera_pivot_bush_4p5_trial.py": PROJECT + "attachments/camera_pivot_bush_4p5_trial.py",
     "cad/review/pi5-r2/pi5_adapter_centered_r2.stl": PROJECT + "attachments/pi5_adapter_centered_r2.stl",
     "cad/review/pi5-r2/assembly-preview.png": PROJECT + "attachments/pi5-r2-assembly-preview.png",
     "cad/review/lidar-carrier-forward20/preview.png": PROJECT + "attachments/lidar-forward20-preview.png",
@@ -62,7 +63,7 @@ SUPPORT_FILES = {
        ("lidar_bridge_forward20.stl", "lidar_interface_carrier_forward20.stl")},
     **{f"cad/out/{ext}/{part}.{ext}": PROJECT + f"attachments/{part}.{ext}" for part in
        ("camera_yoke_top_load_s1", "camera_yoke_top_load_bar_s1", "camera_pan_base_rear_exit_s1",
-        "lm2596_mount_43x21_trial", "lm2596_mount_spacer_4mm") for ext in ("stl", "step")},
+        "lm2596_mount_43x21_trial", "lm2596_mount_spacer_4mm", "camera_pivot_bush_4p5_trial") for ext in ("stl", "step")},
     "cad/out/svg/camera_yoke_top_load_fastening.svg": PROJECT + "attachments/camera_yoke_top_load_fastening.svg",
     **{f"cad/review/openrb-bno085/{name}": PROJECT + f"attachments/{name}"
        for name in ("openrb150_mount.stl", "bno085_mount.stl")},

@@ -2,6 +2,8 @@
 
 **Current v2 print selection.** Use the [v2 parts list](../docs/assembly/bom-v2.md#printed-parts) for Pi 5 centered R2, OpenRB/BNO085, paired forward20 LiDAR parts, the [rear-exit P13](out/stl/camera_pan_base_rear_exit_s1.stl), the top-loading yoke and the [LM2596 trial mount](out/stl/lm2596_mount_43x21_trial.stl) with two [4 mm spacers](out/stl/lm2596_mount_spacer_4mm.stl). Regenerate P13 with `uv run --frozen cad/camera_pan_base_rear_exit.py` and the buck mount with `uv run --frozen cad/lm2596_chassis_mount.py`. The P9/P10 and earlier sensor exports in the catalogs below document previous fits.
 
+The passive camera-pivot fit trial is [camera_pivot_bush_4p5_trial.py](camera_pivot_bush_4p5_trial.py), exporting a 4.5 mm sleeve to `out/stl/` and `out/step/`. The original 4 mm P16 bound on an assembled print under the tightened nyloc; the longer sleeve and adjusted outside washer stack require a physical fit check before use.
+
 The active candidate is **P0-S1-2026-11-02-R2**: two reusable track modules on removable fixed brackets. The [assembly guide](../docs/assembly/assembly-v2.md) owns the build sequence; the [build review](../docs/assembly/p0-build-review.md) owns unresolved conditions. Geometry checks are not a print release.
 
 Use the [purchasing BOM](../docs/assembly/bom-v2.md) for supplier links, pack sizes and combined hardware quantities for the lower and deck/board assemblies. The historical **P0-U1-2026-11-03** export added P9/P10 while retaining the printed chassis and deck.

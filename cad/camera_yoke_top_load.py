@@ -75,12 +75,20 @@ def check_fit(yoke, bar):
     # Existing 16 mm screw with three extra 0.5 mm washers outside the wall:
     # the under-head plane moves 1.5 mm outward without squeezing P15.
     shimmed_pivot_shank = camera.cyl(1.5, 16, (0, -30, camera.TILT_Z), "y")
+    # Longer 4.5 mm trial sleeve uses two extra 0.5 mm outer washers instead.
+    trial_shank = camera.cyl(1.5, 16, (0, -29.5, camera.TILT_Z), "y")
+    trial_inner_washer = camera.cyl(3.5, .5, (0, -19.5, camera.TILT_Z), "y")
+    trial_nut = camera.cyl(3.15, 4, (0, -19, camera.TILT_Z), "y")
     for angle in range(-45, 31):
         check_clear(camera.tilt(cradle, angle), bar, f"P15 at {angle} degrees")
         check_clear(camera.tilt(cradle, angle), pivot_shank,
                     f"M3×14 pivot and P15 at {angle} degrees")
         check_clear(camera.tilt(cradle, angle), shimmed_pivot_shank,
                     f"shimmed M3×16 pivot and P15 at {angle} degrees")
+        for name, fixed_part in (("shaft", trial_shank), ("inner washer", trial_inner_washer),
+                                 ("nyloc", trial_nut)):
+            check_clear(camera.tilt(cradle, angle), fixed_part,
+                        f"4.5 mm trial sleeve {name} and P15 at {angle} degrees")
 
 
 def main():
