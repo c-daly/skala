@@ -178,13 +178,15 @@ def servo_power():
     d.text(152, 338, "5 V battery", 21, bold=True, anchor="middle")
     d.line(262, 175, 420, 175, "#266992", 3)
     d.text(273, 165, "3.3 V VCC; SDA; SCL; GND", 15, "#266992")
-    d.line(262, 340, 420, 340, "#9a412a", 3)
-    d.text(273, 330, "5 V V+ and GND", 16, "#9a412a")
+    d.line(152, 235, 152, 299, "#9a412a", 3)
+    d.text(166, 275, "USB-C", 15, "#9a412a")
+    d.line(262, 220, 420, 245, "#9a412a", 3)
+    d.text(273, 265, "Pi 5 V header → V+; shared GND", 16, "#9a412a")
     d.line(740, 208, 1135, 208, "#266992", 3)
     d.line(740, 293, 1135, 293, "#266992", 3)
     d.text(775, 195, "Channel 0 → pan servo (P13)", 19)
     d.text(775, 280, "Channel 1 → tilt servo (P14)", 19)
-    d.text(42, 421, "Bank is rated 5 V / 3 A: combined Pi + two-servo load and a V+ connection remain unqualified.", 17)
+    d.text(42, 421, "Bank USB-C → Pi. Shared 3 A Pi + two-servo load and header feed remain unqualified.", 17)
     d.text(42, 456, "Measure VCC, V+ and output polarity before plugging in servos; keep a reachable V+ cutoff.", 17)
     return d
 
