@@ -44,8 +44,10 @@ def main_side_support(side):
     part = block((152, 10, 8), (-32, y, 71))  # X -108..44, Z 67..75
     for x in (-28, 20):
         part += block((8, 10, 75), (x, y, 37.5))
-        part += block((28, 10, 4), (x + 10, y, 2))
-        for hx in (x + 12, x + 20):
+        # The front foot points rearward to clear the PCA9685 plate at X=48.
+        direction = 1 if x < 0 else -1
+        part += block((28, 10, 4), (x + direction * 10, y, 2))
+        for hx in (x + direction * 12, x + direction * 20):
             part -= bore(1.7, 8, (hx, y, -1))
     # Two beam fixings near the rear and two between posts; nuts stay below.
     for x in (-96, -64, -8, 8, 32):
@@ -63,7 +65,7 @@ def subdeck():
         part += block((114, 3, 6), (-8, y, 42))
         part += block((3, 9, 6), (-65.5, y, 42))
     part += block((3, 40, 6), (49.5, 0, 42))
-    for x in (-24, 24):
+    for x in (-24, 16):
         for y in (-24, 24):
             part -= bore(1.7, 5, (x, y, 35))
     # Two removable hook-and-loop straps pass beneath the pack and over it.
@@ -114,6 +116,8 @@ def parts():
 
 
 def check(items):
+    import pca9685_chassis_mount as pca
+
     body = staged_base.body_parts()
     pack = battery_envelope(TALENTCELL)
     drive = battery_envelope(DRIVE_PACK)
@@ -133,6 +137,14 @@ def check(items):
     assert overlap(pack, drive) < 0.01
     assert overlap(pack, deck) < 0.01
     assert overlap(drive, deck) < 0.01
+    controller_plate = pca.plate().translate((pca.CHASSIS_X, 0, 4))
+    controller_spacers = [pca.spacer().translate((pca.CHASSIS_X, y, 0)) for y in pca.CHASSIS_Y]
+    for name, item in items.items():
+        assert overlap(item, controller_plate) < 0.01, (name, "PCA9685 plate")
+        for spacer in controller_spacers:
+            assert overlap(item, spacer) < 0.01, (name, "PCA9685 spacer")
+    assert overlap(pack, controller_plate) < 0.01
+    assert overlap(drive, controller_plate) < 0.01
     for side in (-1, 1):
         carrier = staged_base.to_robot(staged_base.carrier(), side)
         assert overlap(pack, carrier) < 0.01
@@ -143,18 +155,22 @@ def check(items):
             # A 7 mm socket/washer access cylinder reaches the underside nut.
             assert overlap(items["deck_side_support_L" if side > 0 else "deck_side_support_R"],
                            bore(3.5, 7, (x, side * 40, 60))) < 0.01
-        for x in (-16, -8, 32, 40):
+        for x in (-16, -8, 0, 8):
             assert overlap(body["existing_chassis"], bore(1.5, 8, (x, side * 40, -7))) < 0.01
             assert overlap(items["deck_side_support_L" if side > 0 else "deck_side_support_R"],
                            bore(3.5, 6, (x, side * 40, 4))) < 0.01
+            assert overlap(controller_plate, bore(3.5, 4.5, (x, side * 40, 4))) < 0.01
         for x in (-96, -72, -48):
             assert overlap(body["existing_chassis"], bore(1.5, 8, (x, side * 64, -7))) < 0.01
-    for x in (-24, 24):
+    for x in (-24, 16):
         for y in (-24, 24):
             spacer = items["subdeck_spacer"].translate((x, y, 0))
             assert overlap(spacer, pack) < 0.01
             assert overlap(spacer, drive) < 0.01
             assert overlap(spacer, items["drive_battery_subdeck"]) < 0.01
+            assert overlap(spacer, controller_plate) < 0.01
+            for controller_spacer in controller_spacers:
+                assert overlap(spacer, controller_spacer) < 0.01
             assert overlap(body["existing_chassis"], bore(1.5, 8, (x, y, -7))) < 0.01
     for x in (-96, -72, -48):
         assert overlap(body["existing_chassis"], bore(1.5, 8, (x, 0, -7))) < 0.01
