@@ -33,6 +33,7 @@ TALOS = "10-projects/LOGOS/talos/2026-10-24-capability-manifest-design.md"
 MODULE = PROJECT + "attachments/s1-track-module.svg"
 BASE = PROJECT + "attachments/s1-fixed-base.svg"
 FIGURES = {
+    "docs/assembly/figures/two-battery-deck-fit.svg": PROJECT + "attachments/two-battery-deck-fit.svg",
     **{f"docs/assembly/figures/{name}.svg": PROJECT + f"attachments/{name}.svg"
        for name in ("v2-complete", "v2-deck-boards", "v2-lidar-exploded", "v2-servo-power",
                     "v2-mounting-plan",
@@ -55,6 +56,12 @@ PRINT_PARTS = json.loads((REPO / "cad/print_parts.json").read_text())
 SENSOR_PARTS = json.loads((REPO / "cad/sensor_parts.json").read_text())
 SENSOR_FILES = {"cad/out/stl/" + p["stl"]: PROJECT + "attachments/" + p["stl"] for p in SENSOR_PARTS}
 SUPPORT_FILES = {
+    "cad/two_battery_deck.py": PROJECT + "attachments/two_battery_deck.py",
+    **{f"cad/out/{ext}/{name}.{ext}": PROJECT + f"attachments/{name}.{ext}"
+       for ext in ("stl", "step") for name in (
+           "deck_side_support_L", "deck_side_support_R", "drive_battery_subdeck",
+           "subdeck_spacer", "talentcell_rail_L", "talentcell_rail_R",
+           "talentcell_center_rail")},
     **{f"cad/out/{ext}/{part}.{ext}": PROJECT + f"attachments/{part}.{ext}" for part in
        ("pca9685_mount_trial", "pca9685_mount_spacer_4mm") for ext in ("stl", "step")},
     "cad/camera_pivot_bush_4p5_trial.py": PROJECT + "attachments/camera_pivot_bush_4p5_trial.py",
@@ -110,6 +117,7 @@ FIT_FILES = {"cad/out/stl/" + p["stl"]: PROJECT + "attachments/" + p["stl"]
 RETAINED_FILES = {"cad/out/stl/" + p["stl"]: PROJECT + "attachments/" + p["stl"]
                   for p in PRINT_PARTS if p["export"] == "retained"}
 WORKSHOP_V2 = {
+    "docs/assembly/two-battery-deck-fit.md": PROJECT + "two-battery-deck-fit.md",
     "docs/assembly/pca9685-mount-trial.md": PROJECT + "pca9685-mount-trial.md",
     **{f"docs/assembly/{name}-v2.md": PROJECT + f"{name}-v2.md"
        for name in ("assembly", "bom", "commissioning", "hardware", "telemetry")},

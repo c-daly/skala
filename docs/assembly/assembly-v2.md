@@ -1,10 +1,10 @@
 # Skala assembly v2
 
-Updated 2026-12-11. Build this revision with the Pi 5, OpenRB-150, separate Adafruit BNO085 and a Pi-controlled camera servo board. Jump to [connect the servo controller](#111-connect-the-camera-servo-controller) or [connect drive power](#112-connect-drive-power). Use the [v2 parts list](bom-v2.md) to sort hardware.
+Updated 2026-12-13. Build this revision with the Pi 5, OpenRB-150, separate Adafruit BNO085 and a Pi-controlled camera servo board. Jump to [connect the servo controller](#111-connect-the-camera-servo-controller) or [connect drive power](#112-connect-drive-power). Use the [v2 parts list](bom-v2.md) to sort hardware.
 
-![Complete v2 mechanical assembly from the front right, with labeled tracks, camera head, rear board mounts, Pi and LiDAR](figures/v2-complete.svg)
+![Two-battery top and side placement with the revised raised deck, subdeck and TalentCell guards](figures/two-battery-deck-fit.svg)
 
-The overview shows the assembled geometry for steps 1–10 with the deck seated. The pan lead exits the rear of P13 and must reach the servo controller on an insulated, retained mount. Leave the deck removable until step 12.
+The drawing shows the nominal two-battery fit, including the raised deck and subdeck. The pan lead exits the rear of P13 and must reach the servo controller on an insulated, retained mount. Leave the deck removable until step 12.
 
 **Resuming the partly assembled robot:** the lower tracks have been reported to turn by hand. Check the installed fasteners and retention in steps 2–6; an already sound assembly can stay together. Start the upper deck at [step 7](#7-prepare-the-upper-deck). If the pan lead projects from the nose, swap the fixed P13 base using [step 10.1](#101-fix-the-pan-servo-and-base). The OpenRB board fastener and power tray still need a physical fit check.
 
@@ -22,9 +22,8 @@ Use `uv run cad/build.py` for the lower fit articles. Match P3 to its retained S
 | P2 Fixed bracket — [fixed_bracket_s1.stl](../../cad/out/stl/fixed_bracket_s1.stl) | 38 × 36 × 32 mm | Two for the first module; supplied lying on its broad side |
 | P3 Tip hub — [tip_hub_p0.stl](../../cad/out/stl/tip_hub_p0.stl) | Ø30 × 21.5 mm | Revised hub with three rear pilot holes; wheel flange down, open bearing cavity up |
 | P8 Idler bearing cap — [idler_bearing_cap_s1.stl](../../cad/out/stl/idler_bearing_cap_s1.stl) | Ø30 × 2 mm | One per revised hub; supplied countersinks down, shallow bearing relief up; no supports; check complete stack before duplication |
-| P7 Drive-lead restraint — [drive_lead_restraint_s1.stl](../../cad/out/stl/drive_lead_restraint_s1.stl) | 24 × 44 × 12 mm | One for the first module's chassis connection; supplied lying on its broad side |
 
-For a 0.4 mm nozzle, use PLA/PLA+, 0.20 mm layers, six walls, six top/bottom layers and 40% gyroid infill. Start at 215°C nozzle / 60°C bed, 45 mm/s outer walls, 60 mm/s inner walls and 25 mm/s first layer; use the filament maker's temperature range if 215°C falls outside it. Open the enclosure door and use the PLA cooling profile. Add a 5 mm brim. Enable removable build-plate supports beneath the motor coupon/carrier's side-window roofs; P2, P3, P7 and P8 need no supports in the supplied orientations. Do not rotate these files onto a different face.
+For a 0.4 mm nozzle, use PLA/PLA+, 0.20 mm layers, six walls, six top/bottom layers and 40% gyroid infill. Start at 215°C nozzle / 60°C bed, 45 mm/s outer walls, 60 mm/s inner walls and 25 mm/s first layer; use the filament maker's temperature range if 215°C falls outside it. Open the enclosure door and use the PLA cooling profile. Add a 5 mm brim. Enable removable build-plate supports beneath the motor coupon/carrier's side-window roofs; P2, P3 and P8 need no supports in the supplied orientations. Do not rotate these files onto a different face.
 
 Remove supports and burrs completely. Check F1 Motor fit coupon with the **actual motor and terminated lead**, following step 2: the case seats without force, all four screws seat, and the lead follows the R12 bend without a trapped wire. F1 intentionally omits the idler and chassis pads. Retain F1 until the first full module passes; it is not installed on the robot.
 
@@ -65,7 +64,6 @@ Quantities are loose components unless the row explicitly says “set.” Use th
 | P4 | Hub spacer — [hub_spacer_p0.stl](../../cad/out/stl/hub_spacer_p0.stl); plain Ø9.5 × Ø6.3 × 3 mm ring | 2 | 4 |
 | P5 | Chassis — [chassis_p0.stl](../../cad/out/stl/chassis_p0.stl); 200 × 152 × 6 mm | — | 1 |
 | P6 | Upper deck — [deck_p0.stl](../../cad/out/stl/deck_p0.stl); 164 × 120 × 4 mm, prepared in step 7 and fastened to the chassis in step 12 | — | 1 |
-| P7 | Drive-lead restraint — [drive_lead_restraint_s1.stl](../../cad/out/stl/drive_lead_restraint_s1.stl) | 1 | 2 |
 | P8 | Idler bearing cap — [idler_bearing_cap_s1.stl](../../cad/out/stl/idler_bearing_cap_s1.stl) | 1 | 2 |
 | M1  | XL430-W250-T drive motor                                                                         |          1 |               2 |
 | W1  | Bare TB3 sprocket, rubber tyre removed                                                           |          2 |               4 |
@@ -77,12 +75,10 @@ Quantities are loose components unless the row explicitly says “set.” Use th
 | H3  | M4 × 25 socket bolt + **two** Ø9 × Ø4.3 × 0.8 washers + M4 nyloc, 7 mm across flats, 5 mm high   |     4 sets |          8 sets |
 | H4  | M3 × 20 socket bolt + **two** Ø7 × Ø3.2 × 0.5 washers + M3 nyloc, 5.5 mm across flats, 4 mm high |     8 sets |         16 sets |
 | H5  | Ø12 × Ø6.4 × 1.6 washer + M6 nyloc, 10 mm across flats, 6 mm high                                |      1 set |          2 sets |
-| H6  | M3 × 16 socket bolt + two Ø7 × Ø3.2 × 0.5 washers + M3 nyloc, 4 mm high                          |     2 sets |          4 sets |
-| H7  | Nylon cable tie, 2.5 × 100 mm                                                                    |          1 |               2 |
 | H8 | M2×0.4 × 6 mm Phillips countersunk screw, DIN 965, head Ø3.8 maximum, PH0; **6 mm includes head** | 3 | 6 |
 | C1  | ROBOTIS X3P 180 mm JST–JST TTL lead, supplied with XL430; reuse owned stock                      |          1 |               2 |
 
-H3 therefore means eight bolts, sixteen washers and eight nuts for the whole base. H4 means sixteen bolts, thirty-two washers and sixteen nuts. H5 means two washers and two nuts. H6 adds four bolts, eight washers and four nuts. Step 7 lists the additional deck/board hardware; the BOM combines shared sizes.
+H3 therefore means eight bolts, sixteen washers and eight nuts for the whole base. H4 means sixteen bolts, thirty-two washers and sixteen nuts. H5 means two washers and two nuts. Step 7 lists the additional deck/board hardware; the BOM combines shared sizes.
 
 Washer dimensions are outside diameter × bore × thickness, in mm. These sizes and nut heights define the modeled stacks. Do not substitute larger washers without checking the joint: a Ø12 M4 washer at the lower bracket bolt intersects the bracket foot. The CAD uses nominal socket-head envelopes of Ø7 × 4 high for M4, Ø5.5 × 3 for M3, and Ø10 × 6 for A1; bolt lengths exclude the head. The [BOM's fit details](bom-v2.md#fit-details-that-affect-substitutions) cover the selected suppliers' larger head diameters and washer tolerances, checked separately against this geometry.
 
@@ -166,13 +162,13 @@ The four fixed-mount holes are separate from the future root interface. Removing
 
 **Check before continuing:** the loop closes within the slot travel, runs without binding or derailing by hand, and cannot reach the lead through its available slack. No numerical tension, loaded retention or service life is yet established. Tightening the axle nut clamps the chosen position; it does not set track tension.
 
-At S0, continue with the first module's chassis attachment and restraint in step 6, then perform the first-module acceptance checks. A powered bench test needs the bench supply, a reachable output switch and the controller checks in [v2 commissioning](commissioning-v2.md). Do not duplicate a failed fit.
+At S0, continue with the first module's chassis attachment in step 6, then perform the first-module acceptance checks. A powered bench test needs the bench supply, a reachable output switch and the controller checks in [v2 commissioning](commissioning-v2.md). Do not duplicate a failed fit.
 
 ## 6. Attach the modules to the chassis
 
 **Take:** two inspected modules, P5 ×1 and H4 ×16 sets. Leave the deck off and support the chassis so its underside remains accessible.
 
-For the first S0 article, use one module and eight H4 sets on its side only. Fit its P7 restraint below and complete the acceptance checks before printing the second module. The following counts and drawing show the finished two-module base.
+For the first S0 article, use one module and eight H4 sets on its side only. Complete the acceptance checks before printing the second module. The following counts and drawing show the finished two-module base.
 
 ### Find the bracket holes on the printed plate
 
@@ -199,26 +195,11 @@ The foot points inward onto the plate; the upright stands outside the long edge.
 4. Align the modules and seat the fasteners progressively, avoiding crushed feet or a bowed chassis. The two brackets on each side must share the load without rocking.
 5. Turn both tracks by hand again. Check the M4 nuts, M3 ends, lead and chassis edge for contact. Ensure removal of a drive lead will not require dismantling a track.
 
-### Fit the drive-lead restraints
+### Route the drive leads
 
-![s1-08-lead-restraint](figures/s1-08-lead-restraint.svg)
+The P7 wire restraint posts are **not installed**: the motor leads do not reach the proposed posts while leaving enough length for the controller connection. Do not fit P7 or its dedicated hardware for the current assembly. The proposed crosswise TalentCell position at the rear also occupies that area.
 
-Use P7 ×2, H6 ×4 sets and H7 ×2 for the complete base. The same printed stand serves both sides, with its **open side facing forward and its solid upright toward the rear**.
-
-Use **rows 19 and 20 counted from the front, in column 2 counted inward from the nearest long side**. The rear is the end nearest the two short, lengthwise strap slots. Count rows along the outside column, starting at the first hole 4 mm from the front edge, then move one column inward to the restraint holes.
-
-| Restraint | Rows from front | Column counted inward | Hole-centre distances from edges |
-| --- | --- | --- | --- |
-| Left P7 | **19 and 20** | **2 from the left edge** | **148 and 156 mm behind the front; 12 mm from the left edge** |
-| Right P7 | **19 and 20** | **2 from the right edge** | **148 and 156 mm behind the front; 12 mm from the right edge** |
-
-Each stand uses **two adjacent holes, 8 mm apart fore/aft**, with no unused hole between them. These are behind the rear bracket's rows 14 and 16. Coordinate cross-check: row 19 is X=−48 and row 20 is X=−56; column 2 is Y=+64 on the left or Y=−64 on the right.
-
-Insert H6 **from beneath the chassis**: head → washer → 6 mm chassis → 4 mm stand base → washer → nyloc. Start both nuts through the stand's open side before tightening. The CAD checks bolt insertion from below and side access to these nuts. Install these before the deck or payload obscures access.
-
-Lay each lead across its stand at X=−51, Y=±64, Z=46.25. Pass one 2.5 mm tie down one top slot and up the other, closing it over the bundle without flattening the insulation. The modeled path from the motor side exit to the restraint is 43.85 mm, with R12 bend radius. Leave the rest of the factory 180 mm lead inboard for the OpenRB TTL connection after the cutoff check. Secure its free end temporarily above the chassis; no loose loop may hang beside or below the tread. Do not cut or extend the lead during this unpowered assembly.
-
-To service a motor lead, disconnect power, unplug its body end, cut the restraint tie, and withdraw the motor plug through the open connector end. The track stays fitted. If a real connector cannot be reached that way, record the obstruction during the coupon/first-module check before duplication.
+Keep each factory lead away from the track and sharp edges, with its plug reachable for service. The new printed deck supports may carry open cable guides, but place those guides against the **actual installed lead reach**, allow a relaxed bend and leave enough slack for plugging into the OpenRB. The support and cable route are not yet dimensioned or physically qualified. Do not run mobile drive tests with loose leads.
 
 ### Coordinate reference
 
@@ -243,36 +224,24 @@ This completes the **proposed unpowered lower assembly**. After its fit checks p
 2. Clamp the idler stack, mark the axle position and rotate the wheel. Gently pull it outward: P8 must keep the hub captured, with only slight end play. Confirm all three H8 heads are seated and the cap clears the carrier through a full turn. It must remain free-running with no hub-to-boss contact. Check that the bolt's plain shank supports both bearings.
 3. Close the 40-link loop. Start with the axle at the slot centre; remove slack by sliding the idler, then clamp it. Hand-turn at least ten complete track circuits in each direction. Reject any repeating bind, link lift, derailment, or visible axle movement. Record the accepted axle centre distance; no numerical working tension is asserted from CAD alone.
 4. Check the R12 lead bend, tie and free tail throughout that motion. Unplug and reconnect the motor lead once with the track fitted. Inspect insulation for pinching or scraping.
-5. Attach the first module and its restraint to the retained chassis. Confirm the structure sits without rocking and that each specified nut can be reached. Mark the M4 joints and axle clamp with witness lines. Record unloaded ground clearance and any looseness.
+5. Attach the first module to the retained chassis. Confirm the structure sits without rocking and that each specified nut can be reached. Mark the M4 joints and axle clamp with witness lines. Record unloaded ground clearance and any looseness.
 
-Only after these checks pass, make the second P1 and its brackets/restraint. Loaded driving qualification remains a physical test after the actuator power switch is checked. Increase payload in measured increments, record chassis deflection, axle migration, motor temperature and lateral play, and inspect the witness marks after steering. There is no claimed payload rating or stair capability from the fit checks.
+Only after these checks pass, make the second P1 and its brackets. Loaded driving qualification remains a physical test after the actuator power switch is checked. Increase payload in measured increments, record chassis deflection, axle migration, motor temperature and lateral play, and inspect the witness marks after steering. There is no claimed payload rating or stair capability from the fit checks.
 
 
 ## 7. Prepare the upper deck
 
-![Chassis and deck viewed from above, with the four matching column holes identified on each plate](figures/u1-01-deck-holes.svg)
+Remove USB, compute and drive power. The two-battery build uses the [printed side supports, TalentCell rails and 3S subdeck](two-battery-deck-fit.md) instead of the four 60 mm columns. Print and check those parts first. The retained P6 deck is raised to underside Z=75 mm; the 3S drive pack is strapped to the subdeck, and the TalentCell is strapped between the rear rails and guards. Follow the linked guide's coordinates, exact fastener stacks and two-battery fit sequence before fitting the board adapters. Both packs must remain individually removable for charging.
 
-Remove USB, compute and drive power. Stand the retained P6 deck on its four 60 mm M3 female–female columns. U3 is M3×8, U4 is M3×10 and U5 is a 7 mm OD, 0.5 mm thick washer.
-
-1. Identify the front of P5 using step 6: the pair of short lengthwise strap slots is toward the rear. On P6, the large crosswise cable slot is toward the rear. Mark each front edge with removable tape.
-2. Count **chassis rows 10 and 23 from the front**, using the uninterrupted outside column as the row reference. The support holes are **column 6 from each long side**. Their centres are 76 and 180 mm behind the front edge, 44 mm in from either side. These are separate from the track-bracket holes.
-3. On the deck, use **rows 4 and 17 from its front**, **column 4 from each long side**. Centres are 30 and 134 mm behind the deck front, 28 mm in from either side. The chassis starts its grid 4 mm from the front; the deck starts 6 mm from the front. Do not transfer row numbers from one plate to the other.
-4. With P6 off the robot, put one U3 screw through one U5 washer and down through each of those four deck holes. Thread a U1 column onto each screw from beneath P6. Seat each column end directly against the deck; hold its flats while tightening the screw gently. Add no washer between column and plastic. Four U3 and four U5 are used here.
-5. Check the four column bodies are each 60 mm long and their lower ends lie in one plane. They will sit directly on the chassis. Set aside the four U4 screws and four U5 washers for final deck installation.
-
-The top stack is screw head → 0.5 mm washer → 4 mm deck → column. M3×8 gives 3.5 mm nominal thread engagement. At the bottom, M3×10 passes through a 0.5 mm washer and 6 mm chassis, also giving 3.5 mm engagement. A screw that stops before clamping indicates a wrong length, blocked thread or incorrect column; do not compensate by piling on washers.
+![Two-battery top and side placement showing the rear TalentCell, subdeck and new deck supports](figures/two-battery-deck-fit.svg)
 
 Before fitting the board adapters, mount the handed P11 bridge frame feet at X=+40/−32, Y=±56 mm, feet inward. Use four V1 M3×16 sets from below: washer, deck, foot, washer, nyloc. Keep the deck removable while fitting connectors and sensors.
-
-![V2 top view showing the bridge holes on the upper deck, the camera holes on the chassis and the three board positions](figures/v2-mounting-plan.svg)
 
 ## 8. Fit the Pi 5 and rear boards
 
 ![Step 8 before fitting the bridge, showing the three v2 board mounts and their fastening stacks](figures/v2-deck-boards.svg)
 
 Use the [Pi 5 centered R2 plate](../../cad/review/pi5-r2/pi5_adapter_centered_r2.stl). Print flat at 100%. The 64 × 128 × 3 mm plate has four 2.7 mm board holes and four 3.4 mm standoff holes. Face the USB sockets toward robot left. Place the four 12 mm M3 supports on the **24 × 96 mm** grid at X=−8/+16, Y=−48/+48 mm. Secure each support through the deck and plate with an M3×8 screw and washer at each end. Mount the Pi with four 6 mm insulating spacers and matched M2.5 through fasteners. Check driver access and insert the SD card before covering it. [Pi placement drawing](../../cad/review/pi5-r2/assembly-preview.png)
-
-![Centered Pi 5 R2 plate in plan, with red deck-column holes and blue Pi screw holes](../../cad/review/pi5-r2/assembly-preview.png)
 
 ### Mount the OpenRB-150
 
@@ -379,7 +348,7 @@ The Pi commands pan and tilt through a three-pin servo controller. The controlle
 ![Pi I²C control, separate controller logic and 5 V servo rail, and two three-pin servo outputs](figures/v2-servo-power.svg)
 
 1. With the 5 V supply off and both servos unplugged, connect Pi **3.3 V** to controller **VCC** (logic), Pi **GND** to controller **GND**, Pi GPIO2/SDA1 (physical pin 3) to **SDA**, and Pi GPIO3/SCL1 (physical pin 5) to **SCL**. The IMU and audio HAT also use I²C; scan and check the actual addresses before combined operation. [Controller pinout](https://learn.adafruit.com/16-channel-pwm-servo-driver/pinouts)
-2. The intended path is **5 V bank USB-C → Pi**, then a Pi **5 V header pin → reachable inline servo cutoff → PCA9685 V+**; Pi ground provides the shared return. VCC powers controller logic; V+ powers the servos. Use a rated connector and wire, verify HAT/header access, and measure the combined Pi and two-servo load before mobile use. The owned bank is rated 5 V/3 A; that rating alone does not qualify this shared path. Do not put servo power on Pi 3.3 V or a GPIO signal pin. [Pi 5 supply requirements](https://www.raspberrypi.com/documentation/computers/getting-started.html)
+2. The intended path is **TalentCell USB-C 5 V output → Pi**, then a Pi **5 V header pin → reachable inline servo cutoff → PCA9685 V+**; Pi ground provides the shared return. VCC powers controller logic; V+ powers the servos. Use a rated connector and wire, verify HAT/header access, and measure the combined Pi and two-servo load before mobile use. The TalentCell's listed 5 V/5 A USB-C rating alone does not qualify this shared path. Do not put servo power on Pi 3.3 V or a GPIO signal pin. [TalentCell specifications](https://www.yabopower.com/empowering-modern-mobility-introducing-the-new-12v-7000mah-lithium-ion-battery-pack) · [Pi 5 supply requirements](https://www.raspberrypi.com/documentation/computers/getting-started.html)
 3. Check the signal/positive/ground order printed beside each output against the **actual servo plug**. Plug the fixed pan servo into channel **0** and the moving tilt servo into channel **1** with power off. The pan cable exits P13's rear saddle; the tilt cable needs slack through the full pan sweep. Keep both clear of the CSI ribbon and pivot. Record the actual connector orientation and channel map.
 4. With the servos still unplugged, measure the controller's VCC and V+ against its ground, then measure 5 V at both empty output power pins and check polarity. Confirm the servo cutoff removes V+ while the Pi remains running. Continue with [G2 and G3 commissioning](commissioning-v2.md#g2--verify-power-and-independent-cutoff) before connecting and moving either servo.
 
@@ -389,6 +358,6 @@ For bench work, use the current-limited supply's reachable output switch. The or
 
 ## 12. Close the deck and commission
 
-Route the two XL430 leads inboard to the OpenRB, separate them from the camera ribbon and check all plugs can be released with the deck seated. Leave slack for service. Hand-sweep the head, turn the tracks and check wires against the shell. Once all underside work is accessible and secure, seat the four deck columns on the chassis. Fit four U4 M3×10 screws with washers from the chassis underside into the columns.
+Route the two XL430 leads inboard to the OpenRB, separate them from the camera ribbon and check all plugs can be released with the deck seated. Leave slack for service. Hand-sweep the head, turn the tracks and check wires against the shell. Fasten the raised deck to the [two printed side supports](two-battery-deck-fit.md) using the ten specified top joints after underside work is accessible and secure.
 
 Proceed through [v2 commissioning G0–G6](commissioning-v2.md). Finish a run by commanding zero motion and switching off actuator power before stopping recorders and shutting down the Pi.
