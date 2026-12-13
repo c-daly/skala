@@ -324,6 +324,35 @@ def tilt_cradle():
     return d
 
 
+def cradle_fastener_access():
+    from camera_cradle_clearance import cradle, horn_hardware, axle, Z
+
+    d = Drawing("v2-p15-horn-access", "P15 cradle fastener clearance study",
+                "The supplied tilt horn has smaller arm holes. Its attachment is unresolved.", 720)
+    body = cradle()
+    d.text(35, 125, "1   Schematic horn with M2 bolts", 20, bold=True)
+    horn = sensors.box((22, 2.5, 5), (0, 18.25, Z))
+    for x in (-7.5, 0, 7.5):
+        horn -= axle(1.5, x, 16, 21)
+    hardware = [(horn_hardware(x), STEEL) for x in (-7.5, 7.5)]
+    cad_view(d, [(body, MOUNT), (horn, CARRIER), *hardware],
+             (1.1, 1.1, .6), 35, 150, 525, 368)
+    d.text(36, 553, "The CAD uses 3 mm arm holes in a schematic horn.", 17)
+    d.text(36, 581, "The supplied horn cannot take the M2 bolts shown.", 17)
+    d.text(36, 609, "Keep the horn and cradle intact.", 17)
+
+    d.text(608, 125, "2   Centre screw access through the pivot bore", 20, bold=True)
+    shaft = axle(1.5, 0, -38, 12)
+    head = axle(2.4, 0, 12, 14)
+    parts = [(body, MOUNT), (horn, CARRIER), *hardware, (sensors.tilt_servo(), TRACK),
+             (shaft, (176, 75, 38)), (head, STEEL)]
+    cad_view(d, parts, (1.8, -.9, .5), 608, 150, 550, 368)
+    d.text(608, 553, "Seat the horn on the servo. The orange driver shaft", 17)
+    d.text(608, 581, "passes through the empty passive bore to the screw.", 17)
+    d.text(608, 609, "The centre screw retains the horn on the servo shaft.", 17)
+    return d
+
+
 def tilt_connection():
     d = Drawing("v2-tilt-cradle-connection", "Attach the P15 tilt cradle to the P14 yoke",
                 "Exploded print geometry above • fastener order for both tilt joints below", 1255)
@@ -454,12 +483,12 @@ def mounting_plan():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preview-dir", type=Path)
-    parser.add_argument("views", nargs="*", help="overview, boards, lidar, plan, placement, mount, power, camera-parts, pan-joint, tilt-cradle or tilt-connection (default: all)")
+    parser.add_argument("views", nargs="*", help="overview, boards, lidar, plan, placement, mount, power, camera-parts, pan-joint, tilt-cradle, tilt-connection or cradle-access (default: all)")
     args = parser.parse_args()
     views = {"overview": overview, "boards": boards, "lidar": lidar, "plan": mounting_plan,
              "placement": converter_placement, "mount": converter_mount, "power": servo_power,
              "camera-parts": camera_parts, "pan-joint": camera_joint,
-             "tilt-cradle": tilt_cradle, "tilt-connection": tilt_connection}
+             "tilt-cradle": tilt_cradle, "tilt-connection": tilt_connection, "cradle-access": cradle_fastener_access}
     current_views = [key for key in views if key not in ("placement", "mount")]
     for key in args.views or current_views:
         if key not in views:

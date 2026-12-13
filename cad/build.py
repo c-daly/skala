@@ -44,8 +44,12 @@ def main(argv=None):
         export_current()
         from export_sensors_s1 import main as export_sensors
         export_sensors()
-        from camera_yoke_top_load import main as export_top_load_yoke
-        export_top_load_yoke()
+        from camera_yoke_keeper import main as export_yoke
+        export_yoke()
+        from camera_cradle_integral import main as export_cradle
+        export_cradle()
+        from camera_yoke_integral import main as export_pan_yoke
+        export_pan_yoke()
         from camera_pan_base_rear_exit import main as export_rear_exit_base
         export_rear_exit_base()
         from pca9685_chassis_mount import main as export_pca9685_mount
