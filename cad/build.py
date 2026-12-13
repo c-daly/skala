@@ -48,8 +48,8 @@ def main(argv=None):
         export_top_load_yoke()
         from camera_pan_base_rear_exit import main as export_rear_exit_base
         export_rear_exit_base()
-        from lm2596_chassis_mount import main as export_lm2596_mount
-        export_lm2596_mount()
+        from pca9685_chassis_mount import main as export_pca9685_mount
+        export_pca9685_mount()
         from camera_pivot_bush_4p5_trial import main as export_pivot_bush_trial
         export_pivot_bush_trial()
         return
