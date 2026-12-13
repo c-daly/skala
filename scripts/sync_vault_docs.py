@@ -55,6 +55,8 @@ PRINT_PARTS = json.loads((REPO / "cad/print_parts.json").read_text())
 SENSOR_PARTS = json.loads((REPO / "cad/sensor_parts.json").read_text())
 SENSOR_FILES = {"cad/out/stl/" + p["stl"]: PROJECT + "attachments/" + p["stl"] for p in SENSOR_PARTS}
 SUPPORT_FILES = {
+    **{f"cad/out/{ext}/{part}.{ext}": PROJECT + f"attachments/{part}.{ext}" for part in
+       ("pca9685_mount_trial", "pca9685_mount_spacer_4mm") for ext in ("stl", "step")},
     "cad/camera_pivot_bush_4p5_trial.py": PROJECT + "attachments/camera_pivot_bush_4p5_trial.py",
     "cad/review/pi5-r2/pi5_adapter_centered_r2.stl": PROJECT + "attachments/pi5_adapter_centered_r2.stl",
     "cad/review/pi5-r2/assembly-preview.png": PROJECT + "attachments/pi5-r2-assembly-preview.png",
@@ -108,6 +110,7 @@ FIT_FILES = {"cad/out/stl/" + p["stl"]: PROJECT + "attachments/" + p["stl"]
 RETAINED_FILES = {"cad/out/stl/" + p["stl"]: PROJECT + "attachments/" + p["stl"]
                   for p in PRINT_PARTS if p["export"] == "retained"}
 WORKSHOP_V2 = {
+    "docs/assembly/pca9685-mount-trial.md": PROJECT + "pca9685-mount-trial.md",
     **{f"docs/assembly/{name}-v2.md": PROJECT + f"{name}-v2.md"
        for name in ("assembly", "bom", "commissioning", "hardware", "telemetry")},
     "docs/assembly/2026-12-09-build-revision.md": PROJECT + "decisions/2026-12-09-build-revision.md",

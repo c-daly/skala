@@ -11,7 +11,7 @@ Updated 2026-12-11. Use this wiring plan with the [v2 assembly guide](assembly-v
 | BNO085 | On the separate right-hand plate with the arrow forward. Move the front-right standoff five 8 mm grid spaces rearward. Photograph the board's orientation for the axis test. |
 | B1 drive battery and B2 compute supply | The original ROBOTIS pack died. Trial-fit the replacement 3S XT60 pack across the centre bay; check its actual dimensions, strap and connector clearance before using it. The rear bay is proposed for an owned USB bank after its connector, retention and Pi 5 load checks. Use a Pi 5-compatible bench supply for initial compute checks. |
 | E03 actuator switch, E05 fuses | For bench work use the supply's output switch. On the mobile chassis put the actuator switch within reach from outside the tracks. Trial-fit the covered fuses with the deck seated. |
-| E06 servo controller | Place the identified board on an insulated, restrained mount within reach of the pan lead and a tilt lead with full pan-sweep slack. Check its actual hole pattern, connector orientation, deck clearance and access before making or printing a mount. |
+| E06 servo controller | A [slotted trial plate](pca9685-mount-trial.md) uses two existing lower-chassis holes. Check the actual board's four-hole pattern, connector orientation, deck clearance and access before mounting. Leave full pan-sweep slack in the tilt lead. |
 
 ## Power and signal connections
 
