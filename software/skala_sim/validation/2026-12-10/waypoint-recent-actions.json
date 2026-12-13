@@ -1,0 +1,210 @@
+{
+  "environment": "Kinematic, known layout, same frozen agent in each pair. Obstacle worlds use lidar-matched track odometry.",
+  "training": {
+    "episodes": 20,
+    "layout": "open",
+    "trainingSeeds": [
+      7251,
+      19383,
+      60493
+    ],
+    "recentActions": false
+  },
+  "panels": {
+    "firstSceneSeed": 81001,
+    "scenesPerLayout": 48,
+    "programmedGuidance": false,
+    "exploration": "Normal schedule. Scene and random decisions match by step within a pair.",
+    "maxMoves": 160,
+    "simulatedSecondsPerMove": 0.5
+  },
+  "metrics": {
+    "arrivals": "Terminal physical position within the waypoint radius. Reported arrivals use the controller pose.",
+    "meanActiveSeconds": "All trials, including timeouts.",
+    "repeatedStalls": "A stalled action previously stalled within 12 moves at the same physical pose (2 cm, 2 degrees). Stall is <5 mm translation and <0.02 rad rotation.",
+    "productiveRepeats": "Consecutive identical actions closing physical distance to the waypoint by at least 5 mm on this move."
+  },
+  "noExplorationExamples": {
+    "open": {
+      "baseline": {
+        "arrived": true,
+        "reportedArrival": true,
+        "activeSeconds": 7.5,
+        "finalDistance": 0.09999999999999987,
+        "repeatedStalls": 0,
+        "productiveRepeats": 14
+      },
+      "recentActions": {
+        "arrived": true,
+        "reportedArrival": true,
+        "activeSeconds": 7.5,
+        "finalDistance": 0.09999999999999987,
+        "repeatedStalls": 0,
+        "productiveRepeats": 14
+      }
+    },
+    "blocked": {
+      "baseline": {
+        "arrived": false,
+        "reportedArrival": false,
+        "activeSeconds": 80,
+        "finalDistance": 1.3375,
+        "repeatedStalls": 156,
+        "productiveRepeats": 2
+      },
+      "recentActions": {
+        "arrived": false,
+        "reportedArrival": false,
+        "activeSeconds": 80,
+        "finalDistance": 1.3312519966476182,
+        "repeatedStalls": 0,
+        "productiveRepeats": 2
+      }
+    },
+    "guided": {
+      "baseline": {
+        "arrived": true,
+        "reportedArrival": true,
+        "activeSeconds": 21,
+        "finalDistance": 0.07354084173358262,
+        "repeatedStalls": 0,
+        "productiveRepeats": 10
+      },
+      "recentActions": {
+        "arrived": true,
+        "reportedArrival": true,
+        "activeSeconds": 21,
+        "finalDistance": 0.07354084173358262,
+        "repeatedStalls": 0,
+        "productiveRepeats": 10
+      }
+    }
+  },
+  "arrivalsBySeed": [
+    {
+      "seed": 7251,
+      "arrivalsBaselineThenRecent": {
+        "open": [
+          48,
+          48
+        ],
+        "doorway": [
+          32,
+          32
+        ],
+        "offset": [
+          29,
+          29
+        ]
+      }
+    },
+    {
+      "seed": 19383,
+      "arrivalsBaselineThenRecent": {
+        "open": [
+          48,
+          48
+        ],
+        "doorway": [
+          32,
+          33
+        ],
+        "offset": [
+          29,
+          29
+        ]
+      }
+    },
+    {
+      "seed": 60493,
+      "arrivalsBaselineThenRecent": {
+        "open": [
+          48,
+          48
+        ],
+        "doorway": [
+          32,
+          33
+        ],
+        "offset": [
+          29,
+          29
+        ]
+      }
+    }
+  ],
+  "results": {
+    "open": {
+      "pairs": 144,
+      "baseline": {
+        "arrivals": 144,
+        "reportedArrivals": 144,
+        "meanActiveSeconds": 19.05902777777778,
+        "repeatedStalls": 0,
+        "productiveRepeats": 2768
+      },
+      "recentActions": {
+        "arrivals": 144,
+        "reportedArrivals": 144,
+        "meanActiveSeconds": 18.868055555555557,
+        "repeatedStalls": 0,
+        "productiveRepeats": 2746
+      },
+      "arrivedOnlyWithBaseline": 0,
+      "arrivedOnlyWithRecentActions": 0,
+      "bothArrived": 144,
+      "meanSecondsWhenBothArrived": {
+        "baseline": 19.05902777777778,
+        "recentActions": 18.868055555555557
+      }
+    },
+    "doorway": {
+      "pairs": 144,
+      "baseline": {
+        "arrivals": 96,
+        "reportedArrivals": 96,
+        "meanActiveSeconds": 40.28472222222222,
+        "repeatedStalls": 4857,
+        "productiveRepeats": 2356
+      },
+      "recentActions": {
+        "arrivals": 98,
+        "reportedArrivals": 98,
+        "meanActiveSeconds": 38.142361111111114,
+        "repeatedStalls": 142,
+        "productiveRepeats": 2388
+      },
+      "arrivedOnlyWithBaseline": 0,
+      "arrivedOnlyWithRecentActions": 2,
+      "bothArrived": 96,
+      "meanSecondsWhenBothArrived": {
+        "baseline": 20.427083333333332,
+        "recentActions": 17.463541666666668
+      }
+    },
+    "offset": {
+      "pairs": 144,
+      "baseline": {
+        "arrivals": 87,
+        "reportedArrivals": 87,
+        "meanActiveSeconds": 45.06944444444444,
+        "repeatedStalls": 6177,
+        "productiveRepeats": 1966
+      },
+      "recentActions": {
+        "arrivals": 87,
+        "reportedArrivals": 87,
+        "meanActiveSeconds": 40.958333333333336,
+        "repeatedStalls": 182,
+        "productiveRepeats": 1990
+      },
+      "arrivedOnlyWithBaseline": 0,
+      "arrivedOnlyWithRecentActions": 0,
+      "bothArrived": 87,
+      "meanSecondsWhenBothArrived": {
+        "baseline": 22.183908045977013,
+        "recentActions": 15.379310344827585
+      }
+    }
+  }
+}

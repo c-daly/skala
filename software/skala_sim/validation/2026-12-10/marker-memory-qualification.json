@@ -1,0 +1,219 @@
+{
+  "status": "passed",
+  "scope": "Camera-derived landmark memory and recent state-action outcomes for the visual marker gym, including camera training, evaluation and operator-placed trials.",
+  "physical_robot_tested": false,
+  "source_sha256": {
+    "software/skala_sim/gym/app.mjs": "df2c85b7b8e7a4ee332521cbeb0c42a5bc63fe922d63781366ebaee723ffbe9f",
+    "software/skala_sim/gym/camera-policy.mjs": "f166890e1dee7536cd592f7b891bb582d200d1457779d45008fc7b85242c1912",
+    "software/skala_sim/gym/camera-training.mjs": "1f226ff5f784f6dd65e9184ad32ebe4e339ffd0b832a9e5556840c8f220cf60d",
+    "software/skala_sim/gym/engine.mjs": "e6a928074b935110586fac618c5e4e2954f3857d6b600d5e2dd2bbc6027b628a",
+    "software/skala_sim/gym/gym.css": "83dc0dbb2096d92d0707283711507110f1191c1e11dc9c4657772859e201dfb2",
+    "software/skala_sim/gym/index.html": "6e7cc56be16f8eb9e77b3fb84235429a0f0028992391889277fd673d5e3967f1",
+    "software/skala_sim/gym/locate.mjs": "ef9665916fa3d58a1177f19045a1172f5c357f63f2d9793e5a3f281128cc300f",
+    "software/skala_sim/gym/marker-memory.mjs": "29cdaa36111fe85dc3c8faddc2ddf3f5f25fd7b0f374cdc9a41771b6889f5180",
+    "software/skala_sim/gym/marker-odometry.mjs": "d70187d3ddfd1e1e84cdca57805cbd8bf5d519968ff68910884206112ed4f5e7",
+    "software/skala_sim/gym/scenarios.mjs": "de785bd1ae39861f4131be972167ffa2a1efbafead3176f2bc83e1301c7f35be",
+    "software/skala_sim/gym/visible-app.mjs": "7dc169cacbc16b44c73e3e5f4460d388347a68d1d82bb5d676022166ff50c9b2",
+    "software/skala_sim/tests/marker_memory.mjs": "612aa75d98e2dce609b8634f7e3733dbb3617c8198c925ceb50526276101421d",
+    "software/skala_sim/tests/marker_memory_gazebo.mjs": "d12f11a7691107f4542b16871ebfdc26e58c1ff4921f06c6b08f826736addd53",
+    "software/skala_sim/tests/marker_memory_browser.cjs": "4a59a058aa941a0606334642b00d9f98499bd18d428d9da749eec1aac525545b",
+    "software/skala_sim/tests/marker_memory_batch.mjs": "be27d2a66a913946c22fd7b482cc49337d238a5cf7f56a91a7b4769c75806f79",
+    "software/skala_sim/tests/waypoint_recent_actions_browser.cjs": "8f3d10f6a93a5c65fc6d8e413b2e98b8ac868bf760749fab36f54eb41ce62d78"
+  },
+  "artifact_sha256": {
+    "software/skala_sim/validation/2026-12-10/marker-memory-batch.json": "70379f20d9c24e2e5b26652ee012f9dd29b7af344b43deb956f793801f8c08f1"
+  },
+  "gazeboDoorway": {
+    "world": "Gazebo doorway",
+    "input": "RGB and scan-registered track odometry",
+    "placement": {
+      "x": 0,
+      "y": 1.3
+    },
+    "firstEstimate": {
+      "x": 0.05163192503344477,
+      "y": 1.2361154238205103
+    },
+    "initialErrorM": 0.08214070097273511,
+    "lastSeen": {
+      "x": 0.006061828903560107,
+      "y": 1.248218269926285
+    },
+    "choices": [
+      {
+        "baseline": 2,
+        "withMemory": 3
+      }
+    ],
+    "observations": [
+      {
+        "sequence": 0,
+        "localized": true,
+        "pose": {
+          "x": 0,
+          "y": 0,
+          "heading": 0
+        },
+        "knowledge": "never-seen",
+        "estimate": null,
+        "bearing": null,
+        "distance": null
+      },
+      {
+        "sequence": 0,
+        "localized": true,
+        "pose": {
+          "x": 0,
+          "y": 0,
+          "heading": 0
+        },
+        "knowledge": "never-seen",
+        "estimate": null,
+        "bearing": null,
+        "distance": null
+      },
+      {
+        "sequence": 1,
+        "action": 2,
+        "localized": true,
+        "pose": {
+          "x": -0.006,
+          "y": -0.016,
+          "heading": 0.38240559440559463
+        },
+        "knowledge": "never-seen",
+        "estimate": null,
+        "bearing": null,
+        "distance": null
+      },
+      {
+        "sequence": 2,
+        "action": 2,
+        "localized": true,
+        "pose": {
+          "x": 0.004,
+          "y": -0.022,
+          "heading": 0.7492307692307707
+        },
+        "knowledge": "never-seen",
+        "estimate": null,
+        "bearing": null,
+        "distance": null
+      },
+      {
+        "sequence": 3,
+        "action": 2,
+        "localized": true,
+        "pose": {
+          "x": 0.01,
+          "y": -0.022,
+          "heading": 1.1158567503085175
+        },
+        "knowledge": "in-view",
+        "estimate": {
+          "x": 0.05163192503344477,
+          "y": 1.2361154238205103
+        },
+        "bearing": 0.4218609426486455,
+        "distance": 1.2588040502147475
+      },
+      {
+        "sequence": 4,
+        "action": 2,
+        "localized": true,
+        "pose": {
+          "x": -0.007999999999999998,
+          "y": 0.008000000000000002,
+          "heading": 1.5740489510489488
+        },
+        "knowledge": "in-view",
+        "estimate": {
+          "x": -0.01926549213993338,
+          "y": 1.2896314334261056
+        },
+        "bearing": 0.005537111798518346,
+        "distance": 1.2816809440960761
+      },
+      {
+        "sequence": 5,
+        "action": 2,
+        "localized": true,
+        "pose": {
+          "x": -0.0019999999999999983,
+          "y": -0.013999999999999999,
+          "heading": 1.9522587412587282
+        },
+        "knowledge": "in-view",
+        "estimate": {
+          "x": 0.006061828903560107,
+          "y": 1.248218269926285
+        },
+        "bearing": -0.3878493599494768,
+        "distance": 1.2622440152446652
+      },
+      {
+        "sequence": 6,
+        "action": 2,
+        "localized": true,
+        "pose": {
+          "x": -0.0019999999999999983,
+          "y": -0.003999999999999998,
+          "heading": 2.3184965034964855
+        },
+        "knowledge": "last-seen",
+        "estimate": {
+          "x": 0.006061828903560107,
+          "y": 1.248218269926285
+        },
+        "bearing": -0.7541381258329956,
+        "distance": 1.2522442208381113
+      },
+      {
+        "sequence": 7,
+        "action": 3,
+        "localized": true,
+        "pose": {
+          "x": -0.0019999999999999983,
+          "y": -0.003999999999999998,
+          "heading": 1.9674475524475394
+        },
+        "knowledge": "in-view",
+        "estimate": {
+          "x": 0.001665709925621206,
+          "y": 1.2643839303508615
+        },
+        "bearing": -0.3995412809679543,
+        "distance": 1.2683892274067758
+      }
+    ]
+  },
+  "gazeboBrowser": {
+    "hiddenMoves": 5,
+    "firstSight": 3,
+    "lost": 6,
+    "changedDirection": 7,
+    "reacquired": 7,
+    "freshPlacement": true,
+    "frozenCheckpoint": true
+  },
+  "kinematicBrowser": {
+    "hiddenMovesWithoutFix": 5,
+    "firstSightingMove": 3,
+    "firstLossMove": 6,
+    "reacquiredMove": 7,
+    "stalledForwardCommandChangedOnMove": 4,
+    "freshPlacementClearedLandmark": true,
+    "frozenPolicyUnmodified": true,
+    "evaluationTrials": 100
+  },
+  "training": {
+    "environment": "Kinematic doorway, RGB and lidar, memory enabled",
+    "episodes": 192,
+    "maxSteps": 32,
+    "arrivals": 47,
+    "moves": 5404,
+    "completedGenerations": 1,
+    "policyUpdatedAndReloaded": true
+  },
+  "scopeOfEvidence": "The landmark estimate and steering toward a remembered bearing are calibrated, programmed aids. Paired arrival counts use one frozen visual policy trained on open floor. Native controlled reacquisition was measured with a frozen left-pivot policy."
+}

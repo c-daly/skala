@@ -23,6 +23,9 @@ const CLEARANCE_STATES = 1 + (1 << SECTORS.length); // No scan, or one of the me
 const FIRST_UNSEEN_BIN = GOAL_BINS * CLEARANCE_STATES;
 const BIN_COUNT = FIRST_UNSEEN_BIN + CLEARANCE_STATES;
 const TEST_SEED = 0xabcdef12;
+// Recent visits use estimated metres and radians in the current trial's map frame.
+const REVISIT_DISTANCE = .02, REVISIT_ANGLE = 2 * Math.PI / 180;
+export {samePose, sameSurroundings};
 
 function wrap(angle) {
   return Math.atan2(Math.sin(angle), Math.cos(angle));
@@ -96,7 +99,7 @@ export function trialParameters({maxSteps = CONFIG.maxSteps, startEpsilon = CONF
 }
 
 export function createEpisode({seed = DEFAULT_SEED, start, trueStart, target, scenario = 'open', maxSteps, startEpsilon, perTrialDecay, decayRate, decayOrigin,
-                              scan, localization, sensorOffset, obstacleMap, guided = false, layoutKnowledge = 'known'} = {}) {
+                              scan, localization, sensorOffset, obstacleMap, guided = false, layoutKnowledge = 'known', recentActions = false} = {}) {
   if (!Object.hasOwn(SCENARIOS, scenario)) throw new Error('Unknown training layout.');
   const unknown = layoutKnowledge !== 'known';
   const sampler = {rng: seed >>> 0};
@@ -122,7 +125,7 @@ export function createEpisode({seed = DEFAULT_SEED, start, trueStart, target, sc
     scenario, guided, layoutKnowledge, rng: (sampler.rng ^ 0xa39f174b) >>> 0, pose, target: {x: goal.x, y: goal.y},
     ...trialParameters({maxSteps, startEpsilon, perTrialDecay, decayRate}), decayOrigin, steps: 0, distance, initialDistance: distance, elapsedSeconds: 0, totalReward: 0,
     status: distance <= CONFIG.arrivalRadius ? 'reached' : 'running',
-    path: [{...pose}], transitions: [], last: null,
+    path: [{...pose}], transitions: [], last: null, recentActions, actionTable: recentActions ? new TrialActionTable(sameWaypointState) : null,
   };
   if (scenario !== 'open' || unknown) {
     if (layoutKnowledge !== 'camera' && scan !== undefined && !usableScan(scan)) throw new Error('Missing lidar measurements.');
@@ -252,11 +255,100 @@ function predictedReward(local, aggregate, x, y, distance, detour) {
   return progress - CONFIG.timeCostPerSecond * duration;
 }
 
-function recallAction(agent, x, y, distance, scan, observedBin, detour) {
+function samePose(a, b) {
+  return Math.hypot(a.x-b.x, a.y-b.y) <= REVISIT_DISTANCE && Math.abs(wrap(a.heading-b.heading)) <= REVISIT_ANGLE;
+}
+
+function sameSurroundings(a, b) {
+  if (a === b) return true;
+  if (!a || !b || a.length !== b.length || clearanceMask(a) !== clearanceMask(b)) return false;
+  // Also distinguish an opening within a sector that still contains another obstruction.
+  for (let i = 0; i < a.length; i++) {
+    const nearA = a[i] > 0 ? Math.min(a[i], 1) : 1;
+    const nearB = b[i] > 0 ? Math.min(b[i], 1) : 1;
+    if (Math.abs(nearA - nearB) > .15) return false;
+  }
+  return true;
+}
+
+function sameWaypointState(a, b) {
+  return samePose(a.pose, b.pose) && Math.hypot(a.guide.x-b.guide.x, a.guide.y-b.guide.y) <= REVISIT_DISTANCE &&
+    sameSurroundings(a.scan, b.scan);
+}
+
+const positionCell = 2 * REVISIT_DISTANCE;
+const headingCells = 90, headingCell = TAU / headingCells;
+function poseCellKey(x, y, heading) {
+  return x + ',' + y + ',' + ((heading % headingCells + headingCells) % headingCells);
+}
+
+export class TrialActionTable {
+  constructor(sameState) {
+    this.sameState = sameState;
+    this.cells = new Map();
+    this.size = 0;
+  }
+
+  clear() {
+    this.cells.clear();
+    this.size = 0;
+  }
+
+  find(state) {
+    const {x,y,heading} = state.pose;
+    let best = null, bestDistance = Infinity;
+    // Check only the pose cells touched by the matching tolerances, including across yaw wrap.
+    const xMax = Math.floor((x + REVISIT_DISTANCE) / positionCell);
+    const yMax = Math.floor((y + REVISIT_DISTANCE) / positionCell);
+    const hMax = Math.floor((heading + REVISIT_ANGLE) / headingCell);
+    for (let ix = Math.floor((x - REVISIT_DISTANCE) / positionCell); ix <= xMax; ix++) {
+      for (let iy = Math.floor((y - REVISIT_DISTANCE) / positionCell); iy <= yMax; iy++) {
+        for (let h = Math.floor((heading - REVISIT_ANGLE) / headingCell); h <= hMax; h++) {
+          const bucket = this.cells.get(poseCellKey(ix, iy, h));
+          if (!bucket) continue;
+          for (const entry of bucket) {
+            if (!this.sameState(entry.state, state)) continue;
+            const pose = entry.state.pose;
+            const distance = ((pose.x-x)/REVISIT_DISTANCE)**2 + ((pose.y-y)/REVISIT_DISTANCE)**2 +
+              (wrap(pose.heading-heading)/REVISIT_ANGLE)**2;
+            if (distance === 0) return entry;
+            if (distance < bestDistance) { best = entry; bestDistance = distance; }
+          }
+        }
+      }
+    }
+    return best;
+  }
+
+  record(state, action, stalled) {
+    let entry = this.find(state);
+    if (!entry) {
+      const {x,y,heading} = state.pose;
+      const key = poseCellKey(Math.floor(x/positionCell), Math.floor(y/positionCell), Math.floor(heading/headingCell));
+      const bucket = this.cells.get(key) ?? [];
+      // Keep the first observation fixed so noisy repeats cannot gradually move the state.
+      entry = {state:structuredClone(state), actions:row()};
+      bucket.push(entry);
+      this.cells.set(key, bucket);
+      this.size++;
+    }
+    const outcome = entry.actions[action] ??= {attempts:0, stalls:0};
+    outcome.attempts++;
+    if (stalled) outcome.stalls++;
+  }
+
+  costsFor(state) {
+    const entry = this.find(state);
+    return entry ? entry.actions.map(outcome => outcome ? outcome.attempts + outcome.stalls : 0) : null;
+  }
+}
+
+function recallAction(agent, x, y, distance, scan, observedBin, detour, costs, minimumCost) {
   const offset = scan ? GOAL_BINS * (1 + clearanceMask(scan)) : 0;
   const here = agent.cells[observedBin ?? stateBin(Math.atan2(y, x), distance) + offset];
   let best = -1, high = -Infinity;
   for (let a = 0; a < ACTIONS.length; a++) {
+    if (costs && costs[a] !== minimumCost) continue;
     const local = here?.[a];
     const measured = local || agent.totals[a];
     if (!measured) continue;
@@ -303,29 +395,45 @@ export function chooseMove(preferred, moves, draw = Math.random, floor = explora
   return {action:preferred, preferred, epsilon, source:'policy'};
 }
 
-export function preferredWaypointAction(episode, agent, policy = 'learned') {
+function waypointPreference(episode, agent, policy) {
   if (!['heuristic', 'random', 'learned'].includes(policy)) throw new Error('Unknown waypoint policy.');
   const guide = episode.guide ?? episode.target;
   const detour = guide !== episode.target;
   const {x, y} = goalInBody(episode.pose, guide);
   if (policy === 'heuristic') {
     const bearing = Math.atan2(y, x);
-    if (Math.abs(bearing) < 0.20) return 0;
-    return bearing > 0 ? 2 : 3;
+    if (Math.abs(bearing) < 0.20) return {preferred:0};
+    return {preferred:bearing > 0 ? 2 : 3};
   }
-  if (policy === 'learned' && agent.moves > 0) {
-    const observed = episode.scan ? waypointState(episode.pose, episode.target, episode.scan).bin : undefined;
-    const best = recallAction(agent, x, y, detour ? Math.hypot(x,y) : episode.distance,
-      episode.scan, observed, detour);
-    if (best >= 0) return best;
+  if (policy === 'random') return {preferred:Math.floor(random(episode) * ACTIONS.length)};
+  const observed = episode.scan ? waypointState(episode.pose, episode.target, episode.scan).bin : undefined;
+  const distance = detour ? Math.hypot(x,y) : episode.distance;
+  const rank = (costs, minimum) => recallAction(agent, x, y, distance, episode.scan, observed, detour, costs, minimum);
+  let preferred = agent.moves ? rank() : -1;
+  if (preferred < 0) preferred = Math.floor(random(episode) * ACTIONS.length);
+  if (!episode.actionTable?.size || episode.localization?.localized === false) return {preferred};
+  const costs = episode.actionTable.costsFor({pose:episode.pose, guide, scan:episode.scan});
+  if (!costs) return {preferred};
+  const minimum = Math.min(...costs);
+  if (costs[preferred] === minimum) return {preferred};
+  let alternative = rank(costs, minimum);
+  // Even a cold movement table can try a fresh action. Keep exploration's RNG stream intact.
+  if (alternative < 0) {
+    alternative = preferred;
+    do { alternative = (alternative + 1) % ACTIONS.length; } while (costs[alternative] !== minimum);
   }
-  return Math.floor(random(episode) * ACTIONS.length);
+  return {preferred:alternative, recentAvoided:preferred};
+}
+
+export function preferredWaypointAction(episode, agent, policy = 'learned') {
+  return waypointPreference(episode, agent, policy).preferred;
 }
 
 export function selectAction(episode, agent, {policy = 'learned', draw = () => random(episode)} = {}) {
   episode.experienceAtStart ??= agent.moves;
-  const preferred = preferredWaypointAction(episode, agent, policy);
+  const {preferred, recentAvoided} = waypointPreference(episode, agent, policy);
   episode.selectedMove = chooseMove(preferred, episode.experienceAtStart + episode.steps, draw, undefined, episode);
+  if (recentAvoided !== undefined) episode.selectedMove.recentAvoided = recentAvoided;
   return episode.selectedMove.action;
 }
 
@@ -346,6 +454,11 @@ export function observeStep(episode, agent, action, actualPose,
   const timeCost = CONFIG.timeCostPerSecond * elapsedSeconds;
   const reward = progress - timeCost;
   if (train) rememberMove(agent, state.bin, action, episode.pose, pose, progress, elapsedSeconds, reward);
+  if (localization?.method === 'Map relocalization') episode.actionTable?.clear();
+  else if (episode.actionTable && episode.localization?.localized !== false && localization?.localized !== false) {
+    episode.actionTable.record({pose:episode.pose, guide:episode.guide ?? episode.target, scan:episode.scan},
+      action, samePose(episode.pose, pose));
+  }
   episode.pose = pose;
   if (scan) {
     episode.scan = scan;
@@ -464,12 +577,12 @@ function sampleSeed(stream) {
   return Math.floor(random(stream) * 4294967296);
 }
 
-export function trainAgent(agent, {episodes = 100, seed, onEpisode, scenario = 'open', guided = false, train = true, layoutKnowledge, experienceAtStart, ...settings} = {}) {
+export function trainAgent(agent, {episodes = 100, seed, onEpisode, scenario = 'open', guided = false, train = true, layoutKnowledge, experienceAtStart, recentActions = false, ...settings} = {}) {
   validateCount(episodes);
   const stream = seed === undefined && train ? agent : {rng: (seed ?? agent.rng) >>> 0};
   const summary = blankSummary();
   for (let i = 0; i < episodes; i++) {
-    const e = createEpisode({seed: sampleSeed(stream), scenario, guided, layoutKnowledge, decayOrigin:settings.decayOrigin, ...trialParameters(settings)});
+    const e = createEpisode({seed: sampleSeed(stream), scenario, guided, layoutKnowledge, recentActions, decayOrigin:settings.decayOrigin, ...trialParameters(settings)});
     if (experienceAtStart !== undefined) e.experienceAtStart = experienceAtStart;
     while (e.status === 'running') stepEpisode(e, agent, {train});
     if (experienceAtStart !== undefined) experienceAtStart += e.steps;
@@ -479,14 +592,14 @@ export function trainAgent(agent, {episodes = 100, seed, onEpisode, scenario = '
   return summary;
 }
 
-export function evaluateAgent(agent, {episodes = 60, seed = TEST_SEED, scenario = 'open', guided = false, layoutKnowledge, ...settings} = {}) {
+export function evaluateAgent(agent, {episodes = 60, seed = TEST_SEED, scenario = 'open', guided = false, layoutKnowledge, recentActions = false, ...settings} = {}) {
   validateCount(episodes);
   const stream = {rng: seed >>> 0};
   const result = {episodes, learned: blankSummary(), random: blankSummary(), heuristic: blankSummary()};
   for (let i = 0; i < episodes; i++) {
     const trial = sampleSeed(stream);
     for (const policy of ['learned', 'random', 'heuristic']) {
-      const e = createEpisode({seed: trial, scenario, guided, layoutKnowledge, ...trialParameters(settings)});
+      const e = createEpisode({seed: trial, scenario, guided, layoutKnowledge, recentActions, ...trialParameters(settings)});
       while (e.status === 'running') stepEpisode(e, agent, {policy});
       addEpisode(result[policy], e);
     }

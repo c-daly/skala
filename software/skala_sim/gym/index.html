@@ -12,11 +12,20 @@
     <header class="page-head">
       <div class="masthead"><span class="mark" aria-hidden="true"></span><strong>SKALA</strong><span class="divider"></span><span>Simulation</span></div>
       <div class="title-row"><h1>Waypoint gym</h1><div class="backend-links"><span id="backendLabel" class="model-label">Kinematic simulation</span><a id="gazeboLink" hidden target="_blank" rel="noopener">Open in Gazebo</a></div></div>
+      <form id="waypointForm" class="coordinate-form" aria-label="Start a simulation run">
+        <label for="goalMode">Goal <select id="goalMode"><option value="waypoint">Map waypoint</option><option value="marker">Visible marker · learned policy</option><option value="baseline">Marker · programmed search baseline</option></select></label>
+        <div class="target-coordinates">
+          <label>X <input id="targetX" type="number" step="any" required value="1"> m</label>
+          <label>Y <input id="targetY" type="number" step="any" required value="0.15"> m</label>
+        </div>
+        <button id="placeGoal" type="submit" disabled>Start run</button>
+      </form>
+      <p id="notice" role="alert" hidden></p>
     </header>
     <section id="inspector" aria-labelledby="traceTitle">
       <div class="trace-heading">
         <div><h2 id="traceTitle">State, action &amp; reward</h2><span id="episodeLabel">No active waypoint</span></div>
-        <nav class="trace-links" aria-label="Gym sections"><a href="#trainingFloor">Map</a><a href="#completedTrials">Results</a><a href="#moveHistory">Move history</a><a href="#savedExperience" id="memoryLink">Saved experience</a></nav>
+        <nav class="trace-links" aria-label="Gym sections"><a href="#trainingFloor">Map</a><a href="#sessionSettings">Session</a><a href="#completedTrials">Results</a><a href="#moveHistory">Move history</a><a href="#savedExperience" id="memoryLink">Saved experience</a></nav>
       </div>
       <div class="trace-grid">
         <div><h3>State before</h3><strong id="stateBeforeRange">—</strong><b id="stateBeforeBearing">—</b><small id="beforeBin">State —</small></div>
@@ -40,30 +49,34 @@
         <div class="panel-heading"><h2>Training floor</h2><span class="unit-note">6 × 6 m</span></div>
         <div class="layout-controls"><label for="scenario">Floor layout</label><select id="scenario"><option value="open">Open floor</option><option value="doorway">Doorway wall</option><option value="offset">Offset obstacles</option><option value="generated">Generated floor</option></select><span id="poseSource">Simulator pose</span></div>
         <div class="layout-controls"><label for="layoutKnowledge">Layout knowledge</label><select id="layoutKnowledge"><option value="known">Known layout</option><option value="lidar">Unknown · discover with lidar</option><option value="camera">Unknown · discover with camera</option></select></div>
-        <div class="layout-controls"><label for="goalMode">Goal</label><select id="goalMode"><option value="waypoint">Map waypoint</option><option value="marker">Visible marker · learned policy</option><option value="baseline">Marker · programmed search baseline</option></select></div>
         <details id="cameraPanel" hidden><summary>Robot camera observation</summary><canvas id="camera" width="640" height="368" aria-label="Robot camera observation"></canvas><p id="cameraReading" class="subtle">Waiting for a camera observation.</p></details>
         <div class="map-wrap">
-          <canvas id="floor" role="img" aria-label="Robot, track history and destination on the training floor. Select a destination using the map or the coordinate fields below."></canvas>
-          <div id="mapHint">Click the floor to set a waypoint</div>
+          <canvas id="floor" role="img" aria-label="Robot, track history and destination on the training floor. Click the map to start a run, or enter target coordinates above."></canvas>
+          <div id="mapHint">Click the floor to start a run at a waypoint</div>
         </div>
-        <div class="map-footer"><span><i class="key robot"></i>Skala</span><span id="placedKey" hidden><i class="key marker"></i>Placed marker</span><span><i class="key goal"></i><span id="goalKey">Waypoint</span></span><span><i class="key trace"></i><span id="pathKey">Path</span></span><span id="scanKey" hidden><i class="key lidar"></i>Latest lidar hits</span><span id="pastScanKey" hidden><i class="key past-lidar"></i>Previous hits</span><span class="map-scale">Grid · 0.5 m</span></div>
-        <form id="waypointForm" class="coordinate-form">
-          <label>X <input id="targetX" type="number" step="any" required value="1.0"> m</label>
-          <label>Y <input id="targetY" type="number" step="any" required value="1.0"> m</label>
-          <button id="placeGoal" type="submit">Set waypoint</button>
-        </form>
+        <div class="map-footer"><span><i class="key robot"></i>Skala</span><span id="placedKey" hidden><i class="key marker"></i>Placed marker</span><span id="markerEstimateKey" hidden><i class="key marker-estimate"></i>Skala’s marker estimate</span><span id="coverageKey" hidden><i class="key searched"></i>Seen by camera this trial</span><span><i class="key goal"></i><span id="goalKey">Waypoint</span></span><span><i class="key trace"></i><span id="pathKey">Path</span></span><span id="scanKey" hidden><i class="key lidar"></i>Latest lidar hits</span><span id="pastScanKey" hidden><i class="key past-lidar"></i>Previous hits</span><span class="map-scale">Grid · 0.5 m</span></div>
         <div id="markerControls" hidden>
           <div class="layout-controls" id="cameraInputRow"><label for="cameraInput">Policy camera input</label><select id="cameraInput"><option value="rgb">RGB</option><option value="gray">Grayscale</option></select></div>
           <label><input type="checkbox" id="respawn"> Move marker after arrival</label>
           <p id="markerStatus" class="trace-caption" role="status"></p>
+          <p id="markerReading" class="trace-caption" hidden></p>
+          <p id="coverageReading" class="trace-caption" hidden></p>
         </div>
       </section>
       <aside>
-        <section class="controls">
+        <section id="sessionSettings" class="controls">
           <div class="panel-heading"><h2>Session</h2><span id="status" role="status" class="status">Ready</span></div>
           <div id="backendRow" class="field" hidden><label for="backend">Simulation</label><select id="backend"><option value="local">Kinematic model</option><option value="gazebo">Gazebo lab</option></select></div>
           <div class="field"><label for="speed">Playback speed</label><select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option><option value="16">16×</option><option value="32">32×</option><option value="64">64×</option></select></div>
           <div class="field"><label for="learning">Learn from moves</label><input type="checkbox" id="learning" role="switch" checked></div>
+          <div id="recentActionsSettings">
+            <div class="field"><label for="recentActions">Use recent action outcomes</label><input type="checkbox" id="recentActions" aria-describedby="recentActionsNote trialSettingsNote"></div>
+            <p id="recentActionsNote" class="subtle"><span id="recentWaypointNote">Skala remembers which commands it tried in each state throughout this trial, including which ones stalled.</span><span id="recentMarkerNote" hidden>Skala remembers where the camera saw the marker and which commands it tried in each state during this trial.</span><span id="recentBaselineNote" hidden>After the programmed search finds the marker, Skala remembers which commands it tried in each driving state during this trial.</span></p>
+          </div>
+          <div id="searchCoverageSettings" hidden>
+            <div class="field"><label for="searchCoverage">Learn from searched areas</label><input type="checkbox" id="searchCoverage" aria-describedby="searchCoverageNote"></div>
+            <p id="searchCoverageNote" class="subtle">While the marker is unknown, the camera policy uses areas seen this trial to compare search moves. Training saves this policy separately.</p>
+          </div>
           <div class="field"><label for="maxSteps">Moves per trial</label><input type="text" id="maxSteps" required autocomplete="off" spellcheck="false" aria-describedby="trialSettingsNote"></div>
           <div class="field"><label for="startEpsilon">Starting ε (%)</label><input type="number" id="startEpsilon" min="0" max="100" step="any" required aria-describedby="trialSettingsNote"></div>
           <div class="field"><label for="manualEpsilon">Start manual runs at set ε</label><input type="checkbox" id="manualEpsilon" checked aria-describedby="manualEpsilonNote"></div>
@@ -88,7 +101,6 @@
           <p id="cameraStats" class="subtle" hidden></p>
           <p id="memoryNote" class="subtle" role="status">Learning is saved in this browser.</p>
         </section>
-        <p id="notice" role="alert" hidden></p>
       </aside>
     </div>
     <section id="completedTrials" class="data-panel" aria-labelledby="resultsTitle">

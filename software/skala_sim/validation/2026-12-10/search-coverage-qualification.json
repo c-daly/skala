@@ -1,0 +1,138 @@
+{
+  "status": "passed",
+  "scope": "Sensor coverage, marker policy integration, checkpoint isolation and reproducibility of the reported comparison. Navigation improvement was tested and was not established.",
+  "source_sha256": {
+    "software/skala_sim/gym/app.mjs": "1430f0c4242f9d9d9299b9a17ff50bbb2d5af7c20dbbd766a439ff05c61eacd8",
+    "software/skala_sim/gym/camera-policy.mjs": "32a8c172cef5d6cbf598c4e6146c960b4ff335bd8eec734d1c76f31739869b58",
+    "software/skala_sim/gym/camera-training.mjs": "5ff1b3ab147af08d6116318a225221966ded8b192fe7a1307a0b6107f952bc81",
+    "software/skala_sim/gym/marker-memory.mjs": "446d6eb95a1e2f1767e6556ed1e322914eef61e45a0702e01c4309ff43dab142",
+    "software/skala_sim/gym/search-coverage.mjs": "0814a63b362bb69fb44f43f5fccfe14587fc9d2ee7f493d468e5d1c8ab4ed2b4",
+    "software/skala_sim/gym/index.html": "0f9cc2bf586eacf82869d3d5610168f0a6b9e8f8f6f24e364598026e0926a533",
+    "software/skala_sim/gym/gym.css": "353563019506f299c2cdd464f1f5250d4f9c56f73abe1b9fe15ab2fa23063c5a",
+    "software/skala_sim/gym/wall-policy.json": "293197801b70e9cc18b0471a8ac90a46e38a46a2b420f2fe85253420a7b617fa",
+    "software/skala_sim/gym/marker-odometry.mjs": "d70187d3ddfd1e1e84cdca57805cbd8bf5d519968ff68910884206112ed4f5e7",
+    "software/skala_sim/gym/visible-app.mjs": "7dc169cacbc16b44c73e3e5f4460d388347a68d1d82bb5d676022166ff50c9b2",
+    "software/skala_sim/gym/locate.mjs": "ef9665916fa3d58a1177f19045a1172f5c357f63f2d9793e5a3f281128cc300f",
+    "software/skala_sim/gym/scenarios.mjs": "de785bd1ae39861f4131be972167ffa2a1efbafead3176f2bc83e1301c7f35be",
+    "software/skala_sim/gym/engine.mjs": "e6c510c67d8e75b52a5b0766880fa7055030efbc7c4d728bc0b3da4f0c665903",
+    "software/skala_sim/tests/search_coverage.mjs": "aad72e50693d88a98ef3daabc3b73e7972bd0f84a0744defc59aa47b06e1dc59",
+    "software/skala_sim/tests/search_coverage_policy.mjs": "65298e3f648838dc4ef0688018ef013a258756fefd9e7fdf89c7f7275da3a41a",
+    "software/skala_sim/tests/search_coverage_training.mjs": "5e14170bd0f53dd09416c06570f7a6c4422f1576da9effecb7e1a39e8cc862d4",
+    "software/skala_sim/tests/search_coverage_browser.cjs": "00161dba36a1863a7ed802b66b4786a5a69298c8272183822b8cf827e9d4b03c",
+    "software/skala_sim/tests/search_coverage_gazebo.mjs": "869645b417d1f532b2baf6dfb63d1ad38cf087af431a7adf9b476bfbf6248b57"
+  },
+  "artifact_sha256": {
+    "software/skala_sim/validation/2026-12-10/search-coverage-comparison.json": "b4936797ce0f35b21186bff6a9eec70f2b1477ed0d3b307f2b5dc4123fb4a302"
+  },
+  "physical_robot_tested": false,
+  "gazebo": {
+    "world": "Gazebo doorway",
+    "placement": {
+      "x": 1.6,
+      "y": 0
+    },
+    "firstCells": 2,
+    "finalSearchedCells": 396,
+    "freshTrialCells": 0,
+    "history": [
+      {
+        "step": 0,
+        "localized": true,
+        "available": true,
+        "searched": 2,
+        "newCells": 2,
+        "repeatedFrameNewCells": 0
+      },
+      {
+        "step": 1,
+        "localized": true,
+        "available": true,
+        "searched": 4,
+        "newCells": 2,
+        "repeatedFrameNewCells": 0
+      },
+      {
+        "step": 2,
+        "localized": true,
+        "available": true,
+        "searched": 17,
+        "newCells": 13,
+        "repeatedFrameNewCells": 0
+      },
+      {
+        "step": 3,
+        "localized": true,
+        "available": true,
+        "searched": 63,
+        "newCells": 46,
+        "repeatedFrameNewCells": 0
+      },
+      {
+        "step": 4,
+        "localized": true,
+        "available": true,
+        "searched": 175,
+        "newCells": 112,
+        "repeatedFrameNewCells": 0
+      },
+      {
+        "step": 5,
+        "localized": true,
+        "available": true,
+        "searched": 250,
+        "newCells": 75,
+        "repeatedFrameNewCells": 0
+      },
+      {
+        "step": 6,
+        "localized": true,
+        "available": true,
+        "searched": 322,
+        "newCells": 72,
+        "repeatedFrameNewCells": 0
+      },
+      {
+        "step": 7,
+        "localized": true,
+        "available": true,
+        "searched": 396,
+        "newCells": 74,
+        "repeatedFrameNewCells": 0
+      }
+    ]
+  },
+  "gazeboOperatorUI": {
+    "world": "Isolated doorway on 18781",
+    "moves": 5,
+    "markerHidden": true,
+    "pageErrors": 0,
+    "reading": "247 cells seen this trial \u00b7 81 new in this view \u00b7 Predicted new view left 42%, right 17%, forward 8%"
+  },
+  "kinematicBrowser": {
+    "initialCells": 154,
+    "repeatedView": true,
+    "freshPlacement": true,
+    "sensorReset": true,
+    "timeoutReset": true,
+    "inheritedBase": true,
+    "inheritedWallExample": true,
+    "inheritedGenerations": 2,
+    "trainedGenerations": 6,
+    "frozenCheckpoint": true,
+    "basePolicyPreserved": true,
+    "clearStartsFresh": true,
+    "observedPreferenceChange": "A0 to A4"
+  },
+  "regressions": [
+    "learned_camera.mjs",
+    "marker_memory.mjs",
+    "marker_memory_batch.mjs",
+    "marker_memory_browser.cjs",
+    "waypoint_recent_history.mjs"
+  ],
+  "experimentCommand": "node software/skala_sim/tests/search_coverage_training.mjs --experiment --train-seed=61217",
+  "otherTrainingSeeds": [
+    61218,
+    61219
+  ]
+}

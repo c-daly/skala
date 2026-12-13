@@ -14,7 +14,7 @@ The updated sheet shows front three-quarter, side, front and maintenance views. 
 
 The tiny USB-interface PCB stays inside the shell on its small carrier beneath the **rear** of the bridge. Plan for a small insulating holder within the existing shell outline. Reach it through the side opening, with removable roof trim providing additional access. Its cradle and light clip remain to be sized; exact PCB screw-hole spacing is optional. The [LiDAR assembly guide](../assembly/assembly-v2.md#9-fit-camera-audio-and-lidar) defines the mounting and cable route.
 
-This image is an **appearance proposal around the first CAD**, not an assembly drawing. Roof/rear/nose trim, vents, internal electronics, cable dressing and cosmetic details are illustrative. The [CAD preview and first-fit guide](shell-first-fit.md) define the actual new pieces; the current [hardware assembly](../assembly/assembly-v2.md#9-fit-camera-audio-and-lidar) defines the retained hardware. Printed fit, actual camera images, stop-button placement and ventilation still need qualification.
+This image is an **appearance proposal around the first CAD**, not an assembly drawing. Roof/rear/nose trim, vents, internal electronics, cable dressing and cosmetic details are illustrative. The [CAD preview and first-fit guide](shell-first-fit.md) define the actual new pieces; the current [hardware assembly](../assembly/assembly-v2.md#9-fit-camera-audio-and-lidar) defines the retained hardware. Printed fit, actual camera images, actuator switch access and ventilation still need qualification.
 
 ![Actual first shell CAD with the shortened cheeks and separate fixed mounting brackets](../concept/2026-11-26-shell-cad.png)
 
@@ -48,7 +48,7 @@ These are service groups, not final print-part counts. B/C have first-fit CAD; A
 
 SH1 uses four replaceable brackets under each side of the deck, attached through spare holes. Accessible M3 cover screws are separate from these deck fixings. Removing a cover must not loosen a sensor bracket, change board spacing or disturb track adjustment. The [first-fit guide](shell-first-fit.md#mounting-the-first-left-side-set) gives holes, fastener stacks and the initial installation sequence. The shell is not a carrying handle.
 
-Normal servicing should need only the affected panel: the left cheek for Pi connectors, rear side cover for the rear electronics, and future rear hatch for the compute bank. The camera mechanism stays exposed. The small LiDAR PCB's holder stays on P17 when a cover comes away; keep its USB/scanner leads with the stationary structure rather than tying them to a removable panel. After removing the cover screws, SH1's planned path is 3 mm outward, 10 mm upward, then outward past the track. Future roof pieces must clear the LiDAR bridge and hanging motor. Keep the stop button directly reachable with every panel installed; its position belongs to the [power and harness plan](../assembly/hardware-v2.md#where-the-parts-go).
+Normal servicing should need only the affected panel: the left cheek for Pi connectors, rear side cover for the rear electronics, and future rear hatch for the compute bank. The camera mechanism stays exposed. The small LiDAR PCB's holder stays on P17 when a cover comes away; keep its USB/scanner leads with the stationary structure rather than tying them to a removable panel. After removing the cover screws, SH1's planned path is 3 mm outward, 10 mm upward, then outward past the track. Future roof pieces must clear the LiDAR bridge and hanging motor. Keep the actuator power switch reachable with all panels installed. Check its location against the [power and harness plan](../assembly/hardware-v2.md#where-the-parts-go).
 
 ## Fit the selected shape around the current robot
 
@@ -58,7 +58,7 @@ The existing sensor audit bounds the nominal rigid head by a 49.531 mm radius ab
 
 Keep the LiDAR's scan band unobstructed through 360 degrees, with no roof lip or decorative fin rising into it. Keep cosmetic trim out of the space between the bridge and the A1's hanging motor: the current candidate has only 8.5 mm nominal clearance there. The P17 carrier below the bridge is separate from this motor space. Leave direct acoustic openings over both WM8960 microphones and a useful airflow path around the Pi/HAT. Compare simultaneous capture temperatures and microphone recordings with the panels fitted and removed before fixing the vent pattern. Keep track clearance and underside access independent of the cosmetic shell.
 
-The bank dimensions with its connector, stop enclosure, final cable bends and cooling arrangement remain inputs to the panel geometry. They do not prevent agreeing the silhouette and panel groups now.
+The bank dimensions with its connector, actuator switch terminals, final cable bends and cooling arrangement remain inputs to the panel geometry. They do not prevent agreeing the silhouette and panel groups now.
 
 ## First modeling and fitting pass
 
@@ -66,13 +66,13 @@ Proceed directly from CAD checks to printed fit pieces; there is no cardboard st
 
 1. Review the SH1 CAD and its clearance/removal receipt. The cut-back front preserves the intended head travel; the generated appearance sheet supplies styling context only.
 2. Print the first left cheek, rear side cover and four brackets using the [first-fit package](shell-first-fit.md#files-and-first-print-quantities). Fit them to the actual assembly and check the silhouette, camera images, ribbon movement, plug access and independent removal. Separate tab or seam samples remain optional.
-3. Correct the CAD from that physical fit before completing the other side and the remaining roof/rear/nose panels. Resolve the stop opening and battery access, then vents and red trim. Recheck changed interfaces and record added mass before loaded driving checks.
+3. Correct the CAD from that physical fit before completing the other side and the remaining roof/rear/nose panels. Resolve switch access and battery access, then vents and red trim. Recheck changed interfaces and record added mass before loaded driving checks.
 
 The next step is to review and fit the first printed set. The existing base, sensor mounts and assembly instructions remain the starting hardware.
 
 ## Replacement electronics and cable access
 
-The current shell fit uses the Pi 5 R2 plate, OpenRB USB-C rear access, the separate BNO085 plate and the LM2596 servo wiring. Recheck actual plug exits, QT access, cooling, the forward pan-lead bend and the front power tray against the shell. Keep the wireless dongle accessible until onboard wireless is verified.
+The current shell fit uses the Pi 5 R2 plate, OpenRB USB-C rear access, the separate BNO085 plate and the LM2596 servo wiring. With the rear-exit P13 installed, check the pan plug behind the fixture and the front power tray against the shell. Recheck the other plug exits, QT access and cooling. Keep the wireless dongle accessible until onboard wireless is verified.
 
 Retain the movable conventional camera at the front. The selected direction for the additional Arducam ToF module is a **fixed, low front-centre mounting**, aimed toward the ground ahead, on a removable bracket with an angle adjustable during testing. Its role is nearby depth and floor geometry while the main camera looks around. Exact module identity, minimum range, field of view, height, angle and aperture are not yet established; no ToF CAD, electrical integration or drop-off qualification is claimed. An ultrasonic module is also available, but no installation role is selected.
 

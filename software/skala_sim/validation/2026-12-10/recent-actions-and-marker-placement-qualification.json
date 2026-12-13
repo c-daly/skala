@@ -1,0 +1,386 @@
+{
+  "status": "passed",
+  "scope": "Automatic marker placement on clear floor across walls and opt-in recent state-action outcomes for waypoint trials.",
+  "physical_robot_tested": false,
+  "source_sha256": {
+    "software/skala_sim/gym/app.mjs": "cfc5857cdf2834b44acf92d1ef36c2aba93992f67a2da32281af679e0b0854cb",
+    "software/skala_sim/gym/engine.mjs": "9b2b42575ce37674f5e6e9ac43f6128989da11eb003b4a38a68bacb707d15dcc",
+    "software/skala_sim/gym/index.html": "b6d497a0faac44a343e801009f1d6d3ace60e5aec47a1af23bfd793f52a31887",
+    "software/skala_sim/gym/visible-app.mjs": "9b0b47dd0245ef9231bf213ab927b3dd36a640406f69bca3e7f69b111eca9f13",
+    "software/skala_sim/tests/marker_placement.mjs": "448743ad42e1764b83676ab0dbff45d2f82ba3c67d2fbebff24fc97461763c4e",
+    "software/skala_sim/tests/start_run_browser.cjs": "987e11e6add4053440ddf47a7a9cc9110a8546f2b904d548792126743f4f180e",
+    "software/skala_sim/tests/visible_target.mjs": "72f29c4d8c2658ed64a7248e9e58b223dd5a75a8bb290417959e1ba1bef69ba7",
+    "software/skala_sim/tests/waypoint_recent_actions.mjs": "55b900895f2e36079392bc08a51772863d01482f76b60ff5a77a7346c4c30db3",
+    "software/skala_sim/tests/waypoint_recent_actions_browser.cjs": "657d7602a6e0eaba476f057bef02539924bca6e62d12f5471b0ed0dfc6260c46",
+    "software/skala_sim/tests/waypoint_recent_history.mjs": "6d9a8bbc4fb37a48e902405c2afb6350e346ecc37df67210bf3b6a30fd1d6cdb"
+  },
+  "artifact_sha256": {
+    "software/skala_sim/validation/2026-12-10/waypoint-recent-actions.json": "9056dcc5dbb6e3286b32246af90de9dd55ae1b71592baeefff09cfb3e329c6e4"
+  },
+  "kinematicMarkerPlacement": {
+    "seed": 45367,
+    "method": "Test all four layouts first, then draw 256 points from each doorway pose in sequence. Count across-wall points only when fully clear of the wall on the far side. Check a collision-clear route through the gap for every one.",
+    "samplesPerPose": 256,
+    "fromSpawn": {
+      "fullyAcross": 96,
+      "occludedAcross": 93
+    },
+    "fromX1_5Y0": {
+      "fullyAcross": 148,
+      "occludedAcross": 134
+    }
+  },
+  "gazeboMarkerPlacement": {
+    "backend": "Gazebo S1 native RGB camera, disposable doorway, 4x requested simulation rate",
+    "seed": 482,
+    "sampling": "First nextPlacement(doorway, spawn, randomStream(482)). Seed selected for a point behind the wall within the initial camera field of view.",
+    "procedure": "Scripted operator track pulses using observer pose to position the camera. Fresh native RGB frame checked at spawn and after each pulse; no trained navigation evaluated.",
+    "itinerary": [
+      {
+        "x": 0,
+        "y": 1.3
+      },
+      {
+        "x": 1.15,
+        "y": 1.3
+      },
+      {
+        "x": 1.15,
+        "y": 0.058
+      }
+    ],
+    "goal": {
+      "x": 2.059,
+      "y": 0.058
+    },
+    "initial": {
+      "pulse": 0,
+      "pose": {
+        "x": -3.317105387746029e-10,
+        "y": -1.431861074693893e-13,
+        "heading": 4.920605521152266e-19
+      },
+      "simTime": 87.38,
+      "width": 640,
+      "height": 368,
+      "magentaPixels": 0,
+      "markerBox": null,
+      "observerBearingDegrees": 1.6135389326253553
+    },
+    "crossing": {
+      "pulse": 13,
+      "from": {
+        "x": 0.2952804175172485,
+        "y": 1.3042078659061898,
+        "heading": 0.09060386643389091
+      },
+      "to": {
+        "x": 0.5763707143437705,
+        "y": 1.3297456523012952,
+        "heading": 0.09060386643389091
+      }
+    },
+    "final": {
+      "pulse": 31,
+      "pose": {
+        "x": 1.1603744425199236,
+        "y": 0.06643108352779925,
+        "heading": -0.050591944009499984
+      },
+      "simTime": 153.17,
+      "width": 640,
+      "height": 368,
+      "magentaPixels": 12425,
+      "markerBox": {
+        "x": 252,
+        "y": 104,
+        "w": 89,
+        "h": 140
+      },
+      "observerBearingDegrees": 2.3611602538428373
+    },
+    "firstMagenta": {
+      "pulse": 18,
+      "pose": {
+        "x": 1.1090347387039021,
+        "y": 1.3260776764697115,
+        "heading": -1.087157240817777
+      },
+      "simTime": 128.792,
+      "width": 640,
+      "height": 368,
+      "magentaPixels": 2269,
+      "markerBox": null,
+      "observerBearingDegrees": 9.127799710446945
+    },
+    "firstDetection": {
+      "pulse": 29,
+      "pose": {
+        "x": 1.1603744425603113,
+        "y": 0.06643108343600376,
+        "heading": -0.11605248115804939
+      },
+      "simTime": 151.13,
+      "width": 640,
+      "height": 368,
+      "magentaPixels": 12636,
+      "markerBox": {
+        "x": 214,
+        "y": 103,
+        "w": 90,
+        "h": 142
+      },
+      "observerBearingDegrees": 6.111772762942207
+    },
+    "passed": true
+  },
+  "gazeboRecentActionCases": {
+    "blocked": {
+      "protocol": {
+        "world": "Gazebo doorway",
+        "scene": "robot reset to 0,0,0; map click across solid wall",
+        "target": {
+          "x": 1.6,
+          "y": 0
+        },
+        "maxMoves": 30,
+        "commandSeconds": 0.5,
+        "training": "20 open-floor kinematic episodes, seed 7251, then frozen",
+        "guidance": false,
+        "epsilon": 0,
+        "controller": "track odometry corrected by each settled lidar scan; observer pose used only for qualification",
+        "repeatedStall": "Translation <5 mm and rotation <0.02 rad; same action previously stalled within 12 steps, 2 cm and 2 deg."
+      },
+      "baseline": {
+        "summary": {
+          "recentActions": false,
+          "arrivedPhysically": false,
+          "observedStatus": "timeout",
+          "moves": 30,
+          "physicalStart": {
+            "x": -3.345006431339128e-10,
+            "y": -1.445342640283947e-13,
+            "heading": 5.239469866107792e-19
+          },
+          "physicalEnd": {
+            "x": 0.29950099972541144,
+            "y": -2.7696609175816676e-06,
+            "heading": -4.0194816422460736e-06
+          },
+          "physicalDistanceM": 1.3004990002775378,
+          "physicalProgressM": 0.2995010000569629,
+          "physicalPathM": 0.29954579733069403,
+          "physicalTurnRad": 8.175769755390839e-06,
+          "stalledMoves": 27,
+          "repeatedPhysicalStalls": 26,
+          "productiveRepeats": 2,
+          "changedPreferences": 0,
+          "firstChanged": null,
+          "measuredActiveSeconds": 36.34599999999999,
+          "estimatedProgressM": 0.30099919477673054,
+          "returnM": -0.4259208052232693
+        },
+        "executedActions": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "recent": {
+        "summary": {
+          "recentActions": true,
+          "arrivedPhysically": false,
+          "observedStatus": "timeout",
+          "moves": 30,
+          "physicalStart": {
+            "x": -7.718355675427494e-10,
+            "y": -2.062852958834405e-14,
+            "heading": 3.9184844793142194e-11
+          },
+          "physicalEnd": {
+            "x": 0.2985358248931426,
+            "y": -0.0037403119552992066,
+            "heading": 0.04326522748437219
+          },
+          "physicalDistanceM": 1.3014695497859703,
+          "physicalProgressM": 0.2985304509858653,
+          "physicalPathM": 0.32080472110950414,
+          "physicalTurnRad": 0.9256267012134615,
+          "stalledMoves": 16,
+          "repeatedPhysicalStalls": 14,
+          "productiveRepeats": 2,
+          "changedPreferences": 11,
+          "firstChanged": 5,
+          "measuredActiveSeconds": 37.433999999999884,
+          "estimatedProgressM": 0.2983384194171419,
+          "returnM": -0.4503415805828558
+        },
+        "executedActions": [
+          0,
+          0,
+          0,
+          0,
+          4,
+          0,
+          5,
+          0,
+          0,
+          4,
+          0,
+          5,
+          0,
+          0,
+          4,
+          0,
+          5,
+          0,
+          0,
+          4,
+          0,
+          5,
+          0,
+          0,
+          4,
+          0,
+          5,
+          0,
+          0,
+          4
+        ]
+      }
+    },
+    "clear": {
+      "protocol": {
+        "world": "Gazebo doorway",
+        "scene": "clear reverse path",
+        "target": {
+          "x": -0.8,
+          "y": 0
+        },
+        "maxMoves": 20,
+        "commandSeconds": 0.5,
+        "training": "20 open-floor kinematic episodes, seed 7251, then frozen",
+        "guidance": false,
+        "epsilon": 0,
+        "controller": "track odometry corrected by each settled lidar scan; observer pose used only for qualification",
+        "repeatedStall": "Translation <5 mm and rotation <0.02 rad; same action previously stalled within 12 steps, 2 cm and 2 deg."
+      },
+      "baseline": {
+        "summary": {
+          "recentActions": false,
+          "arrivedPhysically": true,
+          "observedStatus": "reached",
+          "moves": 7,
+          "physicalStart": {
+            "x": -7.075055816225394e-10,
+            "y": 8.308299696489522e-12,
+            "heading": -2.5223238468409103e-10
+          },
+          "physicalEnd": {
+            "x": -0.7671340007400317,
+            "y": -8.951900358296378e-06,
+            "heading": -2.495694719394966e-10
+          },
+          "physicalDistanceM": 0.03286600047910851,
+          "physicalProgressM": 0.767133998813386,
+          "physicalPathM": 0.7671340001117726,
+          "physicalTurnRad": 4.8781005631074484e-05,
+          "stalledMoves": 0,
+          "repeatedPhysicalStalls": 0,
+          "productiveRepeats": 6,
+          "changedPreferences": 0,
+          "firstChanged": null,
+          "measuredActiveSeconds": 8.602000000000004,
+          "estimatedProgressM": 0.7671974651658713,
+          "returnM": 0.5951574651658712
+        },
+        "executedActions": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "recent": {
+        "summary": {
+          "recentActions": true,
+          "arrivedPhysically": true,
+          "observedStatus": "reached",
+          "moves": 7,
+          "physicalStart": {
+            "x": -3.31697524532388e-10,
+            "y": -1.4318594629814151e-13,
+            "heading": 3.4300303956396377e-19
+          },
+          "physicalEnd": {
+            "x": -0.7724500004658099,
+            "y": -1.5282947540069e-13,
+            "heading": 1.0501633290647575e-17
+          },
+          "physicalDistanceM": 0.027549999534190128,
+          "physicalProgressM": 0.7724500001341124,
+          "physicalPathM": 0.7724500001341124,
+          "physicalTurnRad": 1.1063037703974159e-17,
+          "stalledMoves": 0,
+          "repeatedPhysicalStalls": 0,
+          "productiveRepeats": 6,
+          "changedPreferences": 0,
+          "firstChanged": null,
+          "measuredActiveSeconds": 8.431999999999988,
+          "estimatedProgressM": 0.7723967448415755,
+          "returnM": 0.6037567448415757
+        },
+        "executedActions": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "lightweightBrowser": {
+    "marker": "Learned and programmed marker modes both started with the sampled hidden (1.6, 0) goal on doorway. Manual positions survived mode changes. An automatic timeout retry retained its target.",
+    "waypoint": "Frozen policy, zero exploration. First five baseline moves were forward. With recent outcomes enabled, the fifth preference changed from A0 to A4. The retry began with fresh context, and all 100 practice rows reflected the selected setting.",
+    "exercised": [
+      "start_run_browser.cjs",
+      "marker_crossing_browser.cjs",
+      "placed_trial_options.cjs",
+      "exploration_continuity.cjs",
+      "waypoint_recent_actions_browser.cjs"
+    ]
+  }
+}

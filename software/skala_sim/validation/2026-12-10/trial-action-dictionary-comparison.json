@@ -1,0 +1,195 @@
+{
+  "environment": "Kinematic simulator. Frozen checkpoint and scene seeds matched across both implementations. No physical robot or live shared world was driven.",
+  "arms": {
+    "last16": "Previous production controller with 16 most recent completed actions per trial.",
+    "trialDictionary": "Trial-local state\u2013action table for all completed visits in a trial."
+  },
+  "methods": {
+    "waypoint": "Three independently trained waypoint checkpoints, 20 open-floor training episodes with recent outcomes off. Each replayed 48 held-out starts per layout from seed 81001 through 81048 with outcomes on and programmed routing off. Arrival uses physical endpoint. All moves use 0.5 active simulated seconds.",
+    "marker": "One RGB camera checkpoint trained in 1,152 baseline open-floor episodes, training-scene seed 500. Each arm replayed 24 held-out scene seeds per layout starting at 418391 with stride 5281. Simulated lidar-matched odometry. Markers unknown until a camera sighting, 160-command limit, all moves cost 0.5 s.",
+    "matchedExplorationSteps": "Checked identical exploratory decisions and sampled actions for the shared prefix of each pair; regular non-exploring decisions may diverge.",
+    "repeatedStalls": "Waypoint actions with <5 mm physical translation and <0.02 rad rotation, for which same action stalled in any of previous 12 moves within 2 cm/2 deg. Separate from the policy matching function.",
+    "totalStalls": "Waypoint actions with less than 5 mm physical translation and less than 0.02 rad physical rotation.",
+    "everRepeatedStalls": "Waypoint stalls where the same action previously stalled at the matched physical pose at any point in the same trial.",
+    "longGapRepeatedStalls": "Waypoint stalls where the most recent previous physically matched stalled action was more than 16 moves ago; excludes nearer repeats.",
+    "productiveRepeats": "Consecutive equal waypoint commands when the current command reduces physical distance by at least 5 mm.",
+    "repeatOverrides": "Marker commands where same-state history changed the preference, before epsilon exploration.",
+    "memoryOverrides": "Marker commands where remembered bearing changed the visual preference, before the state-action lookup and epsilon exploration."
+  },
+  "sourceHashes": {
+    "last16": {
+      "engine.mjs": "e6a928074b935110586fac618c5e4e2954f3857d6b600d5e2dd2bbc6027b628a",
+      "marker-memory.mjs": "29cdaa36111fe85dc3c8faddc2ddf3f5f25fd7b0f374cdc9a41771b6889f5180",
+      "camera-policy.mjs": "f166890e1dee7536cd592f7b891bb582d200d1457779d45008fc7b85242c1912",
+      "camera-training.mjs": "1f226ff5f784f6dd65e9184ad32ebe4e339ffd0b832a9e5556840c8f220cf60d",
+      "marker-odometry.mjs": "d70187d3ddfd1e1e84cdca57805cbd8bf5d519968ff68910884206112ed4f5e7",
+      "scenarios.mjs": "de785bd1ae39861f4131be972167ffa2a1efbafead3176f2bc83e1301c7f35be",
+      "visible-app.mjs": "7dc169cacbc16b44c73e3e5f4460d388347a68d1d82bb5d676022166ff50c9b2",
+      "locate.mjs": "ef9665916fa3d58a1177f19045a1172f5c357f63f2d9793e5a3f281128cc300f"
+    },
+    "trialDictionary": {
+      "engine.mjs": "e6c510c67d8e75b52a5b0766880fa7055030efbc7c4d728bc0b3da4f0c665903",
+      "marker-memory.mjs": "033f4de493e43777bac9fb5847a811af60d49e9e38f857b9d11d7eea0fe6f0a8",
+      "camera-policy.mjs": "f166890e1dee7536cd592f7b891bb582d200d1457779d45008fc7b85242c1912",
+      "camera-training.mjs": "1f226ff5f784f6dd65e9184ad32ebe4e339ffd0b832a9e5556840c8f220cf60d",
+      "marker-odometry.mjs": "d70187d3ddfd1e1e84cdca57805cbd8bf5d519968ff68910884206112ed4f5e7",
+      "scenarios.mjs": "de785bd1ae39861f4131be972167ffa2a1efbafead3176f2bc83e1301c7f35be",
+      "visible-app.mjs": "7dc169cacbc16b44c73e3e5f4460d388347a68d1d82bb5d676022166ff50c9b2",
+      "locate.mjs": "ef9665916fa3d58a1177f19045a1172f5c357f63f2d9793e5a3f281128cc300f"
+    }
+  },
+  "waypoint": {
+    "checkpoints": [
+      {
+        "seed": 7251,
+        "sha256": "f880e462557bddaa26b11f77df91069953f30ac80e6bc00788b51dd1b0d9b640"
+      },
+      {
+        "seed": 19383,
+        "sha256": "da7b8afa5bd64a1f4044e74c7653db7eccec2b09d0a1ce08481a9a89f534f4e9"
+      },
+      {
+        "seed": 60493,
+        "sha256": "8736d56e809fe9db9afab73e3b7ce07a4eaf125ca7276b1c9137cbb2ad011960"
+      }
+    ],
+    "panels": {
+      "open": {
+        "trials": 144,
+        "last16": {
+          "arrivals": 144,
+          "steps": 5434,
+          "totalStalls": 0,
+          "everRepeatedStalls": 0,
+          "repeatedStalls": 0,
+          "longGapRepeatedStalls": 0,
+          "productiveRepeats": 2746
+        },
+        "trialDictionary": {
+          "arrivals": 144,
+          "steps": 5434,
+          "totalStalls": 0,
+          "everRepeatedStalls": 0,
+          "repeatedStalls": 0,
+          "longGapRepeatedStalls": 0,
+          "productiveRepeats": 2746
+        },
+        "arrivedOnlyWithLast16": 0,
+        "arrivedOnlyWithDictionary": 0,
+        "matchedExplorationSteps": 5434
+      },
+      "doorway": {
+        "trials": 144,
+        "last16": {
+          "arrivals": 98,
+          "steps": 10985,
+          "totalStalls": 1574,
+          "everRepeatedStalls": 1083,
+          "repeatedStalls": 142,
+          "longGapRepeatedStalls": 910,
+          "productiveRepeats": 2388
+        },
+        "trialDictionary": {
+          "arrivals": 98,
+          "steps": 10965,
+          "totalStalls": 1142,
+          "everRepeatedStalls": 224,
+          "repeatedStalls": 102,
+          "longGapRepeatedStalls": 102,
+          "productiveRepeats": 2418
+        },
+        "arrivedOnlyWithLast16": 0,
+        "arrivedOnlyWithDictionary": 0,
+        "matchedExplorationSteps": 10965
+      },
+      "offset": {
+        "trials": 144,
+        "last16": {
+          "arrivals": 87,
+          "steps": 11796,
+          "totalStalls": 1984,
+          "everRepeatedStalls": 1320,
+          "repeatedStalls": 182,
+          "longGapRepeatedStalls": 1105,
+          "productiveRepeats": 1990
+        },
+        "trialDictionary": {
+          "arrivals": 87,
+          "steps": 11796,
+          "totalStalls": 1394,
+          "everRepeatedStalls": 297,
+          "repeatedStalls": 129,
+          "longGapRepeatedStalls": 144,
+          "productiveRepeats": 2043
+        },
+        "arrivedOnlyWithLast16": 0,
+        "arrivedOnlyWithDictionary": 0,
+        "matchedExplorationSteps": 11796
+      }
+    }
+  },
+  "marker": {
+    "checkpoints": [
+      {
+        "seed": 91317,
+        "sha256": "cd220053d62761389a1910ce0631467c044457fc4159c97664036173cccfa62e"
+      }
+    ],
+    "panels": {
+      "open": {
+        "trials": 24,
+        "last16": {
+          "arrivals": 19,
+          "steps": 2667,
+          "memoryOverrides": 1547,
+          "repeatOverrides": 387
+        },
+        "trialDictionary": {
+          "arrivals": 20,
+          "steps": 2683,
+          "memoryOverrides": 1563,
+          "repeatOverrides": 398
+        },
+        "arrivedOnlyWithLast16": 0,
+        "arrivedOnlyWithDictionary": 1,
+        "matchedExplorationSteps": 2667
+      },
+      "doorway": {
+        "trials": 24,
+        "last16": {
+          "arrivals": 14,
+          "steps": 2841,
+          "memoryOverrides": 1179,
+          "repeatOverrides": 307
+        },
+        "trialDictionary": {
+          "arrivals": 13,
+          "steps": 2860,
+          "memoryOverrides": 1200,
+          "repeatOverrides": 340
+        },
+        "arrivedOnlyWithLast16": 1,
+        "arrivedOnlyWithDictionary": 0,
+        "matchedExplorationSteps": 2841
+      },
+      "offset": {
+        "trials": 24,
+        "last16": {
+          "arrivals": 14,
+          "steps": 2756,
+          "memoryOverrides": 1138,
+          "repeatOverrides": 358
+        },
+        "trialDictionary": {
+          "arrivals": 13,
+          "steps": 2797,
+          "memoryOverrides": 1073,
+          "repeatOverrides": 398
+        },
+        "arrivedOnlyWithLast16": 1,
+        "arrivedOnlyWithDictionary": 0,
+        "matchedExplorationSteps": 2756
+      }
+    }
+  }
+}

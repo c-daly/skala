@@ -174,7 +174,7 @@ The [first platform](physical-design-spec.md) has two fixed tracks and retains L
 | --- | --- |
 | Drive actuation | Two independently identified XL430 velocity channels; limits and acceleration bounds determined by bench/load tests |
 | Drive feedback | Actual position/velocity, temperature, voltage and inferred load; label load as inferred, never measured current |
-| IMU and power state | BNO085 SI-unit acceleration and gyro, quaternion, frame transform, capture times, gaps and reset state. Publish measured actuator rail/stop state when instrumented. |
+| IMU and power state | BNO085 SI-unit acceleration and gyro, quaternion, frame transform, capture times, gaps and reset state. The manual actuator switch has no feedback wire. Publish actuator rail state only if it is measured. |
 | LiDAR scan | Selected A1 capture format, angles/ranges and validity; capture timing, gaps and measured body-frame transform |
 | Camera | Selected format/resolution, frame timestamps and measured camera pose; declare moving frame only when pan/tilt is implemented |
 | Audio | Selected sample format/rate/channels, capture clock, sample positions, gaps and restart boundaries |

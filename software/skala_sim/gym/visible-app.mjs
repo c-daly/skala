@@ -1,4 +1,4 @@
-import {rayScan, SCENARIOS, targetIsFree, wallRay} from './scenarios.mjs';
+import {INNER_EDGE, rayScan, SCENARIOS, targetIsFree, wallRay} from './scenarios.mjs';
 import {locateMarker} from './locate.mjs';
 import {renderScene} from './visible-scene.mjs';
 
@@ -40,7 +40,7 @@ export function markerFrame(layout, pose, marker, width = 640, height = 368, bac
 
 // Estimate ground-contact ranges from a level monocular camera. Reject columns
 // without a floor edge and leave bearings outside the camera's field of view empty.
-export function cameraRanges({rgb, width, height, fx, fy, cx, cy = (height-1)/2}) {
+export function cameraRanges({rgb, width, height, fx, fy, cx, cy = (height-1)/2}, input = 'rgb') {
   const ranges = Array(36).fill(null);
   if (!rgb || height < 4 || !(fx > 0 && fy > 0)) return ranges;
   for (let beam = -8; beam <= 8; beam++) {
@@ -49,7 +49,10 @@ export function cameraRanges({rgb, width, height, fx, fy, cx, cy = (height-1)/2}
     const bottom = 3 * ((height - 1) * width + col);
     for (let row = height - 3; row > cy + 1; row--) {
       const i = 3 * (row * width + col), j = i - 3*width;
-      const contrast = k => Math.max(Math.abs(rgb[k]-rgb[bottom]), Math.abs(rgb[k+1]-rgb[bottom+1]), Math.abs(rgb[k+2]-rgb[bottom+2]));
+      const contrast = k => {
+        const r = rgb[k]-rgb[bottom], g = rgb[k+1]-rgb[bottom+1], b = rgb[k+2]-rgb[bottom+2];
+        return input === 'gray' ? Math.abs(.2126*r+.7152*g+.0722*b) : Math.max(Math.abs(r), Math.abs(g), Math.abs(b));
+      };
       if (contrast(i) < 24 || contrast(j) < 24) continue;
       const range = cameraHeight * fy / ((row + .5 - cy) * Math.cos(angle));
       if (range > .08 && range < 9) ranges[(beam + 36) % 36] = range;
@@ -68,10 +71,18 @@ export function detectGoal(frame, pose) {
 }
 
 export function nextPlacement(layout, pose, random = Math.random) {
+  // Sample the whole floor. A partition can hide a reachable marker until Skala moves.
+  const coordinate = () => Number(((random() * 2 - 1) * INNER_EDGE).toFixed(3));
+  const available = point => targetIsFree(layout, point) && Math.hypot(point.x - pose.x, point.y - pose.y) >= .8;
   for (let tryNumber = 0; tryNumber < 256; tryNumber++) {
-    const heading = random() * 2 * Math.PI, range = .8 + random() * 1.4;
-    const point = {x:pose.x + range * Math.cos(heading), y:pose.y + range * Math.sin(heading)};
-    if (targetIsFree(layout, point) && clearSight(layout, pose, point)) return point;
+    const point = {x:coordinate(), y:coordinate()};
+    if (available(point)) return point;
+  }
+  // A replay can supply a fixed random draw. Search clear floor if every draw was rejected.
+  for (let x = -2.5; x <= 2.5; x += .5) {
+    for (let y = -2.5; y <= 2.5; y += .5) {
+      if (available({x, y})) return {x, y};
+    }
   }
   throw new Error('Could not find a clear placement. Choose one on the floor.');
 }

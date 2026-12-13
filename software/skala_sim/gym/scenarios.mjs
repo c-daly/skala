@@ -321,7 +321,10 @@ function mergeSurface(lines, observed) {
   lines.push(observed);
 }
 export class MeasuredSurfaceMap {
-  constructor() { this.lines=[]; this.pose=null; this.odom=null; this.occupied=new Map(); }
+  constructor({recordOccupancy = true} = {}) {
+    this.lines=[]; this.pose=null; this.odom=null; this.occupied=new Map();
+    this.recordOccupancy=recordOccupancy;
+  }
   // Endpoint evidence is distinct from line features used for pose estimation.
   // A beam only marks its terminal cell. Traversal of a cell removes stale hits.
   markReturns(pose, scan, offset) {
@@ -388,7 +391,7 @@ export class MeasuredSurfaceMap {
       if (!this.lines.length) accepted=lines.length>0;
       if (accepted) {
         for (const line of lines) mergeSurface(this.lines,line);
-        this.markReturns(pose, scan, offset);
+        if (this.recordOccupancy) this.markReturns(pose, scan, offset);
       }
     }
     if (accepted || !this.odom) {

@@ -1,0 +1,82 @@
+{
+  "status": "passed",
+  "scope": "Manual Start run control in the waypoint and marker gyms, a clear suggested target, and validation of operator coordinates.",
+  "physical_robot_tested": false,
+  "source_sha256": {
+    "software/skala_sim/gym/app.mjs": "b0515ec1b44b683969064d5f5d9cf9582caa3a1ec437ae2748f370da9fed3260",
+    "software/skala_sim/gym/index.html": "6ff041b8af32223e52c5799c2f84cb1bf21e8331ff6bb915ceb1bac199a20e10",
+    "software/skala_sim/gym/gym.css": "cdb4c565f73f86b3a4ce448b9a9791c1173c72bbf00b632275dfc5677a91d6e6",
+    "software/skala_sim/tests/start_run_browser.cjs": "4f7b9a8afed059e3e2aa4562e8c32c5c1c520ccf49abc126b6f1d36fd684074d"
+  },
+  "artifact_sha256": {},
+  "lightweightBrowser": {
+    "outcomes": [
+      {
+        "mode": "waypoint",
+        "layout": "doorway",
+        "width": 1280,
+        "height": 800,
+        "buttonTop": 148.125,
+        "target": {
+          "x": 0.25,
+          "y": 0,
+          "clear": true
+        },
+        "firstMove": "A5"
+      },
+      {
+        "mode": "marker",
+        "layout": "generated",
+        "width": 375,
+        "height": 667,
+        "buttonTop": 197.21875,
+        "target": {
+          "x": 1,
+          "y": 0,
+          "clear": true
+        },
+        "firstMove": "A6"
+      }
+    ],
+    "explicitBlockedTargetPreserved": true
+  },
+  "gazeboBrowser": {
+    "backend": "Gazebo",
+    "layout": "doorway",
+    "isolated": true,
+    "beforeFix": {
+      "button": "Set waypoint",
+      "defaultTarget": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "afterSubmit": "Choose open floor with enough clearance for Skala."
+    },
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "startButton": {
+      "x": 668.78125,
+      "y": 148.125,
+      "width": 101.78125,
+      "height": 34.59375
+    },
+    "target": {
+      "x": 0.25,
+      "y": 0
+    },
+    "first": {
+      "status": "Running",
+      "notice": "",
+      "move": "1\t0.250 m · 0°\nState 240\n\tA5\n+0.20 / 0.00 m/s · Policy · ε 20.0%\n\t0.203 m · +22°\nState 481\n\t+0.047 m\t0.025 m\n1.26 s\n\t+0.022 m"
+    },
+    "last": {
+      "status": "Running",
+      "moves": 24,
+      "return": "−0.577 m",
+      "notice": ""
+    },
+    "successfulActionResponses": 24
+  }
+}

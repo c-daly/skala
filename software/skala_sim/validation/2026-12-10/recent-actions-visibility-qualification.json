@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "scope": "Discoverability of the waypoint recent action outcomes switch in the doorway gym.",
+  "source_sha256": {
+    "software/skala_sim/gym/index.html": "ca298a046ea45474a4a2567e8bef91b8a0562a706a1f13b1af87db29fc817983",
+    "software/skala_sim/gym/app.mjs": "f06819e25303f0e9742c5f80699d6e7bfaeb8f9af1ffc80c9615236280388522",
+    "software/skala_sim/gym/gym.css": "eb453b54a2cfbd540972267ec3089ee8861417c70103706a52125dd82788393a",
+    "software/skala_sim/tests/waypoint_recent_actions_browser.cjs": "c086ab32c5b85d369581c638adf487e034905a63f7f32dc1f649c5ef4237d6d0"
+  },
+  "artifact_sha256": {},
+  "lightweightBrowser": "Both marker modes showed the disabled control and its Map waypoint instruction. Returning to waypoint restored the checked, enabled switch. The selected setting applied to the next trial, retry and 100 practice targets.",
+  "gazeboBrowser": {
+    "originPorts": [
+      18773,
+      18771
+    ],
+    "layout": "doorway",
+    "mode": "read-only Chrome inspection",
+    "marker": "Control visible and disabled with a Map waypoint instruction.",
+    "waypoint": "Control visible and enabled; following the direct section link placed it 69 pixels from the top at 1280 x 800 on the marker gym origin."
+  }
+}

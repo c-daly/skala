@@ -1,14 +1,11 @@
 # Audio memory evidence for Skala
 
-Research handoff dated 2026-10-25; Skala construction status updated 2026-11-07. **Skala is partly assembled; physical audio capture is not yet qualified.** Cliste's audio/visual memory experiments can
-inform capture and later teaching activities while construction and remote-control
-play proceed independently. Processing can run on a central host; onboard cognition
-is not required. No hardware or Sophia integration is claimed by these results.
+This October 25 handoff records the audio memory available for the first proposed sound-and-sight experiments. For the December robot and its physical checks, see [Skala’s v2 build revision](../assembly/2026-12-09-build-revision.md).
 
 The separate Sophia image-memory connection was already exercised on October 23
 with numerical and trained codecs, including teaching and native workspace restart.
 The [shared milestones](../../../vault/20-areas/research/Cognition%20and%20Embodiment.md#milestones)
-tracks that integration alongside Skala. This handoff concerns transferring the
+track that integration alongside Skala. This handoff concerns transferring the
 later audio result to physical capture; it does not restart the image integration.
 
 ## What Skala can reuse
@@ -99,11 +96,7 @@ requirements rather than waiting on this recall query.
 
 ## Proposed experiment sequence
 
-This is the audio branch of the [recentered experiment agenda](../../../vault/20-areas/research/2026-10-25-sophia-cliste-experiments.md).
-The shared body-memory path first checks truthful event delivery (T1), then recall
-of one action episode with qualified sensory input (T2). This audio sequence can
-support that path or remain a separate teaching game; it does not gate P0's
-remote control, scripted behaviours or the existing Sophia image integration.
+The [October experiment draft](../../../vault/20-areas/research/Cognition%20and%20Embodiment/2026-10-25-sophia-cliste-experiments.md) proposed a sound-and-sight teaching game using a recorded action episode. The sequence below preserves that proposal.
 
 The offline sound/appearance association and native restart checks already have
 results. The work below transfers that function to the selected host, transport and

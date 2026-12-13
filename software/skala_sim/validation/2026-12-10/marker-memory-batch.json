@@ -1,0 +1,116 @@
+{
+  "training": {
+    "trainingSeed": 91317,
+    "input": "rgb",
+    "layout": "open",
+    "episodes": 1152,
+    "trainingScenesSeed": 500
+  },
+  "pairedEvaluation": {
+    "firstSceneSeed": 418391,
+    "seedStride": 5281,
+    "episodesPerLayout": 24,
+    "maxSteps": 160,
+    "settings": "Frozen image controller and matched exploration draws. Memory used robot-local lidar registration and estimated sighting coordinates."
+  },
+  "doorwayExample": [
+    {
+      "state": "in-view",
+      "target": {
+        "x": 0.8782331570882184,
+        "y": -0.011
+      },
+      "action": 2
+    },
+    {
+      "state": "in-view",
+      "target": {
+        "x": 0.8608036870443764,
+        "y": -0.005076092595286574
+      },
+      "action": 2
+    },
+    {
+      "state": "last-seen",
+      "target": {
+        "x": 0.8608036870443764,
+        "y": -0.005076092595286574
+      },
+      "action": 3,
+      "memoryPreferred": 3
+    },
+    {
+      "state": "in-view",
+      "target": {
+        "x": 0.8608036870443765,
+        "y": -0.005076092595286463
+      },
+      "action": 0
+    }
+  ],
+  "panels": {
+    "open": {
+      "disabled": {
+        "episodes": 24,
+        "reached": 13,
+        "moves": 2591,
+        "totalReturn": -12.910000000000023
+      },
+      "enabled": {
+        "episodes": 24,
+        "reached": 19,
+        "moves": 2667,
+        "totalReturn": -7.670000000000019
+      },
+      "onlyWithMemory": 6,
+      "onlyWithoutMemory": 0,
+      "inView": 934,
+      "lastSeen": 1550,
+      "neverSeen": 183,
+      "memoryOverrides": 1547,
+      "repeatOverrides": 387
+    },
+    "doorway": {
+      "disabled": {
+        "episodes": 24,
+        "reached": 8,
+        "moves": 3098,
+        "totalReturn": -22.98000000000002
+      },
+      "enabled": {
+        "episodes": 24,
+        "reached": 14,
+        "moves": 2841,
+        "totalReturn": -14.410000000000021
+      },
+      "onlyWithMemory": 6,
+      "onlyWithoutMemory": 0,
+      "inView": 713,
+      "lastSeen": 1182,
+      "neverSeen": 946,
+      "memoryOverrides": 1179,
+      "repeatOverrides": 307
+    },
+    "offset": {
+      "disabled": {
+        "episodes": 24,
+        "reached": 10,
+        "moves": 2759,
+        "totalReturn": -17.59000000000002
+      },
+      "enabled": {
+        "episodes": 24,
+        "reached": 14,
+        "moves": 2756,
+        "totalReturn": -13.56000000000002
+      },
+      "onlyWithMemory": 4,
+      "onlyWithoutMemory": 0,
+      "inView": 665,
+      "lastSeen": 1220,
+      "neverSeen": 871,
+      "memoryOverrides": 1138,
+      "repeatOverrides": 358
+    }
+  }
+}

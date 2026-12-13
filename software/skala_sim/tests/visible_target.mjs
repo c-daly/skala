@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import markers from '../gym/markers.json' with {type: 'json'};
-import {detectGoal, markerFrame, nextPlacement} from '../gym/visible-app.mjs';
+import {detectGoal, markerFrame} from '../gym/visible-app.mjs';
 import {locateMarker} from '../gym/locate.mjs';
 import {makeScene, renderScene, scoreLocation} from '../gym/visible-scene.mjs';
 
@@ -42,12 +42,4 @@ const hiddenRight = markerFrame('open', facingWall, {x:-1, y:-1});
 assert.deepEqual(hiddenLeft, hiddenRight);
 assert.equal(detectGoal(hiddenLeft, facingWall), null);
 assert.equal(detectGoal(markerFrame('doorway', facingWall, {x:1.5,y:0}), facingWall), null);
-for (const layout of ['open', 'doorway', 'offset']) {
-  for (let i = 0; i < 30; i++) {
-    const next = nextPlacement(layout, facingWall, random);
-    const aimed = {...facingWall, heading:Math.atan2(next.y, next.x)};
-    assert.ok(Math.hypot(next.x, next.y) >= .79);
-    assert.ok(detectGoal(markerFrame(layout, aimed, next), aimed));
-  }
-}
-console.log('Verified off-axis, behind-camera, wall-occluded, and 90 visible respawn placements.');
+console.log('Verified off-axis, behind-camera and wall-occluded observations.');

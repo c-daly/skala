@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "scope": "Indexed, trial-local lookup of measured state-action attempts and stalls in waypoint and visual marker modes.",
+  "source_sha256": {
+    "software/skala_sim/gym/engine.mjs": "e6c510c67d8e75b52a5b0766880fa7055030efbc7c4d728bc0b3da4f0c665903",
+    "software/skala_sim/gym/marker-memory.mjs": "033f4de493e43777bac9fb5847a811af60d49e9e38f857b9d11d7eea0fe6f0a8",
+    "software/skala_sim/gym/app.mjs": "ad8e28f97c6f858599b3da6d8bf05569f3c059545035898f87aeec4baf9b36d3",
+    "software/skala_sim/gym/index.html": "5ba4a058d0c02c1702b97500e39c087165da4d044527168d3fe4484a056af4c0",
+    "software/skala_sim/tests/waypoint_recent_history.mjs": "f4478a4df144433ee8e49a21e5fbcb59a96bcdd609096702e7db390ca6be3da5",
+    "software/skala_sim/tests/marker_memory.mjs": "ddfe87f83c9618861288026afadb5b71fae3bdd144963cd75029d816e690160e"
+  },
+  "artifact_sha256": {
+    "software/skala_sim/validation/2026-12-10/trial-action-dictionary-comparison.json": "b7c236f55b17af4cf2581aa6082ddbff731e31e7640475df14b7d5f5a5a2d247"
+  },
+  "physical_robot_tested": false,
+  "regressions": {
+    "waypointCases": 8,
+    "markerCases": 8,
+    "doorwayReturn": "Both controllers recalled an earlier successful reverse after a 36-command detour. A new trial preferred forward again.",
+    "noisyMeasurements": "80 near-stationary observations across pose-cell boundaries and the yaw wrap used a single state row. A position 3 cm away produced a second row.",
+    "uncertainLocalization": "Suppressed lookup and recording of uncertain moves, resumed same-frame history after recovery, and cleared records on a map-frame reset."
+  },
+  "browser": {
+    "lightweight": [
+      "marker_memory_browser.cjs",
+      "waypoint_recent_actions_browser.cjs"
+    ],
+    "liveDoorway": "Loaded the Gazebo visual marker page with simulation command requests blocked. Replayed 36 movements through the served marker module. Forward retained cost 2 from one stall and reverse cost 1 from leaving the state. A new trial had zero rows."
+  }
+}

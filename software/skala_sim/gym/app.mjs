@@ -1,9 +1,11 @@
 import { CONFIG, DEFAULT_SEED, createAgent, createEpisode, describeBin, observeStep, restoreAgent,
   chooseMove, crossedMarker, explorationFloor, integrateTracks, moveEpsilon, moveOnFloor, rememberMove, selectAction, stepEpisode, trainAgent, trialParameters, unseenMarkerState, waypointState, ACTIONS } from './engine.mjs';
-import {cameraOffset, cameraRanges, drawObservation, markerFrame} from './visible-app.mjs';
+import {cameraOffset, cameraRanges, drawObservation, markerFrame, nextPlacement} from './visible-app.mjs';
 import {INNER_EDGE, SCENARIOS, SECTORS, MeasuredSurfaceMap, applyOdometry, clearanceMask, correctPoseFromScan,
-  clearPoint, generateLayout, savedLayouts, rayScan, scanEndpoints, targetIsFree, usableScan} from './scenarios.mjs';
+  clearPoint, generateLayout, savedLayouts, rayScan, scanEndpoints, sweptIsFree, targetIsFree, usableScan} from './scenarios.mjs';
 import {connectWorld, requestWorld} from './world-api.mjs';
+import {MarkerOdometry} from './marker-odometry.mjs';
+import {createMarkerMemory, observeMarkerMemory} from './marker-memory.mjs';
 
 const byId = id => document.getElementById(id);
 const canvas = byId('floor');
@@ -32,6 +34,8 @@ byId('cameraPanel').open = knowledge === 'camera';
 const maxSteps = byId('maxSteps'), startEpsilon = byId('startEpsilon'), perTrialDecay = byId('perTrialDecay');
 const decayRate = byId('decayRate');
 const manualEpsilon = byId('manualEpsilon');
+const recentActions = byId('recentActions');
+const searchCoverage = byId('searchCoverage');
 const parametersKey = 'skala-trial-parameters';
 let parameters = trialParameters();
 try {
@@ -54,7 +58,8 @@ function readParameters(report = true) {
     }
   }
   parameters = trialParameters({maxSteps:limit, startEpsilon:startEpsilon.valueAsNumber / 100, perTrialDecay:perTrialDecay.checked, decayRate:decayRate.valueAsNumber});
-  return {...parameters, decayOrigin:decayOrigin(parameters.startEpsilon)};
+  return {...parameters, decayOrigin:decayOrigin(parameters.startEpsilon),
+    recentActions:recentActions.checked, searchCoverage:learnedMarker() && searchCoverage.checked};
 }
 maxSteps.addEventListener('change', () => {
   if (readParameters()) maxSteps.value = String(parameters.maxSteps);
@@ -66,7 +71,7 @@ for (const field of [maxSteps, startEpsilon, perTrialDecay, decayRate]) {
     update();
   });
 }
-for (const control of [trialLayout, resetTimeout, continueTimeout, manualEpsilon]) {
+for (const control of [trialLayout, resetTimeout, continueTimeout, manualEpsilon, recentActions, searchCoverage]) {
   const key = 'skala-placed-trials-' + control.id;
   try {
     const saved = sessionStorage.getItem(key);
@@ -91,6 +96,8 @@ let operatorGoal = null;
 let storageGood = true;
 let episode = null;
 let pose = {...SCENARIOS[scenario].start};
+let targetEdited = false;
+let connecting = location.port !== '18769';
 let agent = loadAgent();
 let savedMoves = agent.moves;
 let paused = false;
@@ -166,6 +173,8 @@ function captureScan(frames, ranges, acquisitionPose, offset, estimate, source =
 }
 function displayedScans() { return batch?.sample ? batch.scanFrames : scanFrames; }
 function resetFloorScans() {
+  episode?.actionTable?.clear();
+  if (markerRun?.markerMemory) resetMarkerFrame(markerRun);
   scanFrames = [];
   surfaceMap = new MeasuredSurfaceMap();
   surveyRegistration = visualScan = previewPose = null;
@@ -182,21 +191,35 @@ function captureEpisode(view, frames = scanFrames) {
     view.layoutKnowledge === 'camera' ? 'camera' : 'lidar', view.surfaceMap);
 }
 
+function readCameraCheckpoint(name) {
+  try {
+    const saved = localStorage.getItem(name);
+    return saved ? learner.restoreCameraPolicy(saved) : null;
+  } catch {
+    notice('A saved camera checkpoint could not be loaded.');
+    return null;
+  }
+}
 async function loadCamera() {
   learner ??= await import('./camera-policy.mjs');
   trainer ??= await import('./camera-training.mjs');
+  const coverage = searchCoverage.checked;
   const example = wallExample && cameraInput.value === 'rgb' && knowledge !== 'lidar' ? (await import('./wall-policy.json', {with:{type:'json'}})).default : null;
-  const name = 'skala-camera-cem-v1-' + backend + '-' + cameraInput.value + (example ? '-wall-example' : '') +
+  const baseKey = 'skala-camera-cem-v1-' + backend + '-' + cameraInput.value + (example ? '-wall-example' : '') +
     (knowledge === 'known' ? '' : '-discover-' + knowledge);
-  if (cameraKey !== name) {
-    saveCamera();
-    cameraModel = example ? structuredClone(example) : learner.newCameraPolicy(undefined, cameraInput.value, knowledge === 'lidar');
-    try {
-      const saved = localStorage.getItem(name);
-      if (saved) cameraModel = learner.restoreCameraPolicy(saved);
-    } catch { notice('Camera checkpoint unavailable. Starting with an untrained policy.'); }
-    cameraKey = name;
-  }
+  const name = baseKey + (coverage ? '-search-coverage' : '');
+  if (cameraKey === name) return false;
+  saveCamera();
+  cameraKey = name;
+  cameraDirty = false;
+  cameraModel = readCameraCheckpoint(name);
+  if (cameraModel) return false;
+  const base = coverage ? readCameraCheckpoint(baseKey) ?? example : example;
+  if (base) cameraModel = coverage ? learner.extendCameraPolicy(base) : structuredClone(base);
+  else cameraModel = learner.newCameraPolicy(undefined, cameraInput.value, knowledge === 'lidar', coverage);
+  cameraDirty = coverage;
+  saveCamera();
+  return coverage && !!base;
 }
 function saveCamera() {
   if (!cameraModel || !cameraDirty) return;
@@ -239,6 +262,32 @@ function memoryLocation() {
     'Saved in this browser across kinematic layouts.';
 }
 function floorLimit() { return limit; }
+function suggestTarget() {
+  if (targetEdited) return;
+  if (goalMode.value !== 'waypoint') {
+    try {
+      const physical = backend === 'gazebo' ? remoteState?.observer_pose : idleTruth;
+      const marker = nextPlacement(scenario, physical ?? pose);
+      targetX.value = marker.x; targetY.value = marker.y;
+    } catch (error) {
+      targetX.value = targetY.value = '';
+      notice(error.message);
+    }
+    return;
+  }
+  for (const turn of [0, Math.PI / 2, -Math.PI / 2, Math.PI]) {
+    const heading = pose.heading + turn;
+    for (const distance of [1, .5, .25]) {
+      const x = Number((pose.x + distance * Math.cos(heading)).toFixed(2));
+      const y = Number((pose.y + distance * Math.sin(heading)).toFixed(2));
+      if (!sweptIsFree(scenario, pose, {x, y})) continue;
+      targetX.value = x; targetY.value = y;
+      return;
+    }
+  }
+  targetX.value = SCENARIOS[scenario].start.x;
+  targetY.value = SCENARIOS[scenario].start.y;
+}
 function signed(value, digits) {
   const formatted = Math.abs(value).toFixed(digits);
   return (Number(formatted) === 0 ? '' : value < 0 ? '−' : '+') + formatted;
@@ -253,9 +302,11 @@ function putReward(element, value) {
 }
 function showState(state, rangeId, bearingId, binId) {
   if (state?.kind === 'image') {
-    byId(rangeId).textContent = 'Camera observation';
-    byId(bearingId).textContent = 'Frame ' + state.frame;
-    byId(binId).textContent = 'Camera policy'; byId(binId).title = '';
+    byId(rangeId).textContent = state.marker ? markerKnowledgeLabel(state.marker) : 'Camera observation';
+    byId(bearingId).textContent = Number.isFinite(state.marker?.bearing) ?
+      metres(state.marker.distance) + ' · ' + degrees(state.marker.bearing) : 'Frame ' + state.frame;
+    byId(binId).textContent = state.search?.available ? state.search.newCells + ' new camera cells' : 'Camera policy';
+    byId(binId).title = state.search ? searchReading(state.search, state.marker) : '';
     return;
   }
   const known = Number.isFinite(state?.distance);
@@ -281,15 +332,30 @@ function addCell(row, text, detail) {
 }
 function selectionLabel(selection) {
   if (!selection) return '';
-  if (selection.source === 'policy') return 'Policy';
-  return 'ε exploration · random draw · policy A' + selection.preferred;
+  let source = selection.source === 'policy' ? 'Policy' : 'ε exploration · random draw · policy A' + selection.preferred;
+  if (Number.isInteger(selection.searchPreferred)) source += ' · searched areas changed preference from A' +
+    selection.searchBasePreferred + ' to A' + selection.searchPreferred;
+  if (Number.isInteger(selection.memoryPreferred)) source += ' · remembered marker changed preference from A' +
+    selection.cameraPreferred + ' to A' + selection.memoryPreferred;
+  return Number.isInteger(selection.recentAvoided) ? source + ' · recent outcomes changed preference from A' +
+    selection.recentAvoided + ' to A' + selection.preferred : source;
+}
+function searchReading(search, marker) {
+  const total = search.totalCells + ' cells seen this trial';
+  if (!search.available) return total + ' · Camera coverage unavailable for this frame.';
+  const frame = total + ' · ' + search.newCells + ' new in this view';
+  if (marker?.knowledge !== 'never-seen') return frame;
+  const views = Object.entries(search.views).filter(([, fraction]) => Number.isFinite(fraction));
+  return views.length ? frame + ' · Predicted new view ' + views.map(([side, fraction]) =>
+    side + ' ' + Math.round(fraction * 100) + '%').join(', ') : frame;
 }
 function historyRow(move) {
   const row = document.createElement('tr');
   const number = document.createElement('th');
   number.scope = 'row'; number.textContent = move.step;
   row.append(number);
-  const cellForState = state => state?.kind === 'image' ? addCell(row, 'Camera frame ' + state.frame) : state?.kind === 'unseen' ? addCell(row, 'Searching · marker unseen', searchClearance(state)) :
+  const cellForState = state => state?.kind === 'image' ? addCell(row, 'Camera frame ' + state.frame, state.marker &&
+    markerKnowledgeLabel(state.marker) + (state.search?.available ? ' · ' + state.search.newCells + ' new / ' + state.search.totalCells + ' seen cells' : '')) : state?.kind === 'unseen' ? addCell(row, 'Searching · marker unseen', searchClearance(state)) :
     state ? addCell(row, metres(state.distance) + ' · ' + degrees(state.bearing), (markerRun ? 'Estimated · State ' : 'State ') + state.bin) : addCell(row, '—');
   cellForState(move.state);
   const label = selectionLabel(move.selection);
@@ -309,8 +375,11 @@ function recordResult(run, kind, target, searchTurns = 0) {
   const floor = SCENARIOS[scenario].label + (backend === 'gazebo' ? ' · Gazebo' : ' · Kinematic');
   const aim = target.x.toFixed(2) + ', ' + target.y.toFixed(2);
   const pivots = run.transitions.filter(move => move.left === -move.right && move.left !== 0).length;
-  recordRow([kind, aim, floor, outcome, run.steps, searchTurns, seconds(run.elapsedSeconds),
+  recordRow([kind + trialMemoryLabel(run), aim, floor, outcome, run.steps, searchTurns, seconds(run.elapsedSeconds),
     signed(run.totalReward, 3) + (run.camera ? ' pts' : ' m'), pivots]);
+}
+function trialMemoryLabel(settings) {
+  return (settings.recentActions ? ' · recent outcomes' : '') + (settings.searchCoverage ? ' · searched areas' : '');
 }
 function recordRow(values) {
   results.unshift(values);
@@ -447,7 +516,9 @@ function renderInspector(remote) {
   putReward(byId('episodeReturn'), view?.totalReward);
   byId('steps').textContent = (view?.steps ?? 0) + ' moves';
   byId('trialMoves').hidden = !view;
-  if (view) byId('trialMoves').textContent = 'Trial moves · ' + view.steps.toLocaleString() + ' / ' + view.maxSteps.toLocaleString();
+  if (view) byId('trialMoves').textContent = 'Trial moves · ' + view.steps.toLocaleString() + ' / ' +
+    view.maxSteps.toLocaleString() + (view.recentActions ? ' · using recent action outcomes' : '') +
+    (view.searchCoverage ? ' · using searched areas' : '');
   byId('elapsed').textContent = seconds(view?.elapsedSeconds ?? 0);
   byId('episodeLabel').textContent = batch?.sample ? 'Practice target ' + batch.index + ' / 100' :
     view ? (markerRun ? 'Marker ' : 'Waypoint ') + attempt : 'No active waypoint';
@@ -532,6 +603,12 @@ function update() {
   byId('goalMode').disabled = busy || practicing || pendingAction;
   knowledgeControl.disabled = busy || practicing;
   byId('markerControls').hidden = !markerMode;
+  recentActions.disabled = busy || practicing;
+  byId('searchCoverageSettings').hidden = !cameraMode;
+  searchCoverage.disabled = !cameraMode || connecting || active || busy || practicing || pendingAction;
+  byId('recentWaypointNote').hidden = markerMode;
+  byId('recentMarkerNote').hidden = !cameraMode;
+  byId('recentBaselineNote').hidden = !markerMode || cameraMode;
   byId('cameraPanel').hidden = !markerMode && knowledge !== 'camera';
   byId('camera').hidden = !previewPose;
   if (!previewPose) byId('cameraReading').textContent = 'Waiting for a camera observation.';
@@ -543,15 +620,31 @@ function update() {
   byId('placedKey').lastChild.textContent = placed ? 'Placed marker (' + placed.x.toFixed(2) + ', ' + placed.y.toFixed(2) + ') m · operator view' : 'Placed marker · operator view';
   byId('goalKey').parentElement.hidden = cameraMode;
   byId('goalKey').textContent = markerMode ? 'Camera estimate' : 'Waypoint';
-  byId('placeGoal').textContent = markerMode ? 'Place and find marker' : 'Set waypoint';
-  byId('mapHint').textContent = markerMode ? 'Click the floor to place the magenta marker' : 'Click the floor to set a waypoint';
+  byId('placeGoal').disabled = connecting || busy || practicing;
+  byId('placeGoal').textContent = active ? 'Start new run' : 'Start run';
+  byId('mapHint').textContent = markerMode ? 'Click to place the marker and start a run' : 'Click a waypoint to start a run';
   byId('practice').textContent = cameraMode ? (toggleLearning.checked ? 'Train camera policy' : 'Evaluate camera policy') : markerMode ? 'Practice 100 waypoints' : 'Practice 100 targets';
   byId('markerStatus').textContent = (markerRun?.message ?? 'Place a marker to start.') +
     (markerRun ? (markerRun.camera ? ' · In-place turns ' : ' · Search turns ') + markerRun.turns + ' · Markers reached ' + arrivals : '');
+  const sighting = markerRun?.observation?.marker;
+  const markerReading = byId('markerReading');
+  markerReading.hidden = !sighting || !!markerRun?.timeoutReset;
+  byId('markerEstimateKey').hidden = markerReading.hidden || !sighting?.target;
+  if (!markerReading.hidden) {
+    markerReading.textContent = markerKnowledgeLabel(sighting) + (sighting.target ?
+      ' · Trial map (' + sighting.target.x.toFixed(2) + ', ' + sighting.target.y.toFixed(2) + ') m' : '') +
+      (sighting.localized ? '' : ' · Robot position uncertain');
+  }
+  const search = markerRun?.observation?.search;
+  const coverageReading = byId('coverageReading');
+  coverageReading.hidden = !cameraMode || !searchCoverage.checked || !search || !!markerRun?.timeoutReset;
+  byId('coverageKey').hidden = coverageReading.hidden || !search?.totalCells;
+  if (!coverageReading.hidden) coverageReading.textContent = searchReading(search, sighting);
   byId('practice').hidden = remote && !cameraMode;
   byId('savedExperience').hidden = byId('memoryLink').hidden = byId('waypointScoring').hidden = cameraMode;
   byId('cameraScoring').hidden = byId('cameraStats').hidden = !cameraMode;
-  byId('cameraStats').textContent = 'CEM · ' + (cameraModel?.generation ?? 0) + ' generations · ' + (cameraModel?.episodes ?? 0) + ' training trials';
+  byId('cameraStats').textContent = 'CEM · ' + (cameraModel?.generation ?? 0) + ' generations · ' + (cameraModel?.episodes ?? 0) + ' training trials' +
+    (cameraMode && cameraModel?.searchCoverage ? ' · learned search weight ' + signed(cameraModel.policy.at(-1), 2) : '');
   byId('backend').disabled = practicing || busy;
   const switchWorld = remote && (Object.values(livePorts).includes(location.port) || location.port === '18773');
   const gazeboLink = byId('gazeboLink');
@@ -577,6 +670,10 @@ function update() {
   if (knowledge !== 'known') {
     byId('poseSource').textContent = (knowledge === 'camera' ? 'Camera' : 'Lidar') + ' + wheel odometry · no prior map';
     byId('backendLabel').textContent = remote ? 'Gazebo · sensor discovery' : 'Kinematic · sensor discovery';
+  }
+  if (markerRun?.markerMemory) {
+    byId('poseSource').textContent = 'Marker map · ' + (knowledge === 'camera' ? 'camera' : 'lidar') + ' + track odometry';
+    byId('backendLabel').textContent = remote ? 'Gazebo · marker mapping' : 'Kinematic · marker mapping';
   }
   byId('scanKey').lastChild.textContent = knowledge === 'camera' ? 'Current camera floor edges' : 'Latest lidar hits';
   byId('scanKey').firstElementChild.className = knowledge === 'camera' ? 'key camera-edge' : 'key lidar';
@@ -623,6 +720,17 @@ function draw() {
   const line = (x1,y1,x2,y2) => {
     ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
   };
+  const origin = markerRun?.operatorPath[markerRun?.memoryOriginIndex];
+  // The operator view aligns the robot's local coverage grid with the floor.
+  if (!byId('coverageKey').hidden && origin && !batch) {
+    const width = markerRun.observation.search.cellSize;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(pad, pad, size - 2*pad, size - 2*pad); ctx.clip();
+    ctx.translate(px(origin.x), py(origin.y)); ctx.rotate(-origin.heading); ctx.scale(scale, -scale);
+    ctx.fillStyle = '#59998866';
+    for (const cell of markerRun.markerMemory.coverage.cells()) ctx.fillRect(cell.x-width/2, cell.y-width/2, width, width);
+    ctx.restore();
+  }
   ctx.lineWidth = 1;
   ctx.font = Math.max(9, Math.round(size / 57)) + 'px ui-monospace,monospace';
   for (let n = -3; n <= 3; n += .5) {
@@ -698,6 +806,15 @@ function draw() {
     ctx.fillStyle = '#ef62db';
     ctx.fillRect(x-4,y-4,8,8);
   }
+  // The learner's map has its origin at the first camera pose. Only the operator
+  // overlay uses this display transform, never the policy or its remembered point.
+  const estimate = markerRun?.observation?.marker?.target;
+  if (estimate && origin && !markerRun.timeoutReset && !batch) {
+    const c = Math.cos(origin.heading), s = Math.sin(origin.heading);
+    const x = px(origin.x + c*estimate.x - s*estimate.y), y = py(origin.y + s*estimate.x + c*estimate.y);
+    ctx.strokeStyle = '#65d9eb'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x,y-7); ctx.lineTo(x+7,y); ctx.lineTo(x,y+7); ctx.lineTo(x-7,y); ctx.closePath(); ctx.stroke();
+  }
   if (!showRobot) return;
   ctx.save();
   ctx.translate(px(robotPose.x), py(robotPose.y)); ctx.rotate(-robotPose.heading);
@@ -740,7 +857,7 @@ async function switchGazeboLayout(layout) {
   } catch (error) { next.close(); throw error; }
   scenario = layout;
   markerRun = episode = batch = repeatAt = null;
-  operatorGoal = null;
+  idleTruth = operatorGoal = null;
   localization = lastOdom = lastScanTime = null;
   pose = {...SCENARIOS[layout].start};
   paused = false; arrivals = budget = 0;
@@ -748,16 +865,20 @@ async function switchGazeboLayout(layout) {
   saveLayoutUrl();
   updateRemotePose(remoteState);
 }
+function localizationError(message) {
+  localization = {...localization, localized:false};
+  return new Error(message);
+}
 function measuredPose(data) {
   const p = data.pose;
   const heading = p?.heading ?? p?.yaw;
-  if (![p?.x,p?.y,heading].every(Number.isFinite)) throw new Error('Gazebo pose is unavailable.');
+  if (![p?.x,p?.y,heading].every(Number.isFinite)) throw localizationError('Gazebo pose is unavailable.');
   return {x:p.x, y:p.y, heading};
 }
 function updateRemotePose(data) {
   if (knowledge !== 'known') {
     const encoder = data.encoder_pose ?? (data.pose_source === 'track odometry' ? data.pose : null);
-    if (!encoder) throw new Error('Waiting for track odometry from the discovery world.');
+    if (!encoder) throw localizationError('Waiting for track odometry from the discovery world.');
     surveyOdometry = lastOdom ? applyOdometry(surveyOdometry ?? pose, lastOdom, encoder) : {...encoder};
     pose = surfaceMap.odom ? applyOdometry(surfaceMap.pose, surfaceMap.odom, surveyOdometry) : {...surveyOdometry};
     lastOdom = encoder;
@@ -769,10 +890,10 @@ function updateRemotePose(data) {
     return;
   }
   const odom = measuredPose(data);
-  if (scenario === 'open') { pose = odom; return; }
+  if (scenario === 'open') { pose = odom; localization = null; return; }
   if (!usableScan(data.scan)) {
     localization = null;
-    throw new Error('Waiting for a full lidar scan before localizing.');
+    throw localizationError('Waiting for a full lidar scan before localizing.');
   }
   if (Number.isFinite(data.scan_time) && lastScanTime !== null) {
     if (data.scan_time === lastScanTime && localization?.localized) return;
@@ -790,9 +911,10 @@ function updateRemotePose(data) {
   const prior = lastOdom ? pose : atStart ? start : null;
   localization = correctPoseFromScan(scenario, predicted, data.scan, data.sensor_origin, prior);
   if (!localization.localized) {
-    throw new Error(localization.ambiguous ? 'This lidar scan fits several places on the map. Skala’s position is uncertain.' :
+    throw localizationError(localization.ambiguous ? 'This lidar scan fits several places on the map. Skala’s position is uncertain.' :
       'This lidar scan does not match the map closely enough to locate Skala.');
   }
+  if (localization.method === 'Map relocalization') episode?.actionTable?.clear();
   pose = localization.pose;
   captureScan(scanFrames, data.scan, pose, data.sensor_origin, localization);
   lastOdom = odom;
@@ -936,7 +1058,7 @@ async function lookForMarker(token) {
   }
   showCameraFrame(run, image, run.steps, found?.box);
   if (found) {
-    startDrive(found.target, run.previous, run.truePose, {...trialParameters(run),decayOrigin:run.decayOrigin});
+    startDrive(found.target, run.previous, run.truePose, {...trialParameters(run),decayOrigin:run.decayOrigin,recentActions:run.recentActions});
     if (run.last) run.last.nextState = waypointState(pose, episode.target, episode.scan);
     episode.steps = run.steps;
     episode.experienceAtStart = run.experienceAtStart;
@@ -961,7 +1083,30 @@ async function lookForMarker(token) {
   if (backend === 'gazebo' && (episode?.status === 'timeout' || run.phase === 'timeout' || run.phase === 'reached' || run.phase === 'lost')) await releaseSession();
 }
 
-async function observeCamera(run, token) {
+function markerKnowledgeLabel(observation) {
+  return {'never-seen':'Marker never seen', 'in-view':'Marker in view', 'last-seen':'Marker last seen'}[observation.knowledge];
+}
+
+function resetMarkerFrame(run) {
+  run.markerMemory = createMarkerMemory({recentActions:run.recentActions, searchCoverage:run.searchCoverage});
+  run.markerOdometry = new MarkerOdometry();
+  run.markerEncoder = {x:0,y:0,heading:0};
+  run.memoryOriginIndex = Math.max(0, run.operatorPath.length - 1);
+  if (run.observation?.marker) run.observation = {kind:'image',frame:run.steps + 1};
+}
+
+function registerMarkerFrame(run, frame, action) {
+  const camera = knowledge === 'camera';
+  const encoder = backend === 'gazebo' ? remoteState.encoder_pose ?? (remoteState.pose_source === 'track odometry' ? remoteState.pose : null) : run.markerEncoder;
+  const scan = camera ? cameraRanges(frame, cameraModel.input) : (run.lidarScan ??
+    (backend === 'gazebo' ? remoteState.discovery_scan : rayScan(scenario, run.truePose)));
+  const offset = camera ? cameraOffset : backend === 'gazebo' ? remoteState.sensor_origin : undefined;
+  const registered = run.markerOdometry.observe(encoder, scan, offset, camera);
+  return observeMarkerMemory(run.markerMemory, {frame,input:cameraModel.input,features:run.features,
+    pose:registered.pose, localized:registered.localized, scan, sensorOffset:offset, action});
+}
+
+async function observeCamera(run, token, action) {
   let frame;
   if (backend === 'gazebo') {
     frame = await gazeboCamera(token);
@@ -980,7 +1125,13 @@ async function observeCamera(run, token) {
   run.pose = {...pose};
   if (run.path.length) run.path[run.path.length-1] = {...pose};
   run.observation = {kind:'image',frame:run.steps + 1};
-  showCameraFrame(run, frame, run.steps);
+  const sighting = run.markerMemory && registerMarkerFrame(run, frame, action);
+  if (sighting) {
+    const {knowledge,target,bearing,distance,localized} = sighting;
+    run.observation.marker = {knowledge,target,bearing,distance,localized};
+    if (sighting.search) run.observation.search = sighting.search;
+  }
+  showCameraFrame(run, frame, run.steps, sighting?.box);
 }
 
 async function cameraStep() {
@@ -990,7 +1141,7 @@ async function cameraStep() {
     const state = run.observation;
     const {maxSteps, startEpsilon, perTrialDecay, steps} = run;
     const selection = learner.cameraDecision(run.weights, run.features, run.last?.selection, run.experienceAtStart + steps,
-      Math.random, undefined, {maxSteps,startEpsilon,perTrialDecay,steps,decayRate:run.decayRate,decayOrigin:run.decayOrigin}, run.lidarScan);
+      Math.random, undefined, {maxSteps,startEpsilon,perTrialDecay,steps,decayRate:run.decayRate,decayOrigin:run.decayOrigin}, run.lidarScan,run.markerMemory);
     const action = selection.action;
     const {left,right} = ACTIONS[action];
     let elapsed = CONFIG.stepSeconds, arrived;
@@ -1002,6 +1153,7 @@ async function cameraStep() {
     } else {
       run.truePose = moveOnFloor(scenario, run.truePose, action);
       surveyOdometry = integrateTracks(surveyOdometry ?? pose, left*1.04, right*.96, elapsed);
+      if (run.markerMemory) run.markerEncoder = integrateTracks(run.markerEncoder, left*1.04, right*.96, elapsed);
       pose = knowledge === 'known' ? {...run.truePose} : {...surveyOdometry};
       arrived = markerContact(run);
       if (knowledge === 'known' && scenario !== 'open') captureScan(scanFrames, rayScan(scenario, pose), pose);
@@ -1026,12 +1178,12 @@ async function cameraStep() {
         cameraDirty = true;
       }
       saveCamera();
-      await observeCamera(run, token);
+      await observeCamera(run, token, action);
       if (token !== revision) return;
       run.last.nextState = run.observation;
       if (backend === 'gazebo') await releaseSession();
     } else {
-      await observeCamera(run, token);
+      await observeCamera(run, token, action);
       if (token === revision) run.last.nextState = run.observation;
     }
   } catch (error) {
@@ -1066,7 +1218,8 @@ async function practiceCamera() {
       await new Promise(resolve => setTimeout(resolve, 0));
     }
     if (train) saveCamera();
-    recordRow([(train ? 'CEM training · ' : 'Frozen evaluation · ') + cameraInput.selectedOptions[0].textContent, 'Batch', SCENARIOS[scenario].label + ' · Kinematic',
+    recordRow([(train ? 'CEM training · ' : 'Frozen evaluation · ') + cameraInput.selectedOptions[0].textContent +
+      trialMemoryLabel(settings), 'Batch', SCENARIOS[scenario].label + (train && settings.searchCoverage ? ' + mixed floors' : '') + ' · Kinematic',
       reached + ' / ' + count + ' arrived', totalMoves, '—', seconds(totalMoves * CONFIG.stepSeconds),
       signed(totalReturn, 3) + ' pts','—']);
     setMemoryNote((train ? 'Training' : 'Frozen evaluation') + ' · ' + reached + ' arrivals in ' + count + ' trials.');
@@ -1156,8 +1309,8 @@ async function configureTrial(reset, layout = null) {
   }
   if (layout) saveLayoutUrl();
 }
-async function setWaypoint(x,y, reset = false, automatic = false) {
-  if (busy || practicing) return;
+async function setWaypoint(x,y, {reset = false, automatic = false, fromMap = false} = {}) {
+  if (connecting || busy || practicing) return;
   const settings = readParameters();
   if (!settings) return;
   const freshSchedule = !automatic && manualEpsilon.checked;
@@ -1227,6 +1380,7 @@ async function setWaypoint(x,y, reset = false, automatic = false) {
         Object.assign(markerRun, {camera:true, input:cameraInput.selectedOptions[0].textContent, phase:'camera', previous:null, pose:{...pose}, path:[{...pose}], status:'running',
           candidate, weights:candidate?.weights ?? cameraModel.policy,
           message:'Driving from camera observations.'});
+        if (markerRun.recentActions || markerRun.searchCoverage) resetMarkerFrame(markerRun);
         episode = markerRun;
         if (markerContact(markerRun)) {
           markerRun.candidate = null;
@@ -1248,6 +1402,7 @@ async function setWaypoint(x,y, reset = false, automatic = false) {
     }
     if (freshSchedule) saveExperience(settings.startEpsilon, 0);
     paused = false; budget = 0; lastFrame = null;
+    if (fromMap) targetEdited = true;
     targetX.value = Number(x.toFixed(3)); targetY.value = Number(y.toFixed(3));
     if (backend === 'gazebo' && episode && episode.status !== 'running') await releaseSession();
   } catch (error) { paused = true; notice(error.message); if (session) await releaseSession(); }
@@ -1256,11 +1411,12 @@ async function setWaypoint(x,y, reset = false, automatic = false) {
 canvas.addEventListener('click', event => {
   const box = canvas.getBoundingClientRect();
   if (transform) setWaypoint((event.clientX-box.left-transform.center)/transform.scale,
-    (transform.center-(event.clientY-box.top))/transform.scale);
+    (transform.center-(event.clientY-box.top))/transform.scale, {fromMap:true});
 });
 byId('waypointForm').addEventListener('submit', event => {
   event.preventDefault(); setWaypoint(targetX.valueAsNumber, targetY.valueAsNumber);
 });
+for (const field of [targetX, targetY]) field.addEventListener('input', () => { targetEdited = true; });
 function finishedStep() {
   pose = episode.pose;
   saveExperience(episode.startEpsilon, episode.experienceAtStart + episode.steps, episode.decayRate);
@@ -1315,7 +1471,7 @@ async function handleTimeout(run) {
   const target = markerRun?.placement ?? run.target;
   if (continueTimeout.checked && target) {
     run.timeoutHandled = true;
-    await setWaypoint(target.x, target.y, resetTimeout.checked, true);
+    await setWaypoint(target.x, target.y, {reset:resetTimeout.checked, automatic:true});
     return;
   }
   busy = true; ++revision; update();
@@ -1356,8 +1512,8 @@ function frame(now) {
     repeatAt = null;
     if (byId('respawn').checked && markerRun?.phase === 'reached') {
       try {
-        const next = vision.nextPlacement(scenario, markerRun.operatorPath.at(-1) ?? pose);
-        void setWaypoint(next.x, next.y, false, true);
+        const next = nextPlacement(scenario, markerRun.operatorPath.at(-1) ?? pose);
+        void setWaypoint(next.x, next.y, {automatic:true});
       } catch (error) { notice(error.message); }
     }
   } else if (!busy && !paused && !pendingAction && !document.hidden && markerRun?.phase === 'search') {
@@ -1482,13 +1638,14 @@ byId('backend').addEventListener('change', async event => {
     const auto = playback.querySelector('option[value="gazebo"]');
     if (state) {
       if (!auto) playback.add(new Option('Gazebo clock', 'gazebo'));
-      playback.value = 'gazebo'; targetX.value = state.marker_default ? '1' : '.5'; targetY.value = state.marker_default ? '.15' : '.5';
+      playback.value = 'gazebo';
     } else { auto?.remove(); playback.value = '4'; }
     if (learnedMarker()) await loadCamera();
     setMemoryNote(memoryLocation());
     if (state?.pose && (scenario === 'open' || usableScan(state.scan))) updateRemotePose(state);
     await refreshIdleCamera();
     notice(state && !state.ready ? 'Waiting for a fresh Gazebo pose. Set a waypoint when the world is running.' : '');
+    suggestTarget();
   } catch (error) { paused = true; event.target.value = backend; notice(error.message); }
   finally { busy = false; update(); }
 });
@@ -1503,6 +1660,7 @@ byId('scenario').addEventListener('change', async event => {
       if (next === 'generated') SCENARIOS.generated = generateLayout(crypto.getRandomValues(new Uint32Array(1))[0]);
       changeLocalLayout(next);
     }
+    suggestTarget();
   } catch (error) { notice(error.message); }
   finally { busy = false; update(); }
 });
@@ -1517,7 +1675,7 @@ knowledgeControl.addEventListener('change', async () => {
     while (pendingAction) await new Promise(resolve => setTimeout(resolve, 20));
     const token = ++revision;
     const active = episode?.status === 'running' || markerRun?.phase === 'search';
-    const truth = episode?.truePose ?? markerRun?.truePose ?? idleTruth ?? pose;
+    const truth = (episode ?? markerRun)?.timeoutReset ? pose : episode?.truePose ?? markerRun?.truePose ?? idleTruth ?? pose;
     knowledge = next;
     try { sessionStorage.setItem('skala-layout-knowledge', knowledge); } catch {}
     if (!active) {
@@ -1597,12 +1755,13 @@ goalMode.addEventListener('change', async () => {
       await switchGazeboLayout('open');
     }
     if (learnedMarker()) await loadCamera();
-    idleTruth = episode?.truePose ?? markerRun?.truePose ?? idleTruth;
+    idleTruth = (episode ?? markerRun)?.timeoutReset ? {...pose} : episode?.truePose ?? markerRun?.truePose ?? idleTruth;
     operatorGoal = null;
     markerRun = episode = batch = null; paused = false; budget = 0; arrivals = 0;
     resetFloorScans();
     await refreshIdleCamera();
     notice();
+    suggestTarget();
   } catch (error) { paused = true; notice(error.message); }
   finally { busy = false; update(); }
 });
@@ -1620,7 +1779,7 @@ byId('clearMemory').addEventListener('click', () => {
     run.experienceAtStart = -run.steps;
     run.decayOrigin = {moves:0,weighted:0};
   }
-  if (learnedMarker()) { cameraModel = learner.newCameraPolicy(undefined, cameraInput.value, knowledge === 'lidar'); cameraDirty = true; saveCamera(); setMemoryNote('Camera policy reset to its untrained weights.'); update(); return; }
+  if (learnedMarker()) { cameraModel = learner.newCameraPolicy(undefined, cameraInput.value, knowledge === 'lidar', searchCoverage.checked); cameraDirty = true; saveCamera(); setMemoryNote('Camera policy reset to its untrained weights.'); update(); return; }
   resetLearnedMoves();
   try {
     localStorage.setItem(key(), JSON.stringify(agent));
@@ -1636,12 +1795,16 @@ window.addEventListener('storage', event => {
 });
 toggleLearning.addEventListener('change', update);
 manualEpsilon.addEventListener('change', update);
-cameraInput.addEventListener('change', async () => {
-  await loadCamera();
-  setMemoryNote(cameraInput.selectedOptions[0].textContent + ' policy loaded.');
+async function changeCameraPolicy() {
+  const inherited = await loadCamera();
+  const input = cameraInput.selectedOptions[0].textContent;
+  setMemoryNote(inherited ? 'Searched-area policy inherited the ' + input + ' camera weights. Search weight starts at zero.' :
+    input + (searchCoverage.checked ? ' searched-area' : '') + ' policy loaded.');
   update();
-});
-if (learnedMarker()) loadCamera().then(update).catch(error => notice(error.message));
+}
+cameraInput.addEventListener('change', changeCameraPolicy);
+searchCoverage.addEventListener('change', changeCameraPolicy);
+if (learnedMarker() && !connecting) loadCamera().then(update).catch(error => notice(error.message));
 new ResizeObserver(draw).observe(canvas);
 byId('memoryLink').addEventListener('click', () => { byId('savedExperience').open = true; });
 byId('savedExperience').addEventListener('toggle', () => update());
@@ -1649,6 +1812,7 @@ byId('memoryState').addEventListener('change', () => update());
 byId('guided').addEventListener('change', () => update());
 setMemoryNote(memoryLocation());
 byId('savedExperience').open = !!agent.moves;
+suggestTarget();
 update();
 requestAnimationFrame(frame);
 if (location.port === '18769') refreshIdleCamera().then(update).catch(error => notice(error.message));
@@ -1668,5 +1832,9 @@ if (location.port !== '18769') {
   })().catch(() => {
     worldConnection?.close(); worldConnection = null;
     notice('Gazebo is unavailable. The kinematic model is active.');
+  }).finally(() => {
+    connecting = false;
+    if (!busy && backend === 'local' && learnedMarker()) loadCamera().then(update).catch(error => notice(error.message));
+    update();
   });
 }
