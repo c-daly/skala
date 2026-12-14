@@ -2,9 +2,9 @@
 
 Updated 2026-12-13. Build this revision with the Pi 5, OpenRB-150, separate Adafruit BNO085 and a Pi-controlled camera servo board. Jump to [connect the servo controller](#111-connect-the-camera-servo-controller) or [connect drive power](#112-connect-drive-power). Use the [v2 parts list](bom-v2.md) to sort hardware.
 
-![Two-battery top and side placement with the revised raised deck, subdeck and TalentCell guards](figures/two-battery-deck-fit.svg)
+![Lengthwise battery fit trial, rear access and retained P6 deck](figures/lengthwise-batteries.png)
 
-The drawing shows the nominal two-battery fit, including the raised deck and subdeck. The pan lead exits the rear of P13 and must reach the servo controller on an insulated, retained mount. Leave the deck removable until step 12.
+The [lengthwise fit trial](lengthwise-batteries.md) keeps the existing chassis and upper deck. Both batteries come out to the rear in CAD. Check the printed fit and the actual connectors before relying on that clearance. The pan lead exits the rear of P13 and must reach the servo controller on an insulated, retained mount. Leave the deck removable until step 12.
 
 **Resuming the partly assembled robot:** the lower tracks have been reported to turn by hand. Check the installed fasteners and retention in steps 2–6; an already sound assembly can stay together. Start the upper deck at [step 7](#7-prepare-the-upper-deck). If the pan lead projects from the nose, swap the fixed P13 base using [step 10.1](#101-fix-the-pan-servo-and-base). The OpenRB board fastener and power tray still need a physical fit check.
 
@@ -197,7 +197,7 @@ The foot points inward onto the plate; the upright stands outside the long edge.
 
 ### Route the drive leads
 
-The P7 wire restraint posts are **not installed**: the motor leads do not reach the proposed posts while leaving enough length for the controller connection. Do not fit P7 or its dedicated hardware for the current assembly. The proposed crosswise TalentCell position at the rear also occupies that area.
+The P7 wire restraint posts are **not installed**: the motor leads do not reach the proposed posts while leaving enough length for the controller connection. Do not fit P7 or its dedicated hardware for the current assembly. Check lead reach again with the lower sled fitted.
 
 Keep each factory lead away from the track and sharp edges, with its plug reachable for service. The new printed deck supports may carry open cable guides, but place those guides against the **actual installed lead reach**, allow a relaxed bend and leave enough slack for plugging into the OpenRB. The support and cable route are not yet dimensioned or physically qualified. Do not run mobile drive tests with loose leads.
 
@@ -231,9 +231,9 @@ Only after these checks pass, make the second P1 and its brackets. Loaded drivin
 
 ## 7. Prepare the upper deck
 
-Remove USB, compute and drive power. The two-battery build uses the [printed side supports, TalentCell rails and 3S subdeck](two-battery-deck-fit.md) instead of the four 60 mm columns. Print and check those parts first. The retained P6 deck is raised to underside Z=75 mm; the 3S drive pack is strapped to the subdeck, and the TalentCell is strapped between the rear rails and guards. Follow the linked guide's coordinates, exact fastener stacks and two-battery fit sequence before fitting the board adapters. Both packs must remain individually removable for charging.
+Remove USB, compute and drive power. For the [lengthwise battery fit trial](lengthwise-batteries.md), two side frames replace the four 60 mm columns and put the P6 underside at Z=75 mm. The TalentCell sits on the lower sled with its USB-C end aft. The 3S tray stands on four 40 mm posts. Check the front post fit first, then follow the linked fastener and strap sequence before fitting the board adapters. Verify that each pack can be removed separately.
 
-![Two-battery top and side placement showing the rear TalentCell, subdeck and new deck supports](figures/two-battery-deck-fit.svg)
+![Lengthwise sled, drive tray and side frame mount locations](figures/lengthwise-mounts.png)
 
 Before fitting the board adapters, mount the handed P11 bridge frame feet at X=+40/−32, Y=±56 mm, feet inward. Use four V1 M3×16 sets from below: washer, deck, foot, washer, nyloc. Keep the deck removable while fitting connectors and sensors.
 
@@ -350,6 +350,6 @@ For bench work, use the current-limited supply's reachable output switch. The or
 
 ## 12. Close the deck and commission
 
-Route the two XL430 leads inboard to the OpenRB, separate them from the camera ribbon and check all plugs can be released with the deck seated. Leave slack for service. Hand-sweep the head, turn the tracks and check wires against the shell. Fasten the raised deck to the [two printed side supports](two-battery-deck-fit.md) using the ten specified top joints after underside work is accessible and secure.
+Route the two XL430 leads inboard to the OpenRB, separate them from the camera ribbon and check all plugs can be released with the deck seated. Leave slack for service. Hand-sweep the head, turn the tracks and check wires against the shell. Fasten the raised deck to the [two printed side frames](lengthwise-batteries.md) using the ten specified top joints after underside work is accessible and secure.
 
 Proceed through [v2 commissioning G0–G6](commissioning-v2.md). Finish a run by commanding zero motion and switching off actuator power before stopping recorders and shutting down the Pi.

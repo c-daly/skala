@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<style>text{font-family:Arial,sans-serif;fill:#182b39;font-size:16px}.h{font-size:30px;font-weight:bold}.k{font-weight:bold;letter-spacing:2px;font-size:14px}.n{font-size:14px;fill:#455d69}.w{fill:white;font-weight:bold}.line{fill:none;stroke:#65818b;stroke-width:1.5}</style>
+<rect width="1200" height="760" fill="#f4f6f6"/>
+<text x="44" y="49" class="h">SKALA  /  Open-tail shell</text>
+<text x="1150" y="45" text-anchor="end" class="k">01   /   LENGTHWISE BATTERY STUDY</text>
+<path d="M44 70H1156" class="line"/>
+<text x="44" y="101" class="k">SIDE   /   NEAR TRACK OMITTED</text>
+<!-- Side scale 2 px/mm, X0 at 510, Z0 at 420 -->
+<path d="M206 448V312H684V448Z" fill="#dce3e6" stroke="#9dafb8" stroke-dasharray="6 5"/>
+<path d="M310 420H710V432H310Z" fill="#61737e"/>
+<path d="M218 412H562V420H218ZM350 334H590V340H350Z" fill="#344550"/>
+<rect x="228" y="352.6" width="324" height="57.4" rx="7" fill="#147c79"/>
+<rect x="365" y="285" width="210" height="47" rx="5" fill="#995a1c"/>
+<text x="390" y="388" text-anchor="middle" class="w">TalentCell</text><text x="470" y="314" text-anchor="middle" class="w">3S drive pack</text>
+<path d="M290 270H618V262H290Z" fill="#697e89"/>
+<path d="M220 266V236L304 183L349 153H590L636 183L604 239L568 266Z" fill="#1a242e"/>
+<path d="M220 236L349 153H590L636 183L604 203L310 203Z" fill="#40505d"/>
+<path d="M222 255L300 222H463L477 236H571" fill="none" stroke="#eb4645" stroke-width="5"/>
+<g transform="translate(77 0)" stroke="#0c151b" stroke-width="10"><path d="M335 209l12 -29"/><path d="M354 209l12 -29"/><path d="M373 209l12 -29"/><path d="M392 209l12 -29"/><path d="M411 209l12 -29"/><path d="M430 209l12 -29"/><path d="M449 209l12 -29"/></g>
+<path d="M481 258V219H565V258" fill="#eef2f3"/><text x="523" y="244" text-anchor="middle" class="n">Pi ports</text>
+<path d="M356 153V135H557V153" fill="#72818b"/><rect x="387" y="96" width="145" height="40" rx="15" fill="#202c36"/>
+<path d="M686 420V367H716V276H741V367H752V420Z" fill="#52616d"/>
+<rect x="692" y="245" width="72" height="63" rx="9" fill="#242f38"/><path d="M764 259h14v35h-14" fill="#485a68"/>
+<path d="M685 203L642 250L666 306" fill="none" stroke="#ba353b" stroke-dasharray="5 4"/>
+<g stroke="#197d79" stroke-width="3" fill="none"><path d="M219 381H92l14 -11M92 381l14 11"/><path d="M356 305H92l14 -11M92 305l14 11"/></g>
+<text x="84" y="285" class="n">Lift, then slide aft</text><text x="44" y="477" class="n">Rear ←</text><text x="780" y="477" text-anchor="end" class="n">Front →</text>
+<text x="428" y="477" text-anchor="middle" class="n">Grey dashed area shows the track carrier bounds</text>
+<text x="819" y="137" class="k">01   /   COOLING</text>
+<text x="819" y="166">Vent both upper shoulders near the Pi.</text><text x="819" y="190">Leave the blower inlet open under the</text><text x="819" y="214">audio HAT. Check actual exhaust direction.</text>
+<text x="819" y="269" class="k">02   /   CAMERA</text>
+<text x="819" y="298">Keep both cheeks cut back. The camera</text><text x="819" y="322">stays low as the deck rises 15 mm.</text>
+<text x="819" y="377" class="k">03   /   ACCESS</text>
+<text x="819" y="406">Remove either side panel for strap access.</text><text x="819" y="430">Keep the tail clear of crossbars and give</text><text x="819" y="454">the USB-C cable a free exit.</text>
+<path d="M44 500H1156" class="line"/>
+<text x="44" y="524" class="k">REAR   /   OPEN CENTER</text>
+<g transform="translate(292 710) scale(1.7 -1.7)">
+<path d="M-131 0V54H-88V0ZM88 0V54H131V0Z" fill="#52616d"/>
+<path d="M-94 70V85L-72 105H72L94 85V70H54V75H-54V70Z" fill="#202c36"/>
+<path d="M-92 81H-56M56 81H92" stroke="#ed4242" stroke-width="3"/>
+<rect x="-42" y="5" width="84" height="28.7" fill="#147c79" rx="3"/>
+<rect x="-16.1" y="44" width="32.2" height="23.5" fill="#995a1c" rx="2"/>
+<path d="M-43.5 0H43.5V4H-43.5ZM-32 40H32V43H-32Z" fill="#394752"/>
+</g>
+<text x="582" y="558" class="k">DESIGN DATUMS   /   MILLIMETRES</text>
+<text x="582" y="591">Main deck underside  +75     ·     Drive tray underside  +40</text>
+<text x="582" y="622">Rear edges     chassis  −100     ·     sled  −146     ·     carrier  −152</text>
+<text x="582" y="653">Allow 3.5 mm of lift for each pack before withdrawal.</text>
+<text x="582" y="693" class="n">Battery positions follow the bench model. Bodywork, sensors and vents</text>
+<text x="582" y="715" class="n">are illustrative. Mounts, plug clearance and airflow need verification.</text>
+</svg>

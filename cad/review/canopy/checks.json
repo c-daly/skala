@@ -1,0 +1,30 @@
+{
+  "camera_poses": 304,
+  "guard_radius_mm": 50.651,
+  "intersections": [],
+  "installed_prints": [
+    "cover_left",
+    "cover_right",
+    "beam_left",
+    "beam_right",
+    "rear_arm_left",
+    "rear_arm_right",
+    "front_arm_left",
+    "front_arm_right",
+    "fender_left",
+    "fender_right",
+    "front_grille"
+  ],
+  "stl_sha256": {
+    "beam_left.stl": "941ec049b37cd2009e53f78cf6dfe45114d6917b57d8eb4e3708003844252ee1",
+    "beam_right.stl": "73c3188a6b1f1ce2f70368f1fe1880cedbe9550eb3ea037195328cca4302cccc",
+    "cover_left.stl": "fcf3ee972867735e382dbe35f7d646d11a2ec4030aacac5cc7503cdd8a061d6c",
+    "cover_right.stl": "b9ae8345ca5ec4bdbbdccb28ded81fc2b8f7c37ad25ff78aa9f1a4e0e2a66c07",
+    "fender_left.stl": "5608dfddad143ec171b725cf44e382a7f13d0ea13b448cb5325d7e8ae211b687",
+    "fender_right.stl": "ac7697a41ee29c3135ee4b3173f2385a99681330f8bc46f8fd527b3e908ffe72",
+    "front_arm.stl": "90a9fed7d7ec938406f316c1f93d6d8c0faef38e652ae3505dc203541c8dcfc4",
+    "front_grille.stl": "9d29773afb29f20f7bd9c745c5b32beac557b47ca25fdbfe0f7a5bca26889865",
+    "insert_trial.stl": "cb6c1083c55b0cea762af74851293c5cab2c1e8d47d48705f65928aeb84b5496",
+    "rear_arm.stl": "70638a3946e0404ad255183ecacc820e62b040e3c4b8bb673e9ccd4aa01ef671"
+  }
+}

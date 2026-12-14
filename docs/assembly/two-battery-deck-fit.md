@@ -1,5 +1,7 @@
 # Two-battery deck fit articles
 
+> **Earlier crosswise trial.** Use the [lengthwise fit set](lengthwise-batteries.md) for the next bench check. The eight foot screws here land in chassis openings. The front tray slots run into the mounting holes and the four tray washers overlap the lips. Keep the two sets separate.
+
 Updated 2026-12-13. These are printable **fit articles**, not a load-rated mobile installation. The [CAD source](../../cad/two_battery_deck.py) uses the retained chassis, deck and track-bracket geometry. [Top and side placement drawing](figures/two-battery-deck-fit.svg).
 
 ## Placement and parts

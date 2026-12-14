@@ -1,0 +1,112 @@
+{
+  "cover_left": {
+    "size": [
+      202.25,
+      96.0,
+      115.65
+    ],
+    "closed_single_solid": true,
+    "triangles": 2132,
+    "mesh_volume_mm3": 94212.553,
+    "max_zero_snap_mm": 5.684341886080802e-14
+  },
+  "cover_right": {
+    "size": [
+      202.25,
+      96.0,
+      115.65
+    ],
+    "closed_single_solid": true,
+    "triangles": 2166,
+    "mesh_volume_mm3": 105740.562,
+    "max_zero_snap_mm": 5.684341886080802e-14
+  },
+  "beam_left": {
+    "size": [
+      161.5,
+      75.0,
+      15.5
+    ],
+    "closed_single_solid": true,
+    "triangles": 7204,
+    "mesh_volume_mm3": 32695.892,
+    "max_zero_snap_mm": 8.881784197001252e-15
+  },
+  "beam_right": {
+    "size": [
+      161.5,
+      75.0,
+      15.5
+    ],
+    "closed_single_solid": true,
+    "triangles": 7204,
+    "mesh_volume_mm3": 32695.892,
+    "max_zero_snap_mm": 1.4210854715202004e-14
+  },
+  "rear_arm": {
+    "size": [
+      26.0,
+      61.5,
+      43.0
+    ],
+    "closed_single_solid": true,
+    "triangles": 2076,
+    "mesh_volume_mm3": 7770.828,
+    "max_zero_snap_mm": 0.0
+  },
+  "front_arm": {
+    "size": [
+      26.0,
+      61.5,
+      16.0
+    ],
+    "closed_single_solid": true,
+    "triangles": 1572,
+    "mesh_volume_mm3": 5165.037,
+    "max_zero_snap_mm": 0.0
+  },
+  "fender_left": {
+    "size": [
+      125.0,
+      26.0,
+      15.0
+    ],
+    "closed_single_solid": true,
+    "triangles": 1052,
+    "mesh_volume_mm3": 13329.797,
+    "max_zero_snap_mm": 0.0
+  },
+  "fender_right": {
+    "size": [
+      125.0,
+      26.0,
+      15.0
+    ],
+    "closed_single_solid": true,
+    "triangles": 1052,
+    "mesh_volume_mm3": 13329.797,
+    "max_zero_snap_mm": 0.0
+  },
+  "front_grille": {
+    "size": [
+      61.0,
+      120.2,
+      14.5
+    ],
+    "closed_single_solid": true,
+    "triangles": 1228,
+    "mesh_volume_mm3": 8433.946,
+    "max_zero_snap_mm": 8.548717289613705e-15
+  },
+  "insert_trial": {
+    "size": [
+      18.0,
+      12.0,
+      10.0
+    ],
+    "closed_single_solid": true,
+    "triangles": 516,
+    "mesh_volume_mm3": 2065.791,
+    "max_zero_snap_mm": 0.0
+  }
+}

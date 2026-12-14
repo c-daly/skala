@@ -33,6 +33,8 @@ TALOS = "10-projects/LOGOS/talos/2026-10-24-capability-manifest-design.md"
 MODULE = PROJECT + "attachments/s1-track-module.svg"
 BASE = PROJECT + "attachments/s1-fixed-base.svg"
 FIGURES = {
+    **{f"docs/assembly/figures/{name}.png": PROJECT + f"attachments/{name}.png"
+       for name in ("lengthwise-batteries", "lengthwise-mounts")},
     "docs/assembly/figures/two-battery-deck-fit.svg": PROJECT + "attachments/two-battery-deck-fit.svg",
     **{f"docs/assembly/figures/{name}.svg": PROJECT + f"attachments/{name}.svg"
        for name in ("v2-complete", "v2-deck-boards", "v2-lidar-exploded", "v2-servo-power",
@@ -56,6 +58,15 @@ PRINT_PARTS = json.loads((REPO / "cad/print_parts.json").read_text())
 SENSOR_PARTS = json.loads((REPO / "cad/sensor_parts.json").read_text())
 SENSOR_FILES = {"cad/out/stl/" + p["stl"]: PROJECT + "attachments/" + p["stl"] for p in SENSOR_PARTS}
 SUPPORT_FILES = {
+    **{f"cad/review/canopy/{name}": PROJECT + f"attachments/{name}"
+       for name in ("skala-canopy-fit.zip", "lengthwise-canopy-front-quarter.png",
+                    "lengthwise-canopy-rear-left.png", "stl/insert_trial.stl")},
+    "cad/lengthwise_batteries.py": PROJECT + "attachments/lengthwise_batteries.py",
+    "cad/review/lengthwise-batteries/layout.step": PROJECT + "attachments/lengthwise-layout.step",
+    **{f"cad/review/lengthwise-batteries/{ext}/{name}.{ext}": PROJECT + f"attachments/{name}.{ext}"
+       for ext in ("stl", "step") for name in (
+           "deck_frame_left", "deck_frame_right", "drive_tray",
+           "tray_post_40mm", "talentcell_sled")},
     "cad/two_battery_deck.py": PROJECT + "attachments/two_battery_deck.py",
     **{f"cad/out/{ext}/{name}.{ext}": PROJECT + f"attachments/{name}.{ext}"
        for ext in ("stl", "step") for name in (
@@ -126,6 +137,8 @@ FIT_FILES = {"cad/out/stl/" + p["stl"]: PROJECT + "attachments/" + p["stl"]
 RETAINED_FILES = {"cad/out/stl/" + p["stl"]: PROJECT + "attachments/" + p["stl"]
                   for p in PRINT_PARTS if p["export"] == "retained"}
 WORKSHOP_V2 = {
+    "docs/assembly/canopy-fit.md": PROJECT + "canopy-fit.md",
+    "docs/assembly/lengthwise-batteries.md": PROJECT + "lengthwise-batteries.md",
     "docs/assembly/two-battery-deck-fit.md": PROJECT + "two-battery-deck-fit.md",
     "docs/assembly/pca9685-mount-trial.md": PROJECT + "pca9685-mount-trial.md",
     **{f"docs/assembly/{name}-v2.md": PROJECT + f"{name}-v2.md"
