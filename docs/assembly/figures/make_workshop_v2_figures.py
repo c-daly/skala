@@ -3,15 +3,17 @@ import argparse
 from pathlib import Path
 
 from make_camera_assembly_figures import cad_view, pan_horn
-from make_s1_figures import Drawing, FIGURE_PARTS
+from make_s1_figures import Drawing, FIGURE_PARTS, cad_section, INK, MUTED, PALE
+from make_upper_figures import outline
 import lidar_display
 
-from build123d import Axis, import_step
+from build123d import Align, Axis, Cone, Plane, import_step
 import camera_pan_base_rear_exit as pan
 import camera_pivot_bush_4p5_trial as pivot_trial
 import camera_yoke_top_load as head
 import lm2596_chassis_mount as buck_mount
 import lidar_carrier_forward20 as forward
+import lengthwise_batteries as battery
 import pi5_adapter as pi
 import replacement_board_mounts as rear
 import sensors_s1 as sensors
@@ -134,8 +136,8 @@ def lidar():
 
 
 def boards():
-    d = Drawing("v2-deck-boards", "Fit the three boards before the bridge",
-                "Rear view with bridge removed • PCB outlines show placement", 995)
+    d = Drawing("v2-deck-boards", "Fit the three boards before the P12 top plate",
+                "Rear view • P11 frames hidden to show the mounts • PCB outlines show placement", 995)
     parts = [(base.body_parts()["existing_deck"], FRAME), *deck_boards()]
     project = cad_view(d, parts, (-1.35, -.72, 1.45), 24, 97, 700, 445)
     for point, y, title, detail in [
@@ -442,8 +444,175 @@ def converter_placement():
     return d
 
 
+def battery_sled():
+    """Plate and sled sections from installed CAD, with schematic M3 hardware."""
+    d = Drawing("v2-battery-sled", "6.1   Fasten the empty TalentCell sled to P5",
+                "Top view through the sled  •  Count rows from the front and columns from each side  •  Power disconnected", 1040)
+    teal, blue, orange, violet = "#006d60", "#205f99", "#ad5400", "#75388c"
+    plate = base.body_parts()["existing_chassis"]
+    sled = battery.lower_sled()
+    scale = 3.15
+
+    def xy(x, y):
+        return 315 - y * scale, 468 - x * scale
+
+    d.text(315, 113, "FRONT   /   CAMERA", 18, bold=True, anchor="middle")
+    d.text(315, 964, "REAR   /   USB-C", 18, bold=True, anchor="middle")
+    outline(d, plate, -3, xy, PALE, "#a5b5c0")
+    d.elements.append('<g fill-opacity="0.52">')
+    outline(d, sled, 2, xy, "#aeebde", teal)
+    d.elements.append('</g>')
+    outline(d, sled, 5, xy, teal, teal)
+    d.text(48, 142, "Row", 15, MUTED, True, "middle")
+    rows = {x for x, _ in battery.LOWER_FIXINGS} | set(battery.SHELF_X + battery.FEET_X)
+    for row in range(1, 26):
+        x = 104 - 8 * row
+        d.text(48, xy(x, 0)[1] + 5, str(row), 16, INK if x in rows else MUTED, x in rows, "middle")
+    for y in range(-72, 73, 8):
+        col = 10 - abs(y) // 8
+        d.text(xy(0, y)[0], 142, str(col), 15, INK, col in (4, 6, 7, 10), "middle")
+
+    def mark(px, py, color):
+        if color == teal:
+            d.circle(px, py, 9, teal, "white")
+            d.circle(px, py, 3, "white", "none")
+        elif color == blue:
+            d.rect(px-8, py-8, 16, 16, blue, "white", 2)
+        else:
+            d.path(f"M{px} {py-11} l11 11 -11 11 -11 -11Z", orange, "white")
+
+    for x, y in battery.LOWER_FIXINGS:
+        mark(*xy(x, y), teal)
+    for side in battery.SIDES:
+        for xs, color in ((battery.FEET_X, blue), (battery.SHELF_X, orange)):
+            for x in xs:
+                mark(*xy(x, 48 * side), color)
+    for x in battery.LOWER_STRAPS:
+        left, y = xy(x, 46)
+        right, _ = xy(x, -46)
+        d.line(left, y, right, y, violet, 4, dash=True)
+        for end in (left, right):
+            d.line(end, y-13, end, y+13, violet, 5)
+    d.line(568, 783, 568, xy(-146, 0)[1], width=1)
+    for x in (-100, -146):
+        d.line(558, xy(x, 0)[1], 578, xy(x, 0)[1])
+    d.text(554, 885, "46 mm", 16, bold=True, anchor="end")
+
+    d.line(598, 108, 598, 965, "#d4dde3")
+    d.text(628, 126, "One of nine sled fixings", 22, teal, True)
+    d.text(628, 156, "M3 × 16 stainless   /   90° flat head   /   16 mm overall", 17)
+    # Clip the native XZ section around a centre-line hole. Rotate so +Z is up.
+    centre = next(x for x, y in battery.LOWER_FIXINGS if y == 0)
+    clip = base.box((11, 4, 12), (centre, 0, -1))
+    for shape, fill in ((plate, "#d6e0e7"), (sled, "#aeebde")):
+        local = (shape & clip).translate((-centre, 0, 0)).rotate(Axis.Y, 90)
+        cad_section(d, local, 740, 335, 19, fill, INK)
+    # A nominal Ø6, 90° head seats 0.4 mm below the Ø6.8 opening.
+    d.rect(635.5, 190, 209, 50, "#448c80")
+    d.rect(635.5, 240, 209, 19, "#ffe2af")
+    d.path("M683 266.6 H797 L768.5 295.1 V570.6 H711.5 V295.1 Z", "#90a4b5")
+    for x in (673.5, 770.4):
+        d.rect(x, 449, 36.1, 9.5, "#ffd179")
+    d.rect(687.75, 458.5, 104.5, 76, "#90a4b5", radius=5)
+    d.rect(695, 509, 90, 19, "#445a72", radius=3)
+    for y, line in ((215, "Battery case"), (250, "1 mm pad"), (312, "4 mm sled"),
+                    (394, "6 mm P5 chassis"), (454, "One flat washer"), (498, "M3 nyloc"),
+                    (558, "Thread past insert")):
+        d.text(882, y+6, line, 17, bold=True)
+    d.line(755, 277, 869, 277, teal, 2)
+    d.text(882, 283, "Flush or recessed", 17, teal, True)
+    d.line(792, 496, 869, 496, MUTED, 1)
+    d.line(806.5, 454, 869, 454, MUTED, 1)
+    d.line(769, 558, 869, 558, MUTED, 1)
+    d.text(628, 608, "Check with a straightedge before adding the pad.", 18, bold=True)
+    d.text(628, 636, "No washer under the head. No metal against the case.", 17)
+    d.line(628, 659, 1166, 659, "#d4dde3")
+    for y, color, title, detail in (
+        (700, teal, "9 sled screws   ↓", "Row 12 at 7 / 10 / 7. Rows 21 and 24 at 6 / 10 / 6."),
+        (773, orange, "4 tray posts   ↑   M3 × 55", "Rows 9 and 21, column 4 on both sides."),
+        (846, blue, "8 frame screws   ↓   M3 × 16 socket cap", "Rows 6, 8, 23 and 24, column 4 on both sides."),
+        (919, violet, "2 lower strap returns", "Front through both windows and under P5.\nRear under the overhanging sled only."),
+    ):
+        if color == violet:
+            d.line(626, y-6, 653, y-6, violet, 4, dash=True)
+        else:
+            mark(639, y-6, color)
+        d.text(668, y, title, 19, color, True)
+        d.text(668, y+28, detail, 16)
+    return d
+
+
+def battery_supports():
+    d = Drawing("v2-battery-supports", "6.1   Fit the tray first, then slide in the side frames",
+                "Rear right view  •  Front to the right  •  P6, batteries, straps, tracks and wiring omitted for clarity", 940)
+    items = battery.parts()
+    hardware, _ = battery.check(items)
+    parts = [(base.body_parts()["existing_chassis"], FRAME),
+             (battery.pca.plate().translate((48, 0, 4)), (135, 102, 160))]
+    for name, solid in battery.installed(items).items():
+        color = ((45, 148, 130) if name == "talentcell_sled" else
+                 (59, 107, 165) if name.startswith("deck_frame") else CARRIER)
+        parts.append((solid, color))
+    for name, solid in hardware.items():
+        if name.startswith("beam"):
+            continue
+        # The clearance envelope reaches the sled surface. Show a seated
+        # flat head here so the shaft is not mistaken for a raised head.
+        if name.startswith("sled"):
+            x, y, _ = solid.bounding_box().center()
+            head = Cone(1.5, 3, 1.5, align=(Align.CENTER, Align.CENTER, Align.MIN))
+            solid = head.translate((x, y, 2.1))
+        parts.append((solid, STEEL))
+    for side in battery.SIDES:
+        parts.append((battery.pca.spacer().translate((48, 32*side, 0)), (135, 102, 160)))
+        for pos in base.G["fixed_mount_x"]:
+            foot = base.bracket().translate((pos + base.G["module_robot_x"], 0, 0))
+            parts.append((foot if side > 0 else foot.mirror(Plane.XZ), FRAME))
+            parts.extend((p, STEEL) for key, p in base.fixed_hardware(side, pos).items()
+                         if key.startswith("m3_"))
+    cad_view(d, parts, (-.65, -1.6, .95), 24, 95, 716, 421)
+    d.text(755, 138, "Four 40 mm posts", 20, "#99520d", True)
+    d.text(755, 170, "Set the posts directly on P5.\nEach supports one tray ear.\nThe split end faces the rear.", 17)
+    d.text(755, 266, "Two side frames", 20, "#205f99", True)
+    d.text(755, 297, "Tie hole aft, ledge inward. Slide each\nfoot in above the bracket screws,\nthen lower it onto P5.", 17)
+    d.text(755, 394, "Check both front corners", 20, bold=True)
+    d.text(755, 425, "Only 0.5 mm nominal gap to the track\nbracket. Check the post, foot, washer\nand tool access before tightening.", 17)
+    d.line(34, 524, 1166, 524, "#d4dde3")
+    d.text(34, 558, "Three socket-cap joints", 21, bold=True)
+    d.text(343, 558, "Flat washers in gold, one at each end. The long tray screws point up.", 17, MUTED)
+    # Section stacks, drawn from the screw head toward the nut. Short stacks enlarged.
+    def joint(x, title, color, up, scale, layers):
+        d.text(x, 606, title, 18, color, True)
+        sign = -1 if up else 1
+        y = 861 if up else 666
+        origin = y
+        for label, thickness, width, fill in layers:
+            end = y + sign * thickness * scale
+            d.rect(x+53-width/2, min(y, end), width, abs(y-end), fill)
+            if label:
+                d.text(x+123, (y+end)/2+6, label, 16)
+            y = end
+        # Screw fills the central bore and protrudes a nominal 1 mm.
+        tip = y + sign * scale
+        d.rect(x+53-1.5*scale, min(origin, tip), 3*scale, abs(tip-origin), "#7e93a4")
+        d.rect(x+53-2.75*scale, min(origin, origin-sign*3*scale), 5.5*scale, 3*scale, "#7e93a4")
+
+    washer = ("", 0.5, 74, "#ffd179")
+    nut = ("Nyloc", 4, 58, "#a4b5c2")
+    chassis = ("P5   6 mm", 6, 106, "#d6e0e7")
+    joint(36, "4 × M3 × 55   ↑   Tray", "#99520d", True, 4.15,
+          (washer, chassis, ("Post   40 mm", 40, 38, "#ffe2af"),
+           ("Ear   3 mm", 3, 106, "#ffe2af"), washer, nut))
+    joint(424, "8 × M3 × 16   ↓   Feet", "#205f99", False, 12,
+          (washer, ("Foot   4 mm", 4, 106, "#bfd7f0"), chassis, washer, nut))
+    joint(813, "10 × M3 × 20   ↓   Deck", "#205f99", False, 10,
+          (washer, ("P6   4 mm", 4, 106, "#d6e0e7"),
+           ("Beam   10 mm", 10, 106, "#bfd7f0"), washer, nut))
+    return d
+
+
 def mounting_plan():
-    d = Drawing("v2-mounting-plan", "Find the bridge and camera mounting holes",
+    d = Drawing("v2-mounting-plan", "Find the deck, bridge and camera mounting holes",
                 "Top view • robot front is up, robot left is left • coordinates in millimetres", 835)
     scale = 2.45
 
@@ -454,16 +623,26 @@ def mounting_plan():
         d.rect(*xy(x + length/2, y + width/2), width*scale, length*scale, fill)
 
     rectangle(0, 0, 200, 152, "#f1f1ed")
-    rectangle(-28, 0, 164, 120, "#d8e3e9")
+    outline(d, base.body_parts()["existing_deck"], 62, xy, "#e0ebf2", "#a5b5c0")
+    # Keep the hole grid visible beneath the three adapter plates.
+    d.elements.append('<g fill-opacity="0.68">')
+    outline(d, pi.plate().translate((16, 0, 76)), 77, xy, "#b7d7c2", "#4f7b63")
     rectangle(16, 0, 56, 85, "#b7d7c2")
     for spec in (rear.OPENRB, rear.IMU):
+        outline(d, rear.installed_mount(spec), rear.PLATE_Z + 1, xy, "#b7d7c2", "#4f7b63")
         length, width, _ = spec.pcb_size
         rectangle(*spec.center, length, width, "#b7d7c2")
+    d.elements.append('</g>')
+    d.text(79, 262, "P6 row", 16, bold=True, anchor="middle")
+    for row in range(1, 21):
+        x = 56 - 8*row
+        d.text(79, xy(x, 0)[1]+5, str(row), 14, INK if x in battery.TOP_X else MUTED, x in battery.TOP_X, "middle")
     for coords, colour in [(sensors.BRIDGE_FEET, "#a0492f"), (sensors.CAMERA_FEET, "#266992")]:
         for point in coords:
             d.circle(*xy(*point), 6, colour, colour)
-    for point in upper.DECK_COLUMNS:
-        d.circle(*xy(*point), 6, "white", "#414c52")
+    for x in battery.TOP_X:
+        for side in battery.SIDES:
+            d.circle(*xy(x, side * 40), 6, "white", "#414c52")
     for name, point in [("Pi 5", (15, 0)), ("RB", rear.OPENRB.center), ("IMU", rear.IMU.center)]:
         x, y = xy(*point)
         d.text(x, y+5, name, 16, bold=True, anchor="middle")
@@ -471,7 +650,7 @@ def mounting_plan():
     for y, colour, title, detail in [
         (201, "#266992", "Camera base   /   P13", "Four blue holes on the lower chassis.\nRows 1 and 3 from its front, column 7 from either side.\nX = +96 / +80, Y = ±24."),
         (360, "#a0492f", "Bridge feet   /   P11 left and right", "Four rust-colored holes on the upper deck.\nRows 2 and 11 from its front, outermost columns.\nX = +40 / −32, Y = ±56."),
-        (519, "#414c52", "Deck to chassis   /   four columns", "White circles mark the upper ends of the 60 mm supports.\nDeck rows 4 and 17 from its front, column 4 from either side.\nInstall the top screws before the boards cover them."),
+        (519, "#414c52", "P6 to the two side frames", "Ten white circles on P6, column 3 from each side.\nDeck rows 4, 6, 9, 13 and 16 from the front.\nX = +24 / +8 / −16 / −48 / −72, Y = ±40.\nFit M3 × 20 screws from above before the plates cover them."),
     ]:
         d.circle(583, y-6, 6, "white" if colour == "#414c52" else colour, colour)
         d.text(604, y, title, 20, colour, True)
@@ -483,9 +662,10 @@ def mounting_plan():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preview-dir", type=Path)
-    parser.add_argument("views", nargs="*", help="overview, boards, lidar, plan, placement, mount, power, camera-parts, pan-joint, tilt-cradle, tilt-connection or cradle-access (default: all)")
+    parser.add_argument("views", nargs="*", help="overview, boards, lidar, sled, supports, plan, placement, mount, power, camera-parts, pan-joint, tilt-cradle, tilt-connection or cradle-access (default: all)")
     args = parser.parse_args()
     views = {"overview": overview, "boards": boards, "lidar": lidar, "plan": mounting_plan,
+             "sled": battery_sled, "supports": battery_supports,
              "placement": converter_placement, "mount": converter_mount, "power": servo_power,
              "camera-parts": camera_parts, "pan-joint": camera_joint,
              "tilt-cradle": tilt_cradle, "tilt-connection": tilt_connection, "cradle-access": cradle_fastener_access}

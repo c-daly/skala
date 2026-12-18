@@ -26,6 +26,8 @@ The covers occupy 202.25 × 96 mm on the bed and rise 115.65 mm. Center the long
 
 ## Hardware added for the shell
 
+**Change two existing LiDAR screws before fitting the covers.** The roof leaves 2 mm over the two rear P12 rail joints (X=−20, Y=±64 mm). A regular 3 mm socket head on a 0.5 mm washer fouls the roof by 1.5 mm. Substitute two [NBK SECS-M3-16](https://www.nbk1560.com/en-US/products/specialscrew/nedzicom/lowsmallheadscrew/SECS/SECS-M3/SECS-M3-16/) or equivalent M3×16 screws with a flat bearing face, Ø6 × 0.8 mm head and No. 1 cross recess. Retain the washers and nylocs. The CAD gap is 0.7 mm through both cover movements. Keep the two front top screws and all four P6 foot screws as ordinary M3×16 socket heads.
+
 | Location | Count and stack |
 | --- | --- |
 | Arm flanges to beams | 8 M3×10 socket screws, each with one 0.5 mm washer through a 5 mm flange into a beam insert. |
@@ -39,7 +41,7 @@ The model assumes a **4.0 mm pilot, 7.5 mm deep** and a short insert about 4 mm 
 ## Assembly
 
 1. Disconnect both packs, remove them and support the main deck. Left and right are as seen looking toward the camera. X increases toward the camera. Z starts at the chassis top. Fit all inserts with the plastic parts off the robot. There are four per beam, two per rear arm and one per front arm.
-2. Fit the replacement frames using the lengthwise guide. The tie hole is aft. The lower frame holes and deck holes match the plain frames. The upper beam receives the tall arm at X=−84 and the short arm at X=−32 on each side. The two flange screws per arm sit 9 mm either side of that center, at Z=69. Put the flat base of each arm down. Attach the arms with M3×10 sets before installing any covers. Test deck seating and clearance under the bridge screws.
+2. Fit the replacement frames using the lengthwise guide. The tie hole is aft. The lower frame holes and deck holes match the plain frames. The upper beam receives the tall arm at X=−84 and the short arm at X=−32 on each side. The two flange screws per arm sit 9 mm either side of that center, at Z=69. Put the flat base of each arm down. Attach the arms with M3×10 sets before installing any covers. Fasten the [P11 feet to P6](Skala-P6-Bridge-Fit.pdf) with P6 lifted off. The short arms block driver access from below. Lower the deck and check seating. The rear screw heads have 0.5 mm nominal clearance over the short arms.
 3. Seat the front grille on the chassis at X=+64, Y=±56. Fit the M3×16 sets from above before closing the upper shell. Check the stepped legs over the front foot fasteners, the PCA9685 wiring and the camera ribbon. Verify the installed camera can turn without contact.
 4. Center the camera facing forward. Unplug leads passing through the shell. Start each cover 4 mm forward of its final position. Move it horizontally inward until the center seam lines up with the robot center, then slide it 4 mm aft. The halves leave a nominal 0.7 mm center gap. Do not pull a warped cover into position with the screws.
 5. Start the upper rear M3×8 loosely. Place the matching fender outside the lower edge and install both M3×12 sets through it. Tighten the three screws evenly. Repeat on the other side. Hand-turn the tracks and check the full run including any loose links. The nominal fender gap is 5.59 mm at Z=66 above the modeled link maximum of 60.41 mm.

@@ -1,10 +1,10 @@
 # Skala v2 bill of materials
 
-Updated 2026-12-13. Quantities cover the two-track Pi 5 build. Sort existing hardware before ordering. Electrical drawing labels B1 and B2 identify the two supplies; B1 in the mechanical bearing table identifies a 626 bearing. See the [v2 assembly guide](assembly-v2.md) and [power diagram](hardware-v2.md).
+Updated 2026-12-14. Quantities cover the two-track Pi 5 build. For the revised lower section, go to [battery bay and deck fasteners](#battery-bay-and-deck-fasteners). Sort existing hardware before ordering. Electrical drawing labels B1 and B2 identify the two supplies. B1 in the mechanical bearing table identifies a 626 bearing. See the [v2 assembly guide](assembly-v2.md) and [power diagram](hardware-v2.md).
 
 ## Bearings and fasteners
 
-The IDs match the assembly guide. Washers are specified as outside diameter × bore × thickness, in mm; socket/pan-head lengths exclude their heads; H8 countersunk length includes its head. AF means nut width across flats. The linked M3/M4 fasteners, washers and nuts are A2 stainless; the axle is class 12.9 steel. These material grades do not establish a load rating for the printed joints.
+The IDs match the assembly guide. Washers are specified as outside diameter × bore × thickness, in mm. Measure socket-cap and pan-head screws from beneath the head, and flat countersunk screws including the head. AF means nut width across flats. The linked M3/M4 fasteners, washers and nuts are A2 stainless. The axle is class 12.9 steel. These material grades do not establish a load rating for the printed joints.
 
 | Guide ID | Hardware and required dimensions                                                                                     | One module | Two-track base | Product link and ordering unit                                                                                                                                                                                                                                                                                                      |
 | -------- | -------------------------------------------------------------------------------------------------------------------- | ---------: | -------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -62,7 +62,7 @@ Use the [assembly guide](assembly-v2.md) for hardware placement and acceptance c
 | P3 | Tip hub — [tip_hub_p0.stl](../../cad/out/stl/tip_hub_p0.stl) | 1 | 2 | Reprint R2: Ø30 front flange/rear collar, Ø27 waist, 21.5 mm long, Ø19.3 bearing bore; three rear cap pilots |
 | P4 | Hub spacer — [hub_spacer_p0.stl](../../cad/out/stl/hub_spacer_p0.stl) | 2 | 4 | Plain Ø9.5 outside / Ø6.3 bore / 3 mm ring. One between bearings, one outside the hub. The large four-hole `pivot_spacer_p0.stl` is a different part |
 | P5 | Chassis — [chassis_p0.stl](../../cad/out/stl/chassis_p0.stl) | 1 shared chassis | 1 | Reuse; 200 × 152 × 6 mm. First-module count includes mounting it to the chassis |
-| P6 | Upper deck — [deck_p0.stl](../../cad/out/stl/deck_p0.stl) | Not needed for module fit | 1 | Retain unchanged; 164 × 120 × 4 mm; installed in guide steps 7–9 |
+| P6 | Upper deck — [deck_p0.stl](../../cad/out/stl/deck_p0.stl) | Not needed for module fit | 1 | Retain unchanged, 164 × 120 × 4 mm. Prepare in step 7 and fasten in step 12. |
 | P8 | Idler bearing cap — [idler_bearing_cap_s1.stl](../../cad/out/stl/idler_bearing_cap_s1.stl) | 1 | 2 | New Ø30 × 2 mm ring; three countersinks, Ø17 central opening; fit to revised P3 with H8 ×3 |
 
 | Upper print | Quantity and identifier |
@@ -72,17 +72,38 @@ Use the [assembly guide](assembly-v2.md) for hardware placement and acceptance c
 | LiDAR | 1 each [left frame](../../cad/out/stl/lidar_side_frame_s1_L.stl) and [right frame](../../cad/out/stl/lidar_side_frame_s1_R.stl); 1 × [forward20 bridge](../../cad/review/lidar-carrier-forward20/lidar_bridge_forward20.stl) with 1 × [forward20 carrier](../../cad/review/lidar-carrier-forward20/lidar_interface_carrier_forward20.stl) |
 | Camera head | [P13 rear-exit base](../../cad/out/stl/camera_pan_base_rear_exit_s1.stl), [P14 pan yoke with horn pocket](../../cad/out/stl/P14-pan-yoke-integral-horn-seat.stl), [P14 tilt-servo retainer](../../cad/out/stl/camera_yoke_retainer_s1.stl), [P15 cradle with horn pocket](../../cad/out/stl/P15-cradle-integral-horn-seat.stl), and [4.5 mm passive sleeve](../../cad/out/stl/camera_pivot_bush_4p5_trial.stl). Reuse the fitted P13, retainer and free-running sleeve. |
 
+## Battery bay and deck fasteners
+
+For [assembly step 6.1](assembly-v2.md#61-build-the-battery-bay), keep P5 and P6. Print **eight pieces** from the [lengthwise print set](lengthwise-batteries.md#print-set). Use one sled, one drive tray, four 40 mm posts and one left/right pair of frames. For the [canopy](canopy-fit.md), substitute its two beams for the plain frames. Leave out the four 60 mm columns, their end screws, the older rails, 36 mm spacers and crosswise tray.
+
+Use **metal M3×0.5 machine screws**. A2 stainless is the recommended material for this trial. Sort the two kinds of 16 mm screws into separate groups. The links give dimensional examples.
+
+| Joint | Screws | Washers | Nylocs | Driver and seating |
+| --- | --- | ---: | ---: | --- |
+| TalentCell sled to P5 | **9 × [M3×16 flat countersunk](https://spaenaur.com/products/373-259)** | 9 | 9 | DIN 7991 example, 90°, Ø6 mm head, 2 mm hex. **16 mm overall.** Seat flush or recessed in the sled. One washer per screw, below P5 only. |
+| Drive tray through posts to P5 | 4 × [M3×55 socket cap](https://accu-components.com/us/metric-cap-head-screws/10638-SSC-M3-55-A2) | 8 | 4 | 2.5 mm hex from underneath. Nut above the ear. |
+| Two frames to P5 | 8 × [M3×16 socket cap](https://accu-components.com/us/metric-cap-head-screws/3822-SSCF-M3-16-A2) | 16 | 8 | 2.5 mm hex from above. Nut below P5. |
+| P6 to frame tops | 10 × [M3×20 socket cap](https://boltdepot.com/Product-Details?product=6383) | 20 | 10 | 2.5 mm hex from above. Nut below the beam. |
+| **Total for these four joints** | **31 screws** | **53** | **31** | Additional to the track bracket sets H4, board mounts, sensors and canopy hardware. |
+
+Use [Ø7 × Ø3.2 × 0.5 mm flat washers](https://boltdepot.com/Product-Details?product=4513) and [M3 metal locknuts with nylon inserts](https://boltdepot.com/Product-Details?product=4792), 5.5 mm AF and 4 mm high. Every socket cap takes one washer under the head and one under the nut. The sled head envelope is **90°, Ø6.4 mm maximum**. Check the actual heads with a straightedge before padding. A raised head can bear on the case. Check that each screw passes through the nylon insert without crushing the print.
+
+Allow four straps and two pads as listed under E18 below. If fitting the [PCA9685 trial plate](pca9685-mount-trial.md), count its plate, two 4 mm spacers, two M3×20 screws, four M3 washers, two M3 nylocs and board hardware separately.
+
 ## Upper-deck hardware
 
 | Joint | Quantity for v2 |
 | --- | --- |
-| Two-battery chassis and deck | The [lengthwise fit trial](lengthwise-batteries.md) uses two handed main-deck frames, one drive tray, four 40 mm posts and one TalentCell sled. Allow 8 M3×16 socket screws, 10 M3×20 socket screws, 4 M3×55 socket screws, 9 M3×16 countersunk screws, 53 Ø7 × Ø3.2 × 0.5 washers and 31 M3 nylocs. The old four 60 mm columns and their top/bottom screws are not used. Check the exact fastener stacks in the linked fit guide before ordering. |
 | Three adapter plates | Eight U2 12 mm M3 female–female supports (four Pi, two OpenRB, two IMU), sixteen M3×8 screws and sixteen U5 washers. One screw and washer at each end of each support. |
 | Pi to adapter | Four U6 6 mm insulating spacers; U8 bare-Pi setup uses four M2.5×20 screws, eight nylon washers and four M2.5 nuts. Recheck seating and screw projection with HAT or cooler fitted. V7 below replaces two joints only if the measured gap matches. |
 | OpenRB to plate | Four retaining positions. Available M2 screw failed the bare-board check. Finished hole size, screw/nut choice and retention still need measurement. |
 | BNO085 to plate | Four M2×12 machine screws (head ≤4 mm diameter) and four M2 plain nuts. The 5 mm posts are part of the print. |
 
 ## Sensor mounting hardware
+
+**LiDAR bridge.** Set aside eight of the V1 M3×16 sets. Four go up through the [P6 deck and P11 feet](assembly-v2.md#fit-the-p11-lidar-feet-to-p6), four down through the P12 top plate. Each set uses two washers and one nyloc.
+
+**Canopy option only.** Replace two of the twelve V1 M3×16 socket caps with [NBK SECS-M3-16](https://www.nbk1560.com/en-US/products/specialscrew/nedzicom/lowsmallheadscrew/SECS/SECS-M3/SECS-M3-16/) or equivalent for the rear pair on top of P12. Use a flat bearing face, Ø6 × 0.8 mm head and No. 1 cross recess. Keep both washers and the nut at each joint. A countersunk sled screw needs a different seat. The 0.8 mm head and 0.5 mm washer leave 0.7 mm nominal clearance under the roof.
 
 | ID | Candidate hardware / exact quantity | Use and sourcing |
 | --- | --- | --- |
@@ -118,7 +139,7 @@ Use one Pi 5, Camera Module 3 Standard, WM8960 HAT, and RPLIDAR A1 with its inte
 | E15 | Pi 5 cooling as required by tests | Check HAT, deck and USB clearance on the fitted Pi and record throttling under the combined load. |
 | E16 | Camera pan/tilt servos with matched horns/screws, 2 total | Positional [TowerPro MG90S](https://torqpro.com/product/mg90s/) candidate. P13–P16 and V1/V3/V4/V6 define the revised mechanism. H03 still requires actual flange/shaft/horn match, spline screw reach and electrical limits; ownership remains unconfirmed |
 | E17 | LiDAR bridge, PCB carrier and mounting hardware, 1 set | P11L/R/P12/P17 and V1/V2/V5 above. P17 is a carrier, not a completed PCB holder; V5 suspends it below P12. Interface confirmed bare PCB 2026-11-25, but its dimensions and insulating supports/retention remain H02. Match A1 feet as well. Cable/interface are owned; no duplicate kit or legacy 55 mm pillars |
-| E18 | Battery restraints, 2 sets | Two removable 10 mm straps for the lower TalentCell sled and two for the upper 3S tray. Allow a 1 mm non-slip, non-abrasive pad under each case. Verify strap lengths, connector clearance and physical retention under H04/H05. [Fit guide](lengthwise-batteries.md) |
+| E18 | Battery restraints, 2 sets | Four removable straps, 10 mm wide and up to 1.5 mm thick, two per pack. Two 1 mm non-slip, non-abrasive pads, one per case. The lower pad must cover all nine screw heads. Measure lengths around the installed supports including the front return under P5, plus closure overlap. Verify connector clearance and physical retention under H04/H05. [Fit guide](lengthwise-batteries.md) |
 | E19 | Screw-mounted tie saddles, ties, edge sleeve, wire labels and heat-shrink, 1 assortment | **Proposed:** select saddle positions against actual cable reach, with labels for both ends of each installed harness branch. Exact saddle screws and tie count depend on the revised deck supports; count/length HOLD H09. |
 | E20 | microSD storage, 1 | Reuse suitable card for bench work. For replacement, [SanDisk High Endurance family](https://www.sandisk.com/products/memory-cards/microsd-cards/sandisk-high-endurance-uhs-i-microsd) is a candidate, capacity from required recording duration. Verify exact SKU/availability and measured capture write performance before purchase |
 | E21 | Optional speakers, 0 baseline | WM8960 onboard microphones suffice. Speakers change power/acoustic tests; no playback purchase required for initial audiovisual input |

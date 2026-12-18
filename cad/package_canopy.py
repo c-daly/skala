@@ -3,6 +3,7 @@
 from pathlib import Path
 from hashlib import sha256
 import json
+import re
 from zipfile import ZipFile, ZIP_DEFLATED
 from build123d import import_step
 
@@ -14,6 +15,7 @@ model = import_step(str(out / "installed.step"))
 assert len(model.solids()) == len(receipt["installed_prints"]) == 11
 assert all(s.is_valid for s in model.solids())
 assert len(receipt["stl_sha256"]) == 10 and not receipt["intersections"]
+assert receipt["bridge_fasteners"]["rear_P12_head_height_mm"] == 0.8
 archive = out / "skala-canopy-fit.zip"
 with ZipFile(archive, "w", ZIP_DEFLATED) as z:
     for filename, digest in receipt["stl_sha256"].items():
@@ -31,22 +33,28 @@ with ZipFile(archive, "w", ZIP_DEFLATED) as z:
         "[Download STLs, STEP files, views and checks](skala-canopy-fit.zip) · ", ""
     )
     z.writestr("README.md", guide)
+    z.write(docs / "Skala-P6-Bridge-Fit.pdf", "Skala-P6-Bridge-Fit.pdf")
     battery = (
         (docs / "lengthwise-batteries.md")
         .read_text()
         .replace("(canopy-fit.md)", "(README.md)")
     )
-    import re
-
+    # The full v2 manuals live in the checkout. Keep the portable guide's
+    # local links limited to files actually distributed with the canopy.
+    battery = re.sub(
+        r"\[([^]]+)\]\(((?:assembly|bom)-v2\.md)#[^)]+\)",
+        r"\1 (Skala checkout, docs/assembly/\2)", battery,
+    )
     battery = re.sub(
         r"\[([^]]+)\]\(\.\./\.\./cad/([^)]+)\)", r"\1 (Skala checkout, cad/\2)", battery
     )
     z.writestr("lengthwise-batteries.md", battery)
-    for file in ("lengthwise-batteries.png", "lengthwise-mounts.png"):
-        z.write(docs / "figures" / file, "figures/" + file)
+    for file in sorted(set(re.findall(r"\]\((figures/[\w.-]+)\)", battery))):
+        z.write(docs / file, file)
     for name in (
         "print_lengthwise_shell",
         "check_lengthwise_shell",
+        "check_bridge_fit",
         "render_canopy_fit",
         "package_canopy",
     ):

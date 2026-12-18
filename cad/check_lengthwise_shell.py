@@ -8,6 +8,7 @@ import numpy as np
 import manifold3d as md
 from lengthwise_canopy import box, M
 import print_lengthwise_shell as D
+import check_bridge_fit
 
 
 def read(name, p, angle):
@@ -183,8 +184,10 @@ def check(shapes, data):
             for n, a in shapes.items():
                 test(n + " view " + str((pan, tilt)), a, ray)
     assert not hits
+    check_bridge_fit.check()
     report = dict(
         camera_poses=304,
+        bridge_fasteners=check_bridge_fit.canopy_clearance(shapes),
         guard_radius_mm=round(float(radius + 3.05), 3),
         intersections=hits,
         installed_prints=list(shapes),

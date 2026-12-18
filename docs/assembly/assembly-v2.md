@@ -1,18 +1,18 @@
 # Skala assembly v2
 
-Updated 2026-12-13. Build this revision with the Pi 5, OpenRB-150, separate Adafruit BNO085 and a Pi-controlled camera servo board. Jump to [connect the servo controller](#111-connect-the-camera-servo-controller) or [connect drive power](#112-connect-drive-power). Use the [v2 parts list](bom-v2.md) to sort hardware.
+Updated 2026-12-14. Build this revision with the Pi 5, OpenRB-150, separate Adafruit BNO085 and a Pi-controlled camera servo board. Jump to [build the battery bay](#61-build-the-battery-bay), [connect the servo controller](#111-connect-the-camera-servo-controller) or [connect drive power](#112-connect-drive-power). Use the [v2 parts list](bom-v2.md) to sort hardware.
 
 ![Lengthwise battery fit trial, rear access and retained P6 deck](figures/lengthwise-batteries.png)
 
 The [lengthwise fit trial](lengthwise-batteries.md) keeps the existing chassis and upper deck. Both batteries come out to the rear in CAD. Check the printed fit and the actual connectors before relying on that clearance. The pan lead exits the rear of P13 and must reach the servo controller on an insulated, retained mount. Leave the deck removable until step 12.
 
-**Resuming the partly assembled robot:** the lower tracks have been reported to turn by hand. Check the installed fasteners and retention in steps 2–6; an already sound assembly can stay together. Start the upper deck at [step 7](#7-prepare-the-upper-deck). If the pan lead projects from the nose, swap the fixed P13 base using [step 10.1](#101-fix-the-pan-servo-and-base). The OpenRB board fastener and power tray still need a physical fit check.
+**Tracks already fitted?** Check the installed fasteners and retention in steps 2–6. Leave sound track modules in place and start at [step 6.1](#61-build-the-battery-bay) with P6 off. [Print the four-page battery bay guide](Skala-Battery-Bay-20261214.pdf) for the bench. If the pan lead projects from the nose, swap the fixed P13 base using [step 10.1](#101-fix-the-pan-servo-and-base). The OpenRB board fastener and battery fit still need physical checks.
 
 ## 0. Print the small fit article first
 
 Use these current S0 files, already oriented on the print bed. Do not use the older arm STLs in `cad/out`.
 
-Use `uv run cad/build.py` for the lower fit articles. Match P3 to its retained STEP and the P8 cap to the three rear pilot holes. The active upper parts have their own downloads in steps 7–10.
+Use `uv run cad/build.py` for the track fit articles. Match P3 to its retained STEP and the P8 cap to the three rear pilot holes. Get the [battery prints separately](lengthwise-batteries.md#print-set). The active upper parts have their own downloads in steps 7–10.
 
 | File | Bed footprint and height | Print order |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ Both wheels connect to the same printed body: the **drive wheel through the XL43
 | Already printed | Disposition |
 | --- | --- |
 | Chassis, P5 | Retain; bracket feet use existing holes |
-| Upper deck, P6 | Retain unchanged; four columns and the board adapters are installed in steps 7–9 |
+| Upper deck, P6 | Retain unchanged. Two side frames replace the four 60 mm columns. Prepare P6 in step 7 and fasten it in step 12. |
 | Tip hubs, P3 | Replace the hub without rear retaining-cap holes with revision R2; print P8 as well |
 | 3 mm spacers, P4 | Retain plain `hub_spacer_p0` rings after the complete stack check; large four-hole pivot spacers are different parts |
 | Four earlier arms | Superseded; S0 starts with one revised P1 fit article, then a second for S1 |
@@ -78,7 +78,7 @@ Quantities are loose components unless the row explicitly says “set.” Use th
 | H8 | M2×0.4 × 6 mm Phillips countersunk screw, DIN 965, head Ø3.8 maximum, PH0; **6 mm includes head** | 3 | 6 |
 | C1  | ROBOTIS X3P 180 mm JST–JST TTL lead, supplied with XL430; reuse owned stock                      |          1 |               2 |
 
-H3 therefore means eight bolts, sixteen washers and eight nuts for the whole base. H4 means sixteen bolts, thirty-two washers and sixteen nuts. H5 means two washers and two nuts. Step 7 lists the additional deck/board hardware; the BOM combines shared sizes.
+H3 therefore means eight bolts, sixteen washers and eight nuts for the whole base. H4 means sixteen bolts, thirty-two washers and sixteen nuts. H5 means two washers and two nuts. Set aside the [battery and frame hardware](bom-v2.md#battery-bay-and-deck-fasteners) separately for steps 6.1 and 12.
 
 Washer dimensions are outside diameter × bore × thickness, in mm. These sizes and nut heights define the modeled stacks. Do not substitute larger washers without checking the joint: a Ø12 M4 washer at the lower bracket bolt intersects the bracket foot. The CAD uses nominal socket-head envelopes of Ø7 × 4 high for M4, Ø5.5 × 3 for M3, and Ø10 × 6 for A1; bolt lengths exclude the head. The [BOM's fit details](bom-v2.md#fit-details-that-affect-substitutions) cover the selected suppliers' larger head diameters and washer tolerances, checked separately against this geometry.
 
@@ -216,7 +216,7 @@ These values describe the same placement in the robot coordinate frame; they are
 
 **Check before continuing:** all sixteen foot bolts have two washers and a nyloc nut; both tracks remain free after clamping; the structure does not rock or distort. The minimum nominal clearance to flat ground is only about 6.4 mm, so clearance must also be measured under the intended payload.
 
-This completes the **proposed unpowered lower assembly**. After its fit checks pass, steps 7–9 describe the unpowered deck/board installation. Loaded strength and driving performance remain unqualified.
+This completes the track installation. Once both modules pass the checks below, continue with the [battery bay](#61-build-the-battery-bay) before fitting the upper deck.
 
 ### First-module acceptance before duplication
 
@@ -229,19 +229,73 @@ This completes the **proposed unpowered lower assembly**. After its fit checks p
 Only after these checks pass, make the second P1 and its brackets. Loaded driving qualification remains a physical test after the actuator power switch is checked. Increase payload in measured increments, record chassis deflection, axle migration, motor temperature and lateral play, and inspect the witness marks after steering. There is no claimed payload rating or stair capability from the fit checks.
 
 
+## 6.1 Build the battery bay
+
+**Use nine metal M3×16 flat-head countersunk machine screws to bolt the TalentCell sled to P5.** Two removable straps hold the battery on the padded sled. No screw goes into either battery.
+
+Disconnect USB and both supplies. Remove both packs, support P6 as you lift it off and set aside the four old 60 mm columns and their screws. Keep the 12 mm board standoffs. Support P5 with room to reach underneath. This is an unpowered fit trial. Try empty parts and dummy packs first.
+
+### Lay out the parts
+
+| Where | Printed parts | Metal screws | Flat washers | M3 nylocs |
+| --- | --- | --- | ---: | ---: |
+| P5 floor | 1 [TalentCell sled](../../cad/review/lengthwise-batteries/stl/talentcell_sled.stl) | 9 × M3×16 **90° countersunk**, down | 9 | 9 |
+| Above the sled | 1 [drive tray](../../cad/review/lengthwise-batteries/stl/drive_tray.stl) and 4 [40 mm posts](../../cad/review/lengthwise-batteries/stl/tray_post_40mm.stl) | 4 × M3×55 socket cap, **up** | 8 | 4 |
+| Frame feet on P5 | 1 [left frame](../../cad/review/lengthwise-batteries/stl/deck_frame_left.stl) and 1 [right frame](../../cad/review/lengthwise-batteries/stl/deck_frame_right.stl) | 8 × M3×16 **socket cap**, down | 16 | 8 |
+| P6 to frame tops, step 12 | Retained P6 | 10 × M3×20 socket cap, down | 20 | 10 |
+
+For the [removable canopy](canopy-fit.md), use its `beam_left` and `beam_right` **in place of** the two plain frames. Fit the inserts off the robot. Both builds use the same sled, tray, four posts and through bolts. Omit the older three rails, crosswise tray and 36 mm spacers.
+
+For the 31 M3×0.5 screws, [A2 stainless](bom-v2.md#battery-bay-and-deck-fasteners) is recommended. Set out 53 flat washers (Ø7 × Ø3.2 × 0.5 mm) and 31 metal locknuts with nylon inserts (5.5 mm across flats, 4 mm high). Take four removable straps, 10 mm wide and up to 1.5 mm thick, plus two 1 mm non-slip, non-abrasive pads. Have a straightedge, a 2 mm hex key for the listed flat heads, a 2.5 mm hex key for the socket caps and a slim 5.5 mm spanner ready.
+
+**Find the holes.** As in step 6, count rows from the camera end along an outside line of P5 holes. Count columns inward from **each** long side. Column 10 is the single centre line. Keep counting across cutouts. Test one 40 mm post at row 9, column 4 on each side, flats parallel to the plate edges. The front posts and frame feet have only 0.5 mm nominal clearance to the track brackets. Stop if a post or washer cannot sit flat.
+
+![Top view of the P5 holes and strap returns, with a section through one countersunk sled screw](figures/v2-battery-sled.svg)
+
+### Bolt down the empty sled
+
+1. Lay the sled flat on P5, countersinks up, continuous end wall toward the camera and two low stops at the rear. Centre it between the tracks. The sled projects **46 mm** past the rear edge of P5.
+2. Line up **three holes per row**. On row **12** use column **7** from each side and the centre. On rows **21 and 24** use column **6** from each side and the centre. All nine must line up without drilling.
+3. Start all nine screws from the battery side. Each goes **flat head in the recess → 4 mm sled → 6 mm P5 → one washer → nyloc underneath**. The 16 mm includes the head. Use a 90° head no wider than 6.4 mm. No washer under the head. Keep the eight raised socket heads of the same length for the frame feet.
+4. Snug evenly by hand. Check that the threads pass through each nylon ring and the print stays flat. Sweep a straightedge across all nine heads. **If it catches, leave the battery out.** Check the head profile, burrs and seating. Never pull a high head into the print by force or hide it under padding.
+5. Thread the forward strap down through one sled slot and the large P5 window beneath it. Run it **under P5**, then up through the opposite window and slot. The rear strap returns **under the exposed sled only**. Leave the ends accessible. Lay the 1 mm pad over all nine heads, clear of the slots.
+
+### Add the tray and side frames
+
+![Tray posts, frame feet and deck screws with the washer and nut positions for all three joints](figures/v2-battery-supports.svg)
+
+1. If using the [PCA9685 trial plate](pca9685-mount-trial.md), check it now on its two 4 mm spacers at P5 row 7, column 6 from each side. Check the actual terminals, plugs and pan lead beneath the tray. Its hardware is separate.
+2. Thread a strap through each opposing pair of tray slots, with the returns under the tray. Face the split end rearward. At P5 rows **9 and 21**, column **4** on each side, run each long screw **up from below** through **washer → P5 → 40 mm post → 3 mm tray ear → washer → nyloc above**. The four posts stand directly on P5 outside the sled. Check the tips clear the pack and leads.
+3. Put the round tie hole at the rear of each frame, wide beam ledge inward and two top recesses outboard. A straight drop catches the front tray ear. Start just outboard of the ear, slide the feet inward above the bracket screw heads, then lower them onto P5. Keep the straps and motor leads free.
+4. Use rows **6, 8, 23 and 24**, column **4** on each side. Install eight **M3×16 socket heads → washer → 4 mm foot → P5 → washer → nyloc below**. Use the short end of the hex key under the beam. Check the feet seat without bowing, the posts stand square and both tracks still turn freely by hand.
+5. Trial-fit the **TalentCell below, USB-C end rearward** and the **3S pack above, main and balance leads rearward**. Put the second pad under the 3S pack. Close two straps per pack without squeezing either case. Check the rear strap against the [side button and display](https://m.media-amazon.com/images/I/61YEVwnRWiL._AC_SL1500_.jpg). Its centre is about 24 mm from the USB-C end in CAD. Keep ports and leads free, with no buckle or thick overlap between layers. Neither case should touch metal or rock. Remove the packs again before working with tools.
+
 ## 7. Prepare the upper deck
 
-Remove USB, compute and drive power. For the [lengthwise battery fit trial](lengthwise-batteries.md), two side frames replace the four 60 mm columns and put the P6 underside at Z=75 mm. The TalentCell sits on the lower sled with its USB-C end aft. The 3S tray stands on four 40 mm posts. Check the front post fit first, then follow the linked fastener and strap sequence before fitting the board adapters. Verify that each pack can be removed separately.
+Dry-fit the [P6 deck](../../cad/out/stl/deck_p0.stl) on the two battery bay beams, **cable slot rearward**. Its underside should sit **75 mm above P5**. The four 40 mm posts support only the drive tray. Find the ten deck screws on **P6 rows 4, 6, 9, 13 and 16**, column **3** from each side. These two lines of holes are **80 mm apart**. Count from P6's own front edge. Keep the Pi and IMU plates and the LiDAR top plate removable until [final assembly](#12-close-the-deck-and-commission).
 
-![Lengthwise sled, drive tray and side frame mount locations](figures/lengthwise-mounts.png)
+![P6 frame screws, bridge feet and camera base mounting holes](figures/v2-mounting-plan.svg)
 
-Before fitting the board adapters, mount the handed P11 bridge frame feet at X=+40/−32, Y=±56 mm, feet inward. Use four V1 M3×16 sets from below: washer, deck, foot, washer, nyloc. Keep the deck removable while fitting connectors and sensors.
+### Fit the P11 LiDAR feet to P6
+
+**The uprights stand outside the deck.** The pair spans 136 mm across the outside faces. P6 is 120 mm wide. Each upright overhangs by 8 mm, and each tab reaches **10 mm onto P6**. Only the tabs sit on the deck.
+
+![Rear view of the bridge, enlarged section through the left foot and P6, and screw positions](figures/v2-bridge-feet.svg)
+
+1. Lift P6 off the beams. Leave the electronics and [P12 top plate](../../cad/review/lidar-carrier-forward20/lidar_bridge_forward20.stl) off. Stand [P11L](../../cad/out/stl/lidar_side_frame_s1_L.stl) and [P11R](../../cad/out/stl/lidar_side_frame_s1_R.stl) on opposite sides. Face the two tabs on each frame **inward and down**, with the **longer 32 mm tab toward the camera** and the short 16 mm tab toward the cable slot.
+2. On each long edge of P6, use the **outermost column, rows 2 and 11**. The centres are 4 mm in from the edge and 14 and 86 mm back from the front. Test one frame at a time. Both holes should line up **72 mm apart** along the deck. With both frames in place, the holes are **112 mm apart** across it. The narrower top rails have holes **56 mm apart along** each rail and **128 mm apart across** the pair.
+3. Start all four **V1 M3×16 socket screws from below** through a Ø7 washer, 4 mm P6 and 6 mm foot. Fit another washer and an M3 nyloc on top. Hold the nut from the inside and turn the screw from below. Each lower washer has only **0.5 mm** to the edge. Check that it bears on the deck all the way round. With the canopy, its short arms will obstruct the hex key below the rear feet.
+4. Rest P12 on the top rails, two narrow ribbon slots toward the camera. Check that all four top screws slide through by hand. Snug the feet evenly with the frames upright. Lift P12 off for board access. Leave P11 attached to P6. When lowering P6 onto the beams, check that the rear screw heads clear any canopy arms.
+
+If the holes miss, [compare the parts with the full-size fit sheet](Skala-P6-Bridge-Fit.pdf). Print at 100% and check the scale bar. Check the two different frames, tab direction and deck width before tightening. Stop if alignment requires bending a frame or drilling P6.
 
 ## 8. Fit the Pi 5 and rear boards
 
-![Step 8 before fitting the bridge, showing the three v2 board mounts and their fastening stacks](figures/v2-deck-boards.svg)
+![Step 8 with the P11 frames hidden to show the three v2 board mounts and their fastening stacks](figures/v2-deck-boards.svg)
 
 Use the [Pi 5 centered R2 plate](../../cad/review/pi5-r2/pi5_adapter_centered_r2.stl). Print flat at 100%. The 64 × 128 × 3 mm plate has four 2.7 mm board holes and four 3.4 mm standoff holes. Face the USB sockets toward robot left. Place the four 12 mm M3 supports on the **24 × 96 mm** grid at X=−8/+16, Y=−48/+48 mm. Secure each support through the deck and plate with an M3×8 screw and washer at each end. Mount the Pi with four 6 mm insulating spacers and matched M2.5 through fasteners. Check driver access and insert the SD card before covering it. [Pi placement drawing](../../cad/review/pi5-r2/assembly-preview.png)
+
+**Slide the R2 plate in from the side.** The tabs span 128 mm and catch on the P11 top rails if lowered straight down. Try the bare plate first with P12 and the rear adapters off. Centre the 64 mm edge between the two uprights on one side. Slide the plate across just above the standoffs, move it **8 mm toward the camera** and lower it onto the four supports. Check actual board, cooler and lead clearance separately.
 
 ### Mount the OpenRB-150
 
@@ -274,13 +328,13 @@ Fit the Pi 5 **22-pin-to-15-pin camera cable** to the selected CAM/DISP socket a
 
 Use the matched [forward20 bridge](../../cad/review/lidar-carrier-forward20/lidar_bridge_forward20.stl) and [forward20 interface carrier](../../cad/review/lidar-carrier-forward20/lidar_interface_carrier_forward20.stl). Place the scanner motor/connector to the rear. Use four 35 mm M3 columns for the A1, M3×10 with a washer from below the bridge and another from above each scanner foot. Confirm the actual foot holes and screw reach. Suspend the carrier at X=−24, Y=±24 mm on the two 15 mm M2.5 columns. Use the V5 hardware in the BOM. Confirm both connectors can be inserted and removed with a straight exit and a relaxed cable bend. A board-specific insulating cradle and strain relief are still needed for mobile use. A secured separate bench support suffices for stationary checks. [Bridge placement drawing](../../cad/review/lidar-carrier-forward20/preview.png)
 
-Attach the bridge to the P11 top rails with four V1 M3×16 sets from above (washer, bridge, rail, washer, nyloc). Check scanner rotation, USB access, HAT clearance and cable removal with the actual equipment.
+Attach P12 to the [P11 top rails](#fit-the-p11-lidar-feet-to-p6) with four V1 M3×16 sets from above (washer, bridge, rail, washer, nyloc). With the **optional canopy**, use [two ultra-low-head screws](bom-v2.md#sensor-mounting-hardware) for the **rear pair on top of P12**. The roof overlaps ordinary socket heads there by 1.5 mm. The front pair and all four P6 foot screws keep the ordinary socket heads. Leave the covers off until the bridge is tight. Check scanner rotation, USB access, HAT clearance and cable removal with the actual equipment.
 
 ![Top views of the two forward20 prints, with the matching relocated suspension holes ringed in orange](../../cad/review/lidar-carrier-forward20/preview.png)
 
 ![Fastener order for the bridge feet, bridge top, scanner, audio HAT and interface carrier](figures/u2-03-sensor-stacks.svg)
 
-The HAT stack in the drawing is conditional on the measured header gap. The two short carrier columns go in the orange-ringed holes on the forward20 prints.
+Use the drawing for the fastening order. The filenames in its footer refer to the older bridge and carrier. Use the matched forward20 prints above, with the two short carrier columns in the orange-ringed holes. The HAT stack depends on the measured header gap.
 
 ## 10. Assemble the pan and tilt head
 
@@ -335,7 +389,7 @@ Check the loose ribbon and tilt lead over the actual usable travel with the mech
 
 ### 11.1 Connect the camera servo controller
 
-The Pi commands pan and tilt through a three-pin servo controller. The controller is confirmed as PCA9685. Check this particular board’s VCC, V+, GND, SDA, SCL and output-pin markings before wiring. The board's physical mount must be designed against its measured outline and hole locations; restrain it on an insulated bench support until then.
+The Pi commands pan and tilt through a three-pin servo controller. The controller is confirmed as PCA9685. Check this particular board’s VCC, V+, GND, SDA, SCL and output-pin markings before wiring. Check the [slotted trial plate](pca9685-mount-trial.md) against the board and its plugged-in leads under the drive tray. Use a retained, insulated bench support until the fit passes.
 
 ![Pi I²C control, separate controller logic and 5 V servo rail, and two three-pin servo outputs](figures/v2-servo-power.svg)
 
@@ -350,6 +404,8 @@ For bench work, use the current-limited supply's reachable output switch. The or
 
 ## 12. Close the deck and commission
 
-Route the two XL430 leads inboard to the OpenRB, separate them from the camera ribbon and check all plugs can be released with the deck seated. Leave slack for service. Hand-sweep the head, turn the tracks and check wires against the shell. Fasten the raised deck to the [two printed side frames](lengthwise-batteries.md) using the ten specified top joints after underside work is accessible and secure.
+1. Disconnect USB and both supplies and remove the packs. Route the two XL430 leads inboard to the OpenRB, separate them from the camera ribbon and leave service slack. Finish all underside work. Remove P12 and the rear adapters before sliding out the Pi plate by reversing [step 8](#8-fit-the-pi-5-and-rear-boards). Leave the P11 frames and the 12 mm standoffs on P6.
+2. Seat P6 with the four Pi standoff screw heads in the beam recesses. At the [ten holes from step 7](#7-prepare-the-upper-deck), fit **M3×20 socket head → washer → 4 mm P6 → 10 mm beam → washer → nyloc below**. Hold the nuts from the side and snug evenly. Verify nylon engagement, deck seating and cable clearance before refitting the adapter plates and bridge.
+3. Strap both disconnected packs in place. Check each can be removed while the other stays strapped. Release its two straps, lift it about 3.5 mm over the low stops and slide it straight back. Stop at any snag. Refit and restrain both, check plug access and hand-turn both tracks. Check the forward strap under P5, head sweep, wiring and any canopy for rubbing. The [fit checks](lengthwise-batteries.md#what-was-checked) cover nominal geometry only. Keep the 3S drive connection on hold as specified in step 11.2.
 
 Proceed through [v2 commissioning G0–G6](commissioning-v2.md). Finish a run by commanding zero motion and switching off actuator power before stopping recorders and shutting down the Pi.

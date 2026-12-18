@@ -1,5 +1,14 @@
 {
   "camera_poses": 304,
+  "bridge_fasteners": {
+    "rear_P12_head_diameter_mm": 6,
+    "rear_P12_head_height_mm": 0.8,
+    "washer_thickness_mm": 0.5,
+    "min_rear_head_gap_during_removal_mm": {
+      "left": 0.7,
+      "right": 0.7
+    }
+  },
   "guard_radius_mm": 50.651,
   "intersections": [],
   "installed_prints": [

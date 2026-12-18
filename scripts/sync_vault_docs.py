@@ -38,7 +38,7 @@ FIGURES = {
     "docs/assembly/figures/two-battery-deck-fit.svg": PROJECT + "attachments/two-battery-deck-fit.svg",
     **{f"docs/assembly/figures/{name}.svg": PROJECT + f"attachments/{name}.svg"
        for name in ("v2-complete", "v2-deck-boards", "v2-lidar-exploded", "v2-servo-power",
-                    "v2-mounting-plan",
+                    "v2-mounting-plan", "v2-battery-sled", "v2-battery-supports", "v2-bridge-feet",
                     "v2-camera-parts", "v2-camera-pan-assembly", "v2-tilt-cradle-assembly",
                     "v2-tilt-cradle-connection", "v2-p15-horn-access")},
     "docs/concept/exterior-shell-panel-plan.svg": PROJECT + "attachments/exterior-shell-panel-plan.svg",
@@ -58,6 +58,8 @@ PRINT_PARTS = json.loads((REPO / "cad/print_parts.json").read_text())
 SENSOR_PARTS = json.loads((REPO / "cad/sensor_parts.json").read_text())
 SENSOR_FILES = {"cad/out/stl/" + p["stl"]: PROJECT + "attachments/" + p["stl"] for p in SENSOR_PARTS}
 SUPPORT_FILES = {
+    "docs/assembly/Skala-Battery-Bay-20261214.pdf": PROJECT + "attachments/Skala-Battery-Bay-20261214.pdf",
+    "docs/assembly/Skala-P6-Bridge-Fit.pdf": PROJECT + "attachments/Skala-P6-Bridge-Fit.pdf",
     **{f"cad/review/canopy/{name}": PROJECT + f"attachments/{name}"
        for name in ("skala-canopy-fit.zip", "lengthwise-canopy-front-quarter.png",
                     "lengthwise-canopy-rear-left.png", "stl/insert_trial.stl")},

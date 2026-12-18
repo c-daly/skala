@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="665" viewBox="0 0 1200 665">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="DejaVu Sans,Arial,sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<text x="34" y="38" font-size="26" fill="#172b3a" text-anchor="start" font-weight="700">7   How the LiDAR feet reach the upper deck</text>
+<text x="34" y="67" font-size="17" fill="#526473" text-anchor="start" font-weight="400">Rear view   /   Look from the cable slot toward the camera. Both tabs on each frame point inward.</text>
+<line x1="34" y1="83" x2="1166" y2="83" stroke="#d4dde3" stroke-width="2"/>
+<path d="M87.000 482.000 L87.000 466.000 L567.000 466.000 L567.000 482.000 Z" fill="#dceaf5" fill-rule="evenodd" stroke="#305d84" stroke-width="2"/>
+<path d="M55.000 186.000 L55.000 170.000 L599.000 170.000 L599.000 186.000 Z" fill="#ffd293" fill-rule="evenodd" stroke="#a3421e" stroke-width="2"/>
+<path d="M55.000 466.000 L55.000 186.000 L87.000 186.000 L87.000 442.000 L127.000 442.000 L127.000 466.000 Z" fill="#ade6d9" fill-rule="evenodd" stroke="#086961" stroke-width="2"/>
+<path d="M527.000 466.000 L527.000 442.000 L567.000 442.000 L567.000 186.000 L599.000 186.000 L599.000 466.000 Z" fill="#ade6d9" fill-rule="evenodd" stroke="#086961" stroke-width="2"/>
+<line x1="103" y1="431" x2="103" y2="505" stroke="#a3421e" stroke-width="2" stroke-dasharray="7 5"/>
+<line x1="71" y1="140" x2="71" y2="212" stroke="#a3421e" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="103" y="305" font-size="18" fill="#086961" text-anchor="start" font-weight="700">P11L</text>
+<line x1="87" y1="421" x2="144" y2="421" stroke="#086961" stroke-width="3"/>
+<path d="M145 421 l-12 -7 v14 Z" fill="#086961" stroke="#086961" stroke-width="2"/>
+<line x1="551" y1="431" x2="551" y2="505" stroke="#a3421e" stroke-width="2" stroke-dasharray="7 5"/>
+<line x1="583" y1="140" x2="583" y2="212" stroke="#a3421e" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="551" y="305" font-size="18" fill="#086961" text-anchor="end" font-weight="700">P11R</text>
+<line x1="567" y1="421" x2="510" y2="421" stroke="#086961" stroke-width="3"/>
+<path d="M509 421 l12 -7 v14 Z" fill="#086961" stroke="#086961" stroke-width="2"/>
+<line x1="71" y1="132" x2="71" y2="146" stroke="#a3421e" stroke-width="2"/>
+<line x1="583" y1="132" x2="583" y2="146" stroke="#a3421e" stroke-width="2"/>
+<line x1="71" y1="139" x2="583" y2="139" stroke="#a3421e" stroke-width="1"/>
+<text x="327.0" y="129" font-size="16" fill="#a3421e" text-anchor="middle" font-weight="400">128 mm across the top holes</text>
+<text x="327" y="236" font-size="19" fill="#a3421e" text-anchor="middle" font-weight="700">P12   /   136 mm wide</text>
+<text x="327" y="357" font-size="21" fill="#086961" text-anchor="middle" font-weight="700">Uprights outside P6</text>
+<text x="327" y="393" font-size="19" fill="#086961" text-anchor="middle" font-weight="400">Feet pointing inward</text>
+<text x="327" y="448" font-size="19" fill="#305d84" text-anchor="middle" font-weight="700">P6   /   120 mm wide</text>
+<line x1="103" y1="524" x2="103" y2="538" stroke="#a3421e" stroke-width="2"/>
+<line x1="551" y1="524" x2="551" y2="538" stroke="#a3421e" stroke-width="2"/>
+<line x1="103" y1="531" x2="551" y2="531" stroke="#a3421e" stroke-width="1"/>
+<text x="327.0" y="521" font-size="16" fill="#a3421e" text-anchor="middle" font-weight="400">112 mm across the feet</text>
+<text x="327" y="581" font-size="18" fill="#172b3a" text-anchor="middle" font-weight="700">Each upright overhangs the edge by 8 mm.</text>
+<line x1="627" y1="108" x2="627" y2="594" stroke="#c6d3db" stroke-width="2"/>
+<text x="660" y="133" font-size="21" fill="#172b3a" text-anchor="start" font-weight="700">Rear left foot   /   enlarged section</text>
+<text x="660" y="163" font-size="16" fill="#526473" text-anchor="start" font-weight="400">Outside</text>
+<text x="1160" y="163" font-size="16" fill="#526473" text-anchor="end" font-weight="400">Toward centre  →</text>
+<path d="M782.000 428.000 L782.000 380.000 L809.606 380.000 L809.606 428.000 Z M850.394 428.000 L850.394 380.000 L902.000 380.000 L902.000 428.000 Z" fill="#dceaf5" fill-rule="evenodd" stroke="#305d84" stroke-width="2"/>
+<path d="M686.000 380.000 L686.000 188.000 L782.000 188.000 L782.000 308.000 L809.606 308.000 L809.606 380.000 Z M850.394 380.000 L850.394 308.000 L902.000 308.000 L902.000 380.000 Z" fill="#ade6d9" fill-rule="evenodd" stroke="#086961" stroke-width="2"/>
+<rect x="812" y="242" width="36" height="192" rx="0" fill="#92a8bb" stroke="#172b3a" stroke-width="2"/>
+<rect x="797" y="434" width="66" height="36" rx="4" fill="#92a8bb" stroke="#172b3a" stroke-width="2"/>
+<rect x="797" y="254" width="66" height="48" rx="4" fill="#92a8bb" stroke="#172b3a" stroke-width="2"/>
+<rect x="802" y="257" width="56" height="11" rx="0" fill="#425b70" stroke="#172b3a" stroke-width="2"/>
+<rect x="788" y="302" width="22.8" height="6" rx="0" fill="#ffd293" stroke="#a3421e" stroke-width="2"/>
+<rect x="849.2" y="302" width="22.8" height="6" rx="0" fill="#ffd293" stroke="#a3421e" stroke-width="2"/>
+<rect x="788" y="428" width="22.8" height="6" rx="0" fill="#ffd293" stroke="#a3421e" stroke-width="2"/>
+<rect x="849.2" y="428" width="22.8" height="6" rx="0" fill="#ffd293" stroke="#a3421e" stroke-width="2"/>
+<line x1="864" y1="271" x2="992" y2="271" stroke="#526473" stroke-width="1.5"/>
+<text x="1003" y="277" font-size="17" fill="#172b3a" text-anchor="start" font-weight="700">M3 nyloc</text>
+<line x1="873" y1="305" x2="992" y2="305" stroke="#526473" stroke-width="1.5"/>
+<text x="1003" y="311" font-size="17" fill="#172b3a" text-anchor="start" font-weight="700">Ø7 washer</text>
+<line x1="903" y1="343" x2="992" y2="343" stroke="#526473" stroke-width="1.5"/>
+<text x="1003" y="349" font-size="17" fill="#172b3a" text-anchor="start" font-weight="700">P11 foot   6 mm</text>
+<line x1="903" y1="401" x2="992" y2="401" stroke="#526473" stroke-width="1.5"/>
+<text x="1003" y="407" font-size="17" fill="#172b3a" text-anchor="start" font-weight="700">P6   4 mm</text>
+<line x1="873" y1="431" x2="992" y2="431" stroke="#526473" stroke-width="1.5"/>
+<text x="1003" y="437" font-size="17" fill="#172b3a" text-anchor="start" font-weight="700">Ø7 washer</text>
+<line x1="864" y1="458" x2="992" y2="458" stroke="#526473" stroke-width="1.5"/>
+<text x="1003" y="464" font-size="17" fill="#172b3a" text-anchor="start" font-weight="700">M3×16   ↑</text>
+<line x1="782" y1="428" x2="782" y2="505" stroke="#305d84" stroke-width="1.5" stroke-dasharray="7 5"/>
+<line x1="830" y1="470" x2="830" y2="505" stroke="#a3421e" stroke-width="1.5" stroke-dasharray="7 5"/>
+<line x1="782" y1="496" x2="782" y2="510" stroke="#172b3a" stroke-width="2"/>
+<line x1="830" y1="496" x2="830" y2="510" stroke="#172b3a" stroke-width="2"/>
+<line x1="782" y1="503" x2="830" y2="503" stroke="#172b3a" stroke-width="1"/>
+<text x="806.0" y="493" font-size="16" fill="#172b3a" text-anchor="middle" font-weight="400"></text>
+<text x="849" y="509" font-size="17" fill="#a3421e" text-anchor="start" font-weight="700">4 mm from edge to centre</text>
+<text x="660" y="551" font-size="19" fill="#086961" text-anchor="start" font-weight="700">10 mm of each tab rests on P6.</text>
+<text x="660" y="582" font-size="17" fill="#172b3a" text-anchor="start" font-weight="400">The washer clears the edge by just 0.5 mm.</text>
+<line x1="34" y1="624" x2="1166" y2="624" stroke="#d4dde3" stroke-width="2"/>
+<text x="34" y="648" font-size="14" fill="#526473" text-anchor="start" font-weight="400">S0/S1 candidate • simplified assembly illustration • dimensions in mm • not a fabrication template</text>
+</g>
+</svg>
