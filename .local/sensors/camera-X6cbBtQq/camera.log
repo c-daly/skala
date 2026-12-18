@@ -1,0 +1,104 @@
+[1:34:48.354187432] [101311]  INFO Camera camera_manager.cpp:340 libcamera v0.8.0+rpt20261104
+[1:34:48.363922087] [101381]  INFO RPI pisp.cpp:725 libpisp version v1.5.0 86d71c805c3f-dirty 06-11-2026 (03:51:45)
+[1:34:48.462009510] [101381]  INFO IPAProxy ipa_proxy.cpp:184 Using tuning file /home/fearsidhe/.local/share/skala-libcamera-pi5/share/libcamera/ipa/rpi/pisp/imx708.json
+[1:34:48.473440941] [101381]  INFO Camera camera_manager.cpp:223 Adding camera '/base/axi/pcie@120000/rp1/i2c@88000/imx708@1a' for pipeline handler rpi/pisp
+[1:34:48.473483219] [101381]  INFO RPI pisp.cpp:1186 Registered camera /base/axi/pcie@120000/rp1/i2c@88000/imx708@1a to CFE device /dev/media0 and ISP device /dev/media3 using PiSP variant BCM2712_D0
+[INFO] [1797122804.123484306] [camera]: 
+>> cameras:
+   0: imx708 (/base/axi/pcie@120000/rp1/i2c@88000/imx708@1a)
+[WARN] [1797122804.123619806] [camera]: no camera selected, using default: "/base/axi/pcie@120000/rp1/i2c@88000/imx708@1a"
+[WARN] [1797122804.123635991] [camera]: set parameter 'camera' to silence this warning
+[1:34:48.473974589] [101381]  WARN V4L2 v4l2_pixelformat.cpp:350 Unsupported V4L2 pixel format RPBP
+[INFO] [1797122804.124092953] [camera]: 
+>> stream formats:
+   - R8 (32x32 - 4608x2592)
+   - R16 (32x32 - 4608x2592)
+   - MONO_PISP_COMP1 (32x32 - 4608x2592)
+   - NV21 (32x32 - 4608x2592)
+   - SBGGR8 (32x32 - 4608x2592)
+   - SBGGR16 (32x32 - 4608x2592)
+   - BGGR_PISP_COMP1 (32x32 - 4608x2592)
+   - XBGR8888 (32x32 - 4608x2592)
+   - BGR888 (32x32 - 4608x2592)
+   - RGB888 (32x32 - 4608x2592)
+   - XRGB8888 (32x32 - 4608x2592)
+   - SGBRG16 (32x32 - 4608x2592)
+   - GBRG_PISP_COMP1 (32x32 - 4608x2592)
+   - SGRBG16 (32x32 - 4608x2592)
+   - GRBG_PISP_COMP1 (32x32 - 4608x2592)
+   - SRGGB16 (32x32 - 4608x2592)
+   - RGGB_PISP_COMP1 (32x32 - 4608x2592)
+   - BGR161616 (32x32 - 4608x2592)
+   - RGB161616 (32x32 - 4608x2592)
+   - SRGGB8 (32x32 - 4608x2592)
+   - SGRBG8 (32x32 - 4608x2592)
+   - SGBRG8 (32x32 - 4608x2592)
+   - YUYV (32x32 - 4608x2592)
+   - UYVY (32x32 - 4608x2592)
+[WARN] [1797122804.124138620] [camera]: no pixel format selected, auto-selecting: "XRGB8888"
+[WARN] [1797122804.124152453] [camera]: set parameter 'format' to silence this warning
+[INFO] [1797122804.124189601] [camera]: 
+>> XRGB8888 format sizes:
+   - 160x120
+   - 240x160
+   - 320x240
+   - 400x240
+   - 480x320
+   - 640x360
+   - 640x480
+   - 720x480
+   - 768x480
+   - 854x480
+   - 720x576
+   - 800x600
+   - 960x540
+   - 1024x576
+   - 960x640
+   - 1024x600
+   - 1024x768
+   - 1280x720
+   - 1152x864
+   - 1280x800
+   - 1360x768
+   - 1366x768
+   - 1440x900
+   - 1280x1024
+   - 1536x864
+   - 1280x1080
+   - 1600x900
+   - 1400x1050
+   - 1680x1050
+   - 1600x1200
+   - 1920x1080
+   - 2048x1080
+   - 1920x1200
+   - 2160x1080
+   - 2048x1152
+   - 2560x1080
+   - 2048x1536
+   - 2560x1440
+   - 2560x1600
+   - 3840x1080
+   - 2960x1440
+   - 3440x1440
+   - 2560x2048
+   - 3200x1800
+   - 3840x1600
+   - 3200x2048
+   - 3200x2400
+   - 3840x2160
+   - 4096x2160
+   - 3840x2400
+[WARN] [1797122804.124212675] [camera]: no dimensions selected, auto-selecting: "800x600"
+[WARN] [1797122804.124228879] [camera]: set parameter 'width' or 'height' to silence this warning
+[1:34:48.474407366] [101311]  INFO Camera camera.cpp:1216 configuring streams: (0) 800x600-XRGB8888/sRGB
+[1:34:48.474538143] [101381]  INFO RPI pisp.cpp:1502 Sensor: /base/axi/pcie@120000/rp1/i2c@88000/imx708@1a - Selected sensor format: 1536x864-SBGGR10_1X10/RAW - Selected CFE format: 1536x864-PC1B/RAW
+[INFO] [1797122804.124801990] [camera]: camera "/base/axi/pcie@120000/rp1/i2c@88000/imx708@1a" configured with 800x600-XRGB8888/sRGB stream
+[INFO] [1797122804.124841953] [camera]: using default calibration URL
+[INFO] [1797122804.124862860] [camera]: camera calibration URL: file:///home/fearsidhe/.ros/camera_info/imx708__base_axi_pcie_120000_rp1_i2c_88000_imx708_1a_800x600.yaml
+[WARN] [1797122804.126078396] [camera]: unsupported control: AfWindows (37)
+[1:34:48.550780351] [101390]  WARN IPARPI ipa_base.cpp:1414 Could not set AF_TRIGGER - no AF algorithm or not Auto
+[1:34:48.550854091] [101390]  WARN IPARPI ipa_base.cpp:1397 Could not set AF_PAUSE - no AF algorithm or not Continuous
+[1:34:49.066449916] [101390]  WARN IPARPI ipa_base.cpp:1414 Could not set AF_TRIGGER - no AF algorithm or not Auto
+[1:34:49.066521268] [101390]  WARN IPARPI ipa_base.cpp:1397 Could not set AF_PAUSE - no AF algorithm or not Continuous
+[INFO] [1797122813.029494086] [rclcpp]: signal_handler(SIGINT/SIGTERM)

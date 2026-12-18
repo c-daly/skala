@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Grant read access to the DS4 report timestamps and apply to a connected controller.
+set -euo pipefail
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+install -m 0644 "$repo/config/robot/70-skala-dualshock.rules" /etc/udev/rules.d/
+udevadm control --reload-rules
+for device in /sys/class/input/event*; do
+    [[ -r $device/device/name && $(<"$device/device/name") == 'Wireless Controller Motion Sensors' ]] || continue
+    [[ $(<"$device/device/id/bustype") == 0005 && $(<"$device/device/id/vendor") == 054c && $(<"$device/device/id/product") == 09cc ]] || continue
+    udevadm trigger --action=change "$(readlink -f "$device")"
+done
+udevadm settle
+echo 'Installed the DualShock 4 input rule.'

@@ -1,0 +1,135 @@
+{
+  "outcome": "operator and telemetry verified forward travel and stop on host-initiated Bluetooth link loss",
+  "operator_observation": "Both tracks moved forward and stopped while I still held L1",
+  "mode": "left analog stick",
+  "address": "06:12:9C:84:0F:5F",
+  "bluez_property_response": "b false",
+  "bluez_postcheck_monotonic": 5145.933536847,
+  "original_observer_outcome": {
+    "outcome": "inconclusive",
+    "detail": "RuntimeError('BlueZ did not confirm the requested disconnect.')",
+    "fallback_service_stop": {
+      "returncode": 0,
+      "detail": ""
+    }
+  },
+  "disconnect_method_reply": {
+    "t": 5099.620874196,
+    "event": "disconnect_return",
+    "rc": 1,
+    "stdout": "",
+    "stderr": "Call failed: Connection timed out\n"
+  },
+  "trigger": {
+    "t": 5097.593851376,
+    "event": "disconnect_requested",
+    "input": {
+      "ready": true,
+      "held": true,
+      "stop": false,
+      "forward": 1.0,
+      "turn": -0.33069856868190556
+    },
+    "motors": {
+      "right_track_motor": {
+        "position": -1830,
+        "velocity": -3,
+        "goal": -9,
+        "torque": 1,
+        "watchdog": 10,
+        "error": 0,
+        "acquired": 5097.552752190231
+      },
+      "left_track_motor": {
+        "position": 6258,
+        "velocity": 9,
+        "goal": 9,
+        "torque": 1,
+        "watchdog": 10,
+        "error": 0,
+        "acquired": 5097.574752190232
+      }
+    }
+  },
+  "input_removed": {
+    "t": 5097.671020849,
+    "event": "reader_lost",
+    "detail": "[Errno 19] No such device"
+  },
+  "stopped_samples_before_fallback": [
+    {
+      "t": 5098.076200558,
+      "event": "diagnostics",
+      "receipt": 5098.076166928,
+      "reason": "gamepad closed",
+      "fields": {
+        "phase": "disarmed",
+        "control_source": "gamepad",
+        "directions": "stick",
+        "openrb_connected": "True",
+        "gamepad_open": "False",
+        "centered_and_released": "False",
+        "gamepad_error": "[Errno 19] No such device"
+      },
+      "motors": {
+        "right_track_motor": {
+          "position": -1861,
+          "velocity": 0,
+          "goal": 0,
+          "torque": 0,
+          "watchdog": 0,
+          "error": 0,
+          "acquired": 5098.048489716602
+        },
+        "left_track_motor": {
+          "position": 6266,
+          "velocity": 0,
+          "goal": 0,
+          "torque": 0,
+          "watchdog": 0,
+          "error": 0,
+          "acquired": 5098.069489716601
+        }
+      }
+    },
+    {
+      "t": 5099.572311723,
+      "event": "diagnostics",
+      "receipt": 5099.572269926,
+      "reason": "gamepad closed",
+      "fields": {
+        "phase": "disarmed",
+        "control_source": "gamepad",
+        "directions": "stick",
+        "openrb_connected": "True",
+        "gamepad_open": "False",
+        "centered_and_released": "False",
+        "gamepad_error": "[Errno 19] Bluetooth DualShock 4 joystick is unavailable"
+      },
+      "motors": {
+        "right_track_motor": {
+          "position": -1861,
+          "velocity": 0,
+          "goal": 0,
+          "torque": 0,
+          "watchdog": 0,
+          "error": 0,
+          "acquired": 5099.138515014696
+        },
+        "left_track_motor": {
+          "position": 6266,
+          "velocity": 0,
+          "goal": 0,
+          "torque": 0,
+          "watchdog": 0,
+          "error": 0,
+          "acquired": 5099.159515014696
+        }
+      }
+    }
+  ],
+  "position_delta_counts": {
+    "right_track_motor": -205,
+    "left_track_motor": 183
+  }
+}

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="550" viewBox="0 0 800 550" role="img" aria-labelledby="title desc">
+  <title id="title">Adafruit BNO085 header and PCA9685 jumper connections</title>
+  <desc id="desc">Top view with BNO08x 9-DoF lettering upright and one QT socket on each side. On the bottom six-pin header, left to right: VIN to VCC, skip 3Vo, GND to GND, SCL to SCL, SDA to SDA, skip INT. The upper header is unused.</desc>
+  <style>
+    text { font-family: "DejaVu Sans", sans-serif; fill: #172c39 }
+    .pin text { font-size: 18px; font-weight: 700; text-anchor: middle; fill: #fff }
+    .board-note { fill: #e3ecee; text-anchor: middle; font-size: 17px }
+    .end { text-anchor: middle; font-size: 21px; font-weight: 700 }
+    .pad { stroke: #f7d386; stroke-width: 4 }
+    .hole { fill: #fff; stroke: #dabf83; stroke-width: 4 }
+  </style>
+  <rect width="800" height="550" fill="#fff"/>
+  <text x="30" y="42" font-weight="700" font-size="30">Adafruit BNO085 jumper connections</text>
+  <text x="30" y="72" font-size="17">View from above, looking at the chips and sockets</text>
+  <rect x="86" y="99" width="628" height="261" rx="22" fill="#273942"/>
+  <g class="hole" stroke-width="3.5">
+    <circle cx="116" cy="130" r="13"/><circle cx="684" cy="130" r="13"/>
+    <circle cx="116" cy="329" r="13"/><circle cx="684" cy="329" r="13"/>
+  </g>
+  <g class="pin">
+    <text x="180" y="123">BT</text><text x="268" y="123">P0</text><text x="356" y="123">P1</text>
+    <text x="444" y="123">RST</text><text x="532" y="123">DI</text><text x="620" y="123">CS</text>
+  </g>
+  <g class="pad" fill="#283943">
+    <circle cx="180" cy="147" r="8"/><circle cx="268" cy="147" r="8"/><circle cx="356" cy="147" r="8"/>
+    <circle cx="444" cy="147" r="8"/><circle cx="532" cy="147" r="8"/><circle cx="620" cy="147" r="8"/>
+  </g>
+  <g fill="#dce5e7" stroke="#86949a">
+    <rect x="84" y="192" width="82" height="66" rx="4"/><rect x="634" y="192" width="82" height="66" rx="4"/>
+  </g>
+  <g font-size="15" text-anchor="middle">
+    <text x="125" y="221">QT</text><text x="125" y="242">socket</text>
+    <text x="675" y="221">QT</text><text x="675" y="242">socket</text>
+  </g>
+  <text x="400" y="215" class="board-note" style="font-size:26px; font-weight:700">BNO08x 9-DoF</text>
+  <text x="400" y="246" class="board-note">Keep this lettering upright</text>
+  <g class="pin">
+    <text x="180" y="298">VIN</text><text x="268" y="298">3Vo</text><text x="356" y="298">GND</text>
+    <text x="444" y="298">SCL</text><text x="532" y="298">SDA</text><text x="620" y="298">INT</text>
+  </g>
+  <g class="pad">
+    <circle cx="180" cy="325" r="10" fill="#d96559"/><circle cx="268" cy="325" r="8" fill="#273942"/>
+    <circle cx="356" cy="325" r="10" fill="#86949a"/><circle cx="444" cy="325" r="10" fill="#f2cf65"/>
+    <circle cx="532" cy="325" r="10" fill="#81bbdf"/><circle cx="620" cy="325" r="8" fill="#273942"/>
+  </g>
+  <g fill="none" stroke-width="3">
+    <path d="M180 337 V407" stroke="#a13c31"/><path d="M356 337 V407" stroke="#4a5c67"/>
+    <path d="M444 337 V407" stroke="#aa7e13"/><path d="M532 337 V407" stroke="#256789"/>
+  </g>
+  <rect x="119" y="408" width="563" height="57" rx="8" fill="#eff4f6"/>
+  <g class="end">
+    <text x="180" y="443">VCC</text><text x="356" y="443">GND</text>
+    <text x="444" y="443">SCL</text><text x="532" y="443">SDA</text>
+  </g>
+  <text x="400" y="492" text-anchor="middle" font-size="18" font-weight="700">PCA9685 logic header</text>
+  <text x="400" y="521" text-anchor="middle" font-size="16">Match the printed signals on the PCA9685. Its VCC carries 3.3 V from the Pi.</text>
+</svg>

@@ -1,0 +1,29 @@
+{
+  "openrb": "factory usb_to_dynamixel",
+  "controller": "DualShock 4 Bluetooth",
+  "source": "dpad",
+  "up_held_until_l1_release_seconds": 4.0,
+  "operator_observed": "Both tracks moved forward and stopped",
+  "motors": {
+    "right_track_motor": {
+      "position_delta_counts_first_run": -522,
+      "final_verified": {
+        "goal": "0",
+        "torque": "0",
+        "velocity": "0",
+        "watchdog": "0",
+        "error": "0"
+      }
+    },
+    "left_track_motor": {
+      "position_delta_counts_first_run": 515,
+      "final_verified": {
+        "goal": "0",
+        "torque": "0",
+        "velocity": "0",
+        "watchdog": "0",
+        "error": "0"
+      }
+    }
+  }
+}

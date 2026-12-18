@@ -121,6 +121,55 @@
       "defaultExpanded": false,
       "foxglovePanelTitle": "Pi resources"
     },
+    "Plot!imu_gyro": {
+      "paths": [
+        {"value": "/imu/data.angular_velocity.x", "label": "X", "enabled": true, "timestampMethod": "receiveTime"},
+        {"value": "/imu/data.angular_velocity.y", "label": "Y", "enabled": true, "timestampMethod": "receiveTime"},
+        {"value": "/imu/data.angular_velocity.z", "label": "Z", "enabled": true, "timestampMethod": "receiveTime"}
+      ],
+      "xAxisVal": "timestamp",
+      "showLegend": true,
+      "legendDisplay": "top",
+      "isSynced": true,
+      "foxglovePanelTitle": "Angular velocity (rad/s)"
+    },
+    "Plot!imu_acceleration": {
+      "paths": [
+        {"value": "/imu/data.linear_acceleration.x", "label": "X", "enabled": true, "timestampMethod": "receiveTime"},
+        {"value": "/imu/data.linear_acceleration.y", "label": "Y", "enabled": true, "timestampMethod": "receiveTime"},
+        {"value": "/imu/data.linear_acceleration.z", "label": "Z", "enabled": true, "timestampMethod": "receiveTime"}
+      ],
+      "xAxisVal": "timestamp",
+      "showLegend": true,
+      "legendDisplay": "top",
+      "isSynced": true,
+      "foxglovePanelTitle": "Acceleration including gravity (m/s²)"
+    },
+    "Plot!imu_linear": {
+      "paths": [
+        {"value": "/imu/linear_accel_mps2.vector.x", "label": "X", "enabled": true, "timestampMethod": "receiveTime"},
+        {"value": "/imu/linear_accel_mps2.vector.y", "label": "Y", "enabled": true, "timestampMethod": "receiveTime"},
+        {"value": "/imu/linear_accel_mps2.vector.z", "label": "Z", "enabled": true, "timestampMethod": "receiveTime"}
+      ],
+      "xAxisVal": "timestamp",
+      "showLegend": true,
+      "legendDisplay": "top",
+      "isSynced": true,
+      "foxglovePanelTitle": "Gravity-compensated acceleration (m/s²)"
+    },
+    "Plot!microphone_levels": {
+      "paths": [
+        {"value": "/audio/metrics.data[0]", "label": "Left", "enabled": true, "timestampMethod": "receiveTime"},
+        {"value": "/audio/metrics.data[1]", "label": "Right", "enabled": true, "timestampMethod": "receiveTime"}
+      ],
+      "xAxisVal": "timestamp",
+      "showLegend": true,
+      "legendDisplay": "top",
+      "isSynced": true,
+      "minYValue": -96,
+      "maxYValue": 0,
+      "foxglovePanelTitle": "Microphone RMS level (dBFS)"
+    },
     "RosOut!robot_logs": {
       "minLogLevel": 1,
       "searchTerms": [],
@@ -237,7 +286,33 @@
       "fontSize": 14,
       "renderMode": "static",
       "foxglovePanelTitle": "Training capture readiness",
-      "markdown": "## What this dashboard can establish\n\n**Audio:** waveform, per-channel RMS/peak and PCM rail clipping. Metrics use 200 ms windows; dBFS is digital level, not sound-pressure level. Silence is displayed at −96 dBFS. Metrics require the updated microphone publisher.\n\n**Capture quality:** inspect sample format, timestamps, camera calibration and LiDAR frame/timing metadata. Audio delivery lag uses an estimated sample clock. It cannot establish hardware synchronization with the camera. A flat trace may be stale: check Topics for incoming messages.\n\n**Missing streams:** empty panels mean unavailable data, never zero motion or healthy hardware. The Pi publishes raw OpenCR accelerometer/gyro counts and status diagnostics to ROS. IMU polling targets 20 Hz (approximately 17.7 Hz measured) while disarmed and pauses while armed. Calibrated acceleration and bias-corrected gyro counts are available. ROS odometry, applied actions and motor-state publishers are still missing.\n\n## Before collecting training episodes\n\n1. Record original sensor topics and their timestamps, camera calibration, transforms and diagnostics to MCAP. This layout does not start or save a recording.\n2. Include requested actions, applied actions, control mode, stop/fault transitions, measured motion and head pose once those publishers exist. A command alone is not evidence of movement.\n3. Save an episode ID, task, start/end, outcome, firmware/software revisions and calibration identifiers with each capture.\n4. Replay the saved file; inspect topic coverage, rate gaps, clipping and cross-sensor timing before accepting the episode.\n5. Keep training and evaluation episodes separate. Identify simulation versus physical captures; keep simulator ground truth explicitly identified.\n\n**Available recorder:** the simulation has bounded MCAP start/stop services. It is not a physical-robot recorder and does not currently include microphone audio.\n\n**Next instrumentation:** physical ROS action/state bridge, continuous calibrated IMU telemetry, timestamped stop events, per-topic freshness/dropout statistics and physical episode recording. These are not claimed by this layout."
+      "markdown": "## What this dashboard can establish\n\n**Audio:** waveform, per-channel RMS/peak and PCM rail clipping. Metrics use 200 ms windows; dBFS is digital level, not sound-pressure level. Silence is displayed at −96 dBFS. Metrics require the updated microphone publisher.\n\n**Capture quality:** inspect sample format, timestamps, camera calibration and LiDAR frame/timing metadata. Audio delivery lag uses an estimated sample clock. It cannot establish hardware synchronization with the camera. A flat trace may be stale: check Topics for incoming messages.\n\n**Missing streams:** empty panels mean unavailable data, never zero motion or healthy hardware. The IMU and microphones tab uses the BNO085 in the sensor frame. Check calibration confidence in /diagnostics. The OpenRB gamepad node publishes measured motor positions and speeds on /skala/drive/joint_states. The Drive tab requires the legacy OpenCR --drive mode.\n\n## Before collecting training episodes\n\n1. Record original sensor topics and their timestamps, camera calibration, transforms and diagnostics to MCAP. This layout does not start or save a recording.\n2. Include requested actions, applied actions, control mode, stop/fault transitions, measured motion and head pose once those publishers exist. A command alone is not evidence of movement.\n3. Save an episode ID, task, start/end, outcome, firmware/software revisions and calibration identifiers with each capture.\n4. Replay the saved file; inspect topic coverage, rate gaps, clipping and cross-sensor timing before accepting the episode.\n5. Keep training and evaluation episodes separate. Identify simulation versus physical captures; keep simulator ground truth explicitly identified.\n\n**Available recorder:** the simulation has bounded MCAP start/stop services. It is not a physical-robot recorder and does not currently include microphone audio.\n\n**Next instrumentation:** physical ROS action/state bridge, continuous calibrated IMU telemetry, timestamped stop events, per-topic freshness/dropout statistics and physical episode recording. These are not claimed by this layout."
+    },
+    "Teleop!tracks": {
+      "topic": "/skala/cmd_vel",
+      "publishRate": 20,
+      "autoSendStopOnRelease": true,
+      "upButton": {"field": "linear-x", "value": 0.01},
+      "downButton": {"field": "linear-x", "value": -0.01},
+      "leftButton": {"field": "angular-z", "value": 0.07},
+      "rightButton": {"field": "angular-z", "value": -0.07},
+      "stopButton": {"field": "linear-x", "value": 0},
+      "foxglovePanelTitle": "Tracks (OpenCR --drive)"
+    },
+    "Publish!tracks_arm": {
+      "topicName": "/skala/drive/arm",
+      "datatype": "std_msgs/msg/Bool",
+      "value": "{\"data\": true}",
+      "buttonText": "Arm tracks",
+      "advancedView": false
+    },
+    "Publish!tracks_disarm": {
+      "topicName": "/skala/drive/arm",
+      "datatype": "std_msgs/msg/Bool",
+      "value": "{\"data\": false}",
+      "buttonText": "Disarm",
+      "buttonColor": "#a52e31",
+      "advancedView": false
     },
     "Tab!robot": {
       "activeTabIdx": 2,
@@ -249,6 +324,43 @@
             "first": "3D!robot_scan",
             "second": "Image!robot_camera",
             "splitPercentage": 55
+          }
+        },
+        {
+          "title": "Drive",
+          "layout": {
+            "direction": "row",
+            "first": "Image!drive_camera",
+            "second": {
+              "direction": "column",
+              "first": "Teleop!tracks",
+              "second": {
+                "direction": "row",
+                "first": "Publish!tracks_arm",
+                "second": "Publish!tracks_disarm"
+              },
+              "splitPercentage": 70
+            },
+            "splitPercentage": 65
+          }
+        },
+        {
+          "title": "IMU and microphones",
+          "layout": {
+            "direction": "row",
+            "first": {
+              "direction": "column",
+              "first": "Plot!imu_gyro",
+              "second": "Plot!microphone_levels",
+              "splitPercentage": 50
+            },
+            "second": {
+              "direction": "column",
+              "first": "Plot!imu_acceleration",
+              "second": "Plot!imu_linear",
+              "splitPercentage": 50
+            },
+            "splitPercentage": 50
           }
         },
         {
@@ -266,13 +378,13 @@
           }
         },
         {
-          "title": "IMU",
+          "title": "OpenCR IMU (legacy)",
           "layout": {
             "direction": "row",
             "first": {
               "direction": "column",
               "first": "Plot!imu_accel",
-              "second": "Plot!imu_gyro",
+              "second": "Plot!opencr_gyro",
               "splitPercentage": 50
             },
             "second": {
@@ -366,7 +478,7 @@
       "isSynced": true,
       "foxglovePanelTitle": "OpenCR calibrated acceleration (m/s²)"
     },
-    "Plot!imu_gyro": {
+    "Plot!opencr_gyro": {
       "paths": [
         {
           "value": "/opencr/imu/gyro_bias_corrected_counts.vector.x",
@@ -399,7 +511,7 @@
       "fontSize": 14,
       "renderMode": "static",
       "foxglovePanelTitle": "IMU interpretation",
-      "markdown": "## OpenCR bench IMU\n\nAccelerometer bias/scale calibration is applied; acceleration is in **m/s²**. Gyroscope bias is corrected, but values remain **sensor counts**, not rad/s. No orientation estimate is published. Raw vector topics remain available.\n\nThe Pi requests samples with a **20 Hz target**. A 2026-12-03 live check measured approximately **17.7 Hz** (50–60 ms intervals). Samples are stamped when the UART reply arrives; plots use Foxglove receipt time.\n\nSampling still pauses while armed. Check OpenCR diagnostics for stale data or `paused while armed`.\n\nContinuous sampling during operation remains a low-priority TODO. Gyro physical-unit conversion, acquisition timing and frame alignment still require qualification."
+      "markdown": "## OpenCR bench IMU\n\nAccelerometer bias/scale calibration is applied; acceleration is in **m/s²**. Gyroscope bias is corrected, but values remain **sensor counts**, not rad/s. No orientation estimate is published. Raw vector topics remain available.\n\nThe Pi requests samples with a **20 Hz target**. A 2026-12-03 live check measured approximately **17.7 Hz** (50–60 ms intervals). Samples are stamped when the UART reply arrives; plots use Foxglove receipt time.\n\nIn telemetry-only mode sampling pauses while armed. Check OpenCR diagnostics for stale data or `paused while armed`. With a calibrated gyro scale, /opencr/imu/data_raw also reports angular velocity in rad/s. This plot shows bias-corrected counts."
     },
     "Plot!pi_temperature": {
       "paths": [
@@ -448,6 +560,13 @@
       "selectedName": "Pi health",
       "secondsUntilStale": 5,
       "foxglovePanelTitle": "Pi load, memory and storage"
+    },
+    "Image!drive_camera": {
+      "imageMode": {
+        "imageTopic": "/camera/image_raw/compressed",
+        "calibrationTopic": "/camera/camera_info"
+      },
+      "foxglovePanelTitle": "Forward camera"
     }
   },
   "layout": "Tab!robot",

@@ -1,0 +1,8 @@
+[INFO] [1797122857.261737334] [sllidar_node]: SLLidar running on ROS2 package SLLidar.ROS2 SDK Version:1.0.1, SLLIDAR SDK Version:2.1.0
+[INFO] [1797122857.284756455] [sllidar_node]: SLLidar S/N: 7056ED95C4E493C8A5E69EF0E1864B6C
+[INFO] [1797122857.284831604] [sllidar_node]: Firmware Ver: 1.29
+[INFO] [1797122857.284849937] [sllidar_node]: Hardware Rev: 7
+[INFO] [1797122857.286208343] [sllidar_node]: SLLidar health status : 0
+[INFO] [1797122857.286235120] [sllidar_node]: SLLidar health status : OK.
+[INFO] [1797122857.527467192] [sllidar_node]: current scan mode: Sensitivity, sample rate: 8 Khz, max_distance: 12.0 m, scan frequency:10.0 Hz, 
+[INFO] [1797122865.195617133] [sllidar_node]: Stop motor

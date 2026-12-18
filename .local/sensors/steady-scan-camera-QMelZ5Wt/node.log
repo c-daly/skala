@@ -1,0 +1,114 @@
+Dec 12 19:50:36 Turtlebot3 systemd[1468]: Started skala-steady-check-1797123036.service - /bin/bash scripts/skala-robot-sensors.
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [1:38:42.097251932] [112847]  INFO Camera camera_manager.cpp:340 libcamera v0.8.0+rpt20261104
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [1:38:42.100099077] [112900]  INFO RPI pisp.cpp:725 libpisp version v1.5.0 86d71c805c3f-dirty 06-11-2026 (03:51:45)
+Dec 12 19:50:37 Turtlebot3 bash[112846]: [INFO] [launch]: All log files can be found below /home/fearsidhe/.ros/log/2026-12-12-19-50-37-808379-Turtlebot3-112846
+Dec 12 19:50:37 Turtlebot3 bash[112846]: [INFO] [launch]: Default logging verbosity is set to INFO
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [1:38:42.189808642] [112900]  INFO IPAProxy ipa_proxy.cpp:184 Using tuning file /home/fearsidhe/.local/share/skala-libcamera-pi5/share/libcamera/ipa/rpi/pisp/imx708.json
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [1:38:42.204561125] [112900]  INFO Camera camera_manager.cpp:223 Adding camera '/base/axi/pcie@120000/rp1/i2c@88000/imx708@1a' for pipeline handler rpi/pisp
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [1:38:42.204607773] [112900]  INFO RPI pisp.cpp:1186 Registered camera /base/axi/pcie@120000/rp1/i2c@88000/imx708@1a to CFE device /dev/media0 and ISP device /dev/media3 using PiSP variant BCM2712_D0
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [INFO] [1797123037.854905156] [camera]:
+Dec 12 19:50:37 Turtlebot3 bash[112847]: >> cameras:
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    0: imx708 (/base/axi/pcie@120000/rp1/i2c@88000/imx708@1a)
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [WARN] [1797123037.855303230] [camera]: no camera selected, using default: "/base/axi/pcie@120000/rp1/i2c@88000/imx708@1a"
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [WARN] [1797123037.855468044] [camera]: set parameter 'camera' to silence this warning
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [1:38:42.205971086] [112900]  WARN V4L2 v4l2_pixelformat.cpp:350 Unsupported V4L2 pixel format RPBP
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [INFO] [1797123037.856317358] [camera]:
+Dec 12 19:50:37 Turtlebot3 bash[112847]: >> stream formats:
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - R8 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - R16 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - MONO_PISP_COMP1 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - NV21 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - SBGGR8 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - SBGGR16 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - BGGR_PISP_COMP1 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - XBGR8888 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - BGR888 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - RGB888 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - XRGB8888 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - SGBRG16 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - GBRG_PISP_COMP1 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - SGRBG16 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - GRBG_PISP_COMP1 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - SRGGB16 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - RGGB_PISP_COMP1 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - BGR161616 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - RGB161616 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - SRGGB8 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - SGRBG8 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - SGBRG8 (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - YUYV (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - UYVY (32x32 - 4608x2592)
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [WARN] [1797123037.856415895] [camera]: no pixel format selected, auto-selecting: "XRGB8888"
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [WARN] [1797123037.856442525] [camera]: set parameter 'format' to silence this warning
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [INFO] [1797123037.856499728] [camera]:
+Dec 12 19:50:37 Turtlebot3 bash[112847]: >> XRGB8888 format sizes:
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 160x120
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 240x160
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 320x240
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 400x240
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 480x320
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 640x360
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 640x480
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 720x480
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 768x480
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 854x480
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 720x576
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 800x600
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 960x540
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1024x576
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 960x640
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1024x600
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1024x768
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1280x720
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1152x864
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1280x800
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1360x768
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1366x768
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1440x900
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1280x1024
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1536x864
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1280x1080
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1600x900
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1400x1050
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1680x1050
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1600x1200
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1920x1080
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 2048x1080
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 1920x1200
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 2160x1080
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 2048x1152
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 2560x1080
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 2048x1536
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 2560x1440
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 2560x1600
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 3840x1080
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 2960x1440
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 3440x1440
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 2560x2048
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 3200x1800
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 3840x1600
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 3200x2048
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 3200x2400
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 3840x2160
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 4096x2160
+Dec 12 19:50:37 Turtlebot3 bash[112847]:    - 3840x2400
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [WARN] [1797123037.856543710] [camera]: no dimensions selected, auto-selecting: "800x600"
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [WARN] [1797123037.856560895] [camera]: set parameter 'width' or 'height' to silence this warning
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [1:38:42.206773400] [112847]  INFO Camera camera.cpp:1216 configuring streams: (0) 800x600-XRGB8888/sRGB
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [1:38:42.206948307] [112900]  INFO RPI pisp.cpp:1502 Sensor: /base/axi/pcie@120000/rp1/i2c@88000/imx708@1a - Selected sensor format: 1536x864-SBGGR10_1X10/RAW - Selected CFE format: 1536x864-PC1B/RAW
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [INFO] [1797123037.857962782] [camera]: camera "/base/axi/pcie@120000/rp1/i2c@88000/imx708@1a" configured with 800x600-XRGB8888/sRGB stream
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [INFO] [1797123037.858134986] [camera]: using default calibration URL
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [INFO] [1797123037.858169800] [camera]: camera calibration URL: file:///home/fearsidhe/.ros/camera_info/imx708__base_axi_pcie_120000_rp1_i2c_88000_imx708_1a_800x600.yaml
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [WARN] [1797123037.860230372] [camera]: unsupported control: AfWindows (37)
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [1:38:42.215636038] [112938]  WARN IPARPI ipa_base.cpp:1414 Could not set AF_TRIGGER - no AF algorithm or not Auto
+Dec 12 19:50:37 Turtlebot3 bash[112847]: [1:38:42.215709445] [112938]  WARN IPARPI ipa_base.cpp:1397 Could not set AF_PAUSE - no AF algorithm or not Continuous
+Dec 12 19:50:37 Turtlebot3 bash[112846]: [INFO] [sllidar_node-1]: process started with pid [112939]
+Dec 12 19:50:37 Turtlebot3 bash[112846]: [sllidar_node-1] [INFO] [1797123037.976382573] [sllidar_node]: SLLidar running on ROS2 package SLLidar.ROS2 SDK Version:1.0.1, SLLIDAR SDK Version:2.1.0
+Dec 12 19:50:38 Turtlebot3 bash[112846]: [sllidar_node-1] [INFO] [1797123038.095021011] [sllidar_node]: SLLidar S/N: 7056ED95C4E493C8A5E69EF0E1864B6C
+Dec 12 19:50:38 Turtlebot3 bash[112846]: [sllidar_node-1] [INFO] [1797123038.095078159] [sllidar_node]: Firmware Ver: 1.29
+Dec 12 19:50:38 Turtlebot3 bash[112846]: [sllidar_node-1] [INFO] [1797123038.095091215] [sllidar_node]: Hardware Rev: 7
+Dec 12 19:50:38 Turtlebot3 bash[112846]: [sllidar_node-1] [INFO] [1797123038.096498510] [sllidar_node]: SLLidar health status : 0
+Dec 12 19:50:38 Turtlebot3 bash[112846]: [sllidar_node-1] [INFO] [1797123038.096530047] [sllidar_node]: SLLidar health status : OK.
+Dec 12 19:50:38 Turtlebot3 bash[112847]: [1:38:42.625691533] [112938]  WARN IPARPI ipa_base.cpp:1414 Could not set AF_TRIGGER - no AF algorithm or not Auto
+Dec 12 19:50:38 Turtlebot3 bash[112847]: [1:38:42.625766292] [112938]  WARN IPARPI ipa_base.cpp:1397 Could not set AF_PAUSE - no AF algorithm or not Continuous
+Dec 12 19:50:38 Turtlebot3 bash[112846]: [sllidar_node-1] [INFO] [1797123038.645549679] [sllidar_node]: current scan mode: Sensitivity, sample rate: 8 Khz, max_distance: 12.0 m, scan frequency:10.0 Hz,

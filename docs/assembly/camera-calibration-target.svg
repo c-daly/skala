@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="279.4mm" height="215.9mm"
+     viewBox="0 0 279.4 215.9">
+  <title>Camera calibration checkerboard with 8 by 6 inner corners</title>
+  <defs>
+    <pattern id="checker" width="50" height="50" patternUnits="userSpaceOnUse"
+             x="27.2" y="12">
+      <path d="M0 0h25v25H0z M25 25h25v25H25z" fill="black"/>
+    </pattern>
+  </defs>
+  <rect width="279.4" height="215.9" fill="white"/>
+  <rect x="27.2" y="12" width="225" height="175" fill="url(#checker)"/>
+  <path d="M27.2 197v4 M27.2 199h100 M127.2 197v4" fill="none"
+        stroke="black" stroke-width=".25"/>
+  <text x="133" y="200.4" font-family="sans-serif" font-size="4">
+    100 mm at actual size
+  </text>
+</svg>

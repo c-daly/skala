@@ -4,6 +4,8 @@
 
 **Historical firmware as of 2026-12-08.** The OpenCR failed. This directory preserves the firmware and bench results for that board. The replacement build uses OpenRB for motor control and a separate Adafruit BNO085 for the IMU. [Controller and IMU decision](../../docs/assembly/hardware-v2.md)
 
+See the [Pi UART track-control commands and firmware image](releases/2026-12-05-track-control/README.md) for the two XL430 motors. The inventory-only releases below are retained for recovery.
+
 Updated 2026-12-01.
 
 The active bench sketch now uses **Serial1 on Arduino D0/D1 at 115200 baud, 8N1**. See the [UART release and wiring guide](releases/2026-12-01-uart1-imu/README.md) for the distinction between factory flashing pins and runtime pins, build details, and validation scope. The original USB application source and binary remain in the recovery directory.
@@ -24,6 +26,10 @@ The physical button test confirmed over USB that SW1 latched the simulated stop,
 
 ### D8 switch bench check
 
+The diagnostic firmware accepts `DIAG?` on the runtime UART while disarmed. On the Pi use `opencr_usb.py --port <runtime-port> diagnostics`. It reports the cause and time of the last clear-to-latched transition, arm state at that trip, uptime, and the raw and debounced inputs. The 16 most recent input, latch, or arm changes are listed oldest first. In both event masks bit 0 is D8 open, bit 1 is SW1 pressed, and bit 2 is SW2 pressed. Times are milliseconds since startup. PC2 is D8, with expected GPIO mode 0 (input) and pull 1 (pull-up). A raw high sample can latch the stop immediately, even when it is shorter than the 25 ms required to report D8 open. These records are in RAM and reset on power cycling.
+
+The same command retrieves the last discovery result, including each attempted baud, SDK transmit result, largest queued receive count, first receive byte in decimal, decode results, and any motor identity. A first byte of -1 means none was observed. `dir_after_tx=0` is the receive direction. Input voltage is the OpenCR supply ADC reading. The enable and direction fields are logic levels sampled at the processor. Run `discover` for the two default rates, or `discover --baud <rate>` to ping at a single supported rate without changing motor EEPROM. The separate `inventory --id <id>` reads XL430 registers at 1 Mbps by default. The ID-assignment build also supports `inventory --id <id> --baud 57600`. Discovery and inventory require the closed stop circuit, physical latch acknowledgement when latched, and a guarded arming session. Diagnostic queries only read state.
+
 The D8-enabled build was installed during the earlier USB commissioning. The loader verified flash CRC `670E32`. With USB, the drive battery and the motors disconnected, verify continuity across the loose switch in both positions. Connect the switch between Arduino D8 and an OpenCR GND. On the Rev H schematic, D8 is pin 10 of the ten-position Arduino header JP1, at the end next to D9. Confirm the position against the board markings or the [ROBOTIS header diagram](https://emanual.robotis.com/docs/en/parts/controller/opencr10/#arduino-connector).
 
 After the D8 build is uploaded and the board is powered by USB only, check the status over USB at 115200 baud.
@@ -40,6 +46,10 @@ Every line should report `bench disarmed`. This check exercises the D8 input and
 
 The wired switch passed the USB bench sequence. Opening it latched the stop, closing it left the stop latched, and SW2 cleared the latch with D8 closed. An earlier check confirmed that SW2 leaves the latch set while D8 reads open. The board reported `bench disarmed` throughout.
 
+### Isolated second motor ID assignment
+
+Both motors individually answered as XL430-W250 (model 1060), firmware 48, ID 1 at 57,600 baud on December 4. With only the intended second motor attached, `opencr_usb.py --port <runtime-port> assign-second-id` on the ID-assignment build checks IDs 1 and 2, verifies model 1060 and torque off, and writes value 2 to EEPROM address 7 on ID 1. It reads address 7 back at ID 2 and checks ID 1 for silence before reporting success. If the isolated motor already has ID 2, the same command verifies it without another write. Two motors sharing ID 1 must be isolated physically because an addressed write would reach both. After the rail powers down, use `discover --baud 57600` with the second motor still isolated to verify the new address across a power cycle.
+
 ### D7 output bench check
 
 The earlier sketch added a D7 output check. Use USB power and measure D7 relative to GND with the relay, battery, and motors disconnected. The serial interface accepts newline-terminated `ARM`, `KEEPALIVE`, and `DISARM` at 115200 baud. Start with D7 low. With the switch closed and any stop latch acknowledged with SW2, send `ARM` and send `KEEPALIVE` every 50 ms to hold D7 high. Opening D8 or pausing the commands for 250 ms must drop D7 low and latch the stop. Closing D8 and pressing SW2 clears the latch with D7 still low. A fresh `ARM` is required to raise D7 again. `DISARM` should also return D7 low.
@@ -48,7 +58,7 @@ The D7 build was uploaded with flash CRC `681EFE`. USB status showed startup dis
 
 ### XL430 inventory through OpenCR
 
-The inventory build adds addressed DYNAMIXEL reads at 1 Mbps for one connected XL430. Its Pi command is `/usr/bin/python3 software/talos/opencr_usb.py inventory --id 1` or `--id 2`. The command verifies firmware support before arming, maintains the USB heartbeat during the read, and requests disarm on exit. Motor bus power is enabled only for the inventory request. It can be cut by the independent physical stop. The firmware sends no DYNAMIXEL register writes.
+The inventory build adds addressed DYNAMIXEL reads at 1 Mbps for one connected XL430. Its Pi command is `/usr/bin/python3 software/talos/opencr_usb.py inventory --id 1` or `--id 2`. The command verifies firmware support before arming, maintains the USB heartbeat during the read, and requests disarm on exit. Motor bus power is enabled only for the inventory request. It can be cut by the independent physical stop. Inventory sends only DYNAMIXEL read requests.
 
 Use the inventory build with the current-limited bench supply, its output cutoff within reach, and only one connected motor. A detached motor should be secured. If the track stays fitted, support the chassis so the track cannot touch the work surface and keep hands and cables clear. The XL430 can be configured to enable torque at startup even during a read-only test. The inventory build was uploaded with flash CRC `C0890A` and advertised inventory support over USB while disarmed. Both motors were unplugged for this verification.
 

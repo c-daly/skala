@@ -1,0 +1,24 @@
+{
+  "window_seconds": 10,
+  "summary": {
+    "audio": {
+      "messages": 0,
+      "valid": 0,
+      "rate_hz": null,
+      "max_stamp_gap_s": null
+    },
+    "camera": {
+      "messages": 0,
+      "valid": 0,
+      "rate_hz": null,
+      "max_stamp_gap_s": null
+    },
+    "scan": {
+      "messages": 0,
+      "valid": 0,
+      "rate_hz": null,
+      "max_stamp_gap_s": null
+    }
+  },
+  "audio_windows": 0
+}

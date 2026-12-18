@@ -1,0 +1,23 @@
+{
+  "model_number": 1060,
+  "firmware_version": 48,
+  "id": 2,
+  "baud_rate_code": 1,
+  "drive_mode": 0,
+  "operating_mode": 1,
+  "protocol_type": 2,
+  "temperature_limit_c": 72,
+  "max_voltage_limit_decivolts": 140,
+  "min_voltage_limit_decivolts": 60,
+  "torque_enable": 0,
+  "hardware_error_status": 0,
+  "bus_watchdog_20ms": 0,
+  "present_position_counts": 3254,
+  "present_voltage_decivolts": 110,
+  "present_temperature_c": 24,
+  "startup_configuration": 0,
+  "startup_torque_on": false,
+  "startup_ram_restore": false,
+  "torque_on_goal_update": false,
+  "status_alert": false
+}

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Open the attended camera alignment panel on the Pi's local monitor.
+set -eo pipefail
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+source "$repo/config/robot/ros-env.bash"
+systemctl --user start skala-sensor@camera.service
+exec flock -n -F "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/skala-camera-alignment.lock" \
+    /usr/bin/python3 "$repo/software/talos/camera_alignment.py" "$@"

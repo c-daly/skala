@@ -1,0 +1,32 @@
+{
+  "observed": "2026-12-12T19:46:41.821786-05:00",
+  "arecord_list": {
+    "exit": 0,
+    "stdout": "**** List of CAPTURE Hardware Devices ****",
+    "stderr": ""
+  },
+  "alsa_cards": "0 [vc4hdmi0       ]: vc4-hdmi - vc4-hdmi-0\n                      vc4-hdmi-0\n 1 [vc4hdmi1       ]: vc4-hdmi - vc4-hdmi-1\n                      vc4-hdmi-1",
+  "device_tree": "/sys/firmware/devicetree/base/axi/pcie@120000/rp1/i2c@74000/wm8960",
+  "driver_bound": false,
+  "production_capture": {
+    "exit": 1,
+    "stdout": "",
+    "stderr": "ALSA lib confmisc.c:165:(snd_config_get_card) Cannot get card index for wm8960soundcard\narecord: main:834: audio open error: No such device"
+  },
+  "kernel": {
+    "exit": 0,
+    "stdout": "2026-12-05T18:36:44-05:00 Turtlebot3 kernel: platform soc:sound: deferred probe pending: asoc-simple-card: parse error\n2026-12-02T23:43:51-05:00 Turtlebot3 kernel: wm8960: probe of 1-001a failed with error -121\n2026-12-02T23:43:51-05:00 Turtlebot3 kernel: wm8960 1-001a: Failed to issue reset",
+    "stderr": ""
+  },
+  "followup": {
+    "at": "2026-12-12T19:50:20.999364-05:00",
+    "operator": "HAT is fitted",
+    "bus": 1,
+    "addr": "0x1a",
+    "targeted_probe": "SMBus quick command at single address yielded 1a",
+    "codec_dt": "axi/pcie@120000/rp1/i2c@74000/wm8960",
+    "cpu_dai_dt": "axi/pcie@120000/rp1/i2s@a0000 (okay)",
+    "root_reprobe": "operator sudo required",
+    "bound_now": false
+  }
+}

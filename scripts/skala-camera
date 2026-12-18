@@ -6,9 +6,12 @@ source /opt/ros/jazzy/setup.bash
 model=$(tr -d '\0' </proc/device-tree/model)
 case "$model" in
   'Raspberry Pi 5 '* )
-    camera_prefix=/opt/ros/jazzy
+    camera_prefix="$HOME/.local/share/skala-libcamera-pi5"
     if [[ ! -f "$camera_prefix/lib/libcamera/ipa/ipa_rpi_pisp.so" ]]; then
-      echo 'Pi 5 requires the PiSP IPA supplied by ros-jazzy-libcamera.' >&2
+      camera_prefix=/opt/ros/jazzy
+    fi
+    if [[ ! -f "$camera_prefix/lib/libcamera/ipa/ipa_rpi_pisp.so" ]]; then
+      echo 'Pi 5 requires a libcamera build with the PiSP IPA.' >&2
       exit 1
     fi
     ;;

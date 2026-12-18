@@ -452,7 +452,7 @@ flowchart TD
 | Gate | Needed first | Facts already sourced for it |
 | --- | --- | --- |
 | G2 controller and stop | Replacement harness pinout, reviewed OpenRB firmware and independent hardware cutoff | Follow the motor-disconnected load test below. Retain the schematic revision, firmware hash, scope traces and latencies. |
-| G3 motor identity | G2 passed; a verified read-only path to the motor bus | Use the [XL430 control table](https://emanual.robotis.com/docs/en/dxl/x/xl430-w250/). Candidate TurtleBot3 settings are left ID 1, right ID 2, 1 Mbps; read the actual values before changing them. Motor access is discussed below |
+| G3 motor identity | G2 passed; a verified read-only path to the motor bus | Use the [XL430 control table](https://emanual.robotis.com/docs/en/dxl/x/xl430-w250/). The prototype uses left ID 2 and right ID 1 at 57,600 baud. Chassis-forward commands are positive on the left and negative on the right. The [bench handoff](../../HANDOFF.md#opencr-and-motors--2026-12-05) records the raised-track run and stop. Read the values before changing them. Motor access is discussed below |
 | G4 fault tests | G2 and single-track G3 passed on the replacement hardware | Repeat stop, controller reset, lost host commands and USB loss with both tracks raised. Test DYNAMIXEL bus loss separately. Record stopping times, rail voltage and whether either track restarts before explicit rearm. |
 | G5–G7 | G4 passed; H04–H06 and H09/H10 progress | — |
 | Head servo centring | H03 servo/horn match; a PWM source before head firmware exists | — |

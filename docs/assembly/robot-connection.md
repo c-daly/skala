@@ -10,6 +10,140 @@ Updated 2026-11-28. Run native ROS 2 Jazzy and a Foxglove bridge on the Raspberr
 
 **Live Pi telemetry was checked on 2026-11-28:** passwordless Windows SSH, the Foxglove tunnel, camera images, LiDAR scans, camera calibration and diagnostics messages. The [connection receipt](../../config/robot/validation-2026-11-28.json) records the observed configuration and limits. Physical OpenCR control, workstation-to-Pi DDS, hardware recording and reboot persistence remain separate checks. For a new installation, the diagnostic publisher below can establish transport before sensors are available.
 
+## Live Pi 5 sensors
+
+Start the current four-sensor session on the Pi. Each publisher runs under its own user service. A driver can restart while the other three keep publishing. The target also starts the local Foxglove bridge.
+
+```bash
+systemctl --user start skala-sensors.target
+systemctl --user list-units 'skala-sensor*'
+```
+
+On the operator PC, connect Foxglove Desktop to **`ws://localhost:18767`** with the [SSH tunnel](#4-open-the-tunnel-from-windows) open. The [robot layout](../../config/robot/foxglove-skala-robot.json) has camera, scan, IMU and microphone panels. Code running on the Pi can subscribe directly after `source ~/skala/config/robot/ros-env.bash`. Use ROS sensor-data QoS for the IMU, audio and scan streams.
+
+| Hardware | Live ROS topics |
+| --- | --- |
+| Camera Module 3 on CAM0 | `/camera/image_raw/compressed` (JPEG), `/camera/camera_info` (calibrated), `/camera/image_raw` (raw ROS image available to subscribers) |
+| RPLIDAR A1 | `/scan` (range in metres in the `laser` frame) |
+| WM8960 stereo microphones | `/audio/raw` (16 kHz stereo PCM), `/audio/metrics` (channel levels and clipping) |
+| BNO085 at `0x4a` | `/imu/data` (angular velocity in rad/s and acceleration including gravity in m/s²), `/imu/linear_accel_mps2` (gravity removed), `/imu/magnetic_field` (tesla), `/diagnostics` (per-report calibration confidence) |
+
+IMU messages use the sensor's `imu_link` frame. Their time is estimated from Pi receipt time and the sensor's report offsets. Consumers should check `orientation_covariance[0]` before using the quaternion. A value of `-1` means orientation is unavailable for pose estimation. The PCA9685 camera servo controller shares the bus at `0x40`. The stationary publishers run independently of servo and drive power.
+
+The December 13 hand tilts put sensor +X toward the left track, +Y toward
+the rear and +Z up. This suggests about +90° yaw of `imu_link` in
+`base_link`. The precise rotation and translation still need measurement
+before publishing the mounting transform.
+
+To stop the four streams, run `systemctl --user stop skala-sensors.target`. To restart one stream, use, for example, `systemctl --user restart skala-sensor@lidar`. Logs are available with `journalctl --user -u skala-sensor@imu -f`. Starting the target leaves the session running after SSH disconnect. On this Pi the bridge starts at boot and the sensor session starts on demand.
+
+### Calibrate the mounted BNO085
+
+Run this on the Pi from the repository root in Bash. The calibration tool takes
+exclusive access to the IMU. The LiDAR, track motors and camera servos can
+stay off. Support the chassis by hand, protect the camera and keep the power
+cord slack. Work away from magnets, steel furniture and large power supplies.
+
+```bash
+systemctl --user stop skala-sensor@imu.service
+source config/robot/ros-env.bash
+PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}/usr/lib/python3/dist-packages" \
+  "$HOME/.local/share/skala/bno085-venv/bin/python" -u scripts/calibrate-bno085.py
+```
+
+The monitor uses the [CEVA calibration procedure](https://www.ceva-ip.com/wp-content/uploads/2019/09/BNO080-BNO085-Sesnor-Calibration-Procedure.pdf).
+It checks the sensor's dynamic calibration flags, enables the game rotation
+vector and requests magnetic field reports at 50 Hz. It prints progress every
+15 seconds and recognizes distinct steady poses. The hold count is a local
+aid. The IMU reports its own confidence separately.
+
+1. Start on both tracks. Hold four to six distinct orientations for a few
+   seconds each. Lift the nose, tail, left and right sides in turn as
+   clearance allows. Avoid putting the weight of the robot on the camera.
+2. Rest on both tracks for at least three seconds for gyro zero-rate correction.
+3. To improve magnetic coverage, turn the robot smoothly about each axis and
+   back, aiming for half-turns over about two seconds where practical.
+   Never strain a cable to complete a turn.
+4. Enter `poses` or `status`. When the robot is still and accelerometer and
+   magnetic field confidence stay at 2 or 3, enter `save` once and check for
+   the device's acknowledgment. This saves dynamic calibration data on the IMU.
+   It leaves the robot's mounting transform untouched.
+5. Enter `quit`, then run `systemctl --user start skala-sensor@imu.service`.
+   Check the fresh `/diagnostics` and `/imu/data` reports after restart.
+
+**December 13, 2026 bench result.** The Pi ran from its AC supply, with the
+LiDAR disconnected and drive and servo power off. The final supported roll
+through inverted brought magnetic field and orientation confidence to high.
+The IMU acknowledged Save DCD Now. Following a sensor soft reset, orientation
+returned to high, gravity-compensated acceleration was high and acceleration
+and magnetic field were medium. The gyro status stayed at 0 (unreliable).
+At rest over 16 seconds, the magnitude of the average angular velocity was
+0.00013 rad/s and the magnitude of average gravity-compensated acceleration
+was 0.0053 m/s². These observations leave the gyro status unchanged.
+Check heading again with the final batteries and motors powered before using
+the compass for navigation.
+
+### Align the camera on the Pi monitor
+
+The assembled head holds the Camera Module 3 upside down. For the Pi 5 CAM0 mount, `skala-robot-sensors` requests a 180° rotation from the camera driver. Raw images, JPEGs, Foxglove and the alignment window share that orientation. Leave any display rotation at zero. The driver loads the matching [800 × 600 calibration](../../config/robot/camera-180/) by camera name. It was derived from the original monocular calibration by rotating the principal point in both matrices and negating both tangential distortion terms. The original file in `~/.ros/camera_info` is unchanged. If the module is physically turned upright, remove the rotation and its calibration override together.
+
+Run `~/skala/scripts/skala-camera-align` on the Pi desktop with servo power off. The window starts locked. Secure the base, leave slack in the ribbon and place a fixed mark straight ahead at lens height. The crosshair marks the image center. Click the target in the video to measure its distance from the crosshair in camera pixels. Clicking works while locked and never moves the head. Click again after a move to update the reading. Final chassis alignment requires the head to be mounted on the robot.
+
+1. With hands clear and the cutoff within reach, turn on the 5 V servo supply. Click **Enable adjustments** and then **Apply** under **Pan** (channel 0). Each test briefly drives one axis and then switches off its pulses.
+2. Watch the mark while adjusting by one or four ticks at a time. Repeat for **Tilt** (channel 1). On the current upright feed, **Pan −** moves the mark left and **Pan +** moves it right. **Tilt −** moves the mark up and **Tilt +** moves it down. The lens turns in the opposite direction. Press **Esc** to stop and lock. Cut servo power immediately if the mechanism binds.
+3. Click **Save both centers** to store the tested offsets in `~/.config/skala/camera-servos.json`. Turn off servo power when finished. Opening the window loads the saved values without moving the head.
+
+If the window locks, **Enable adjustments** and **Apply** the displayed setting in each row you want to adjust. The window keeps the offsets in memory. **Save both centers** becomes available after both rows have been tested since unlocking. The display counts ticks relative to the saved centers. Hover over a row label for the offset from the servo midpoint. To reopen with known, unsaved values, use `scripts/skala-camera-align --resume-ticks PAN TILT` with the last tested signed offsets from `journalctl --user -u skala-camera-align`. The window starts locked.
+
+Pan accepts offsets from −30 to +30 ticks. Tilt accepts −96 to +30 ticks. Below −30, tilt changes one tick at a time. These are software bounds for aligning this head. Actual clearance depends on the cradle and ribbon. Stop at the first sign of interference. The saved offsets describe commanded positions, and the servos have no position feedback.
+
+For a mechanical tilt zero, look from the side and compare the flat camera board with a vertical edge on a level bench. Keep the reference clear of the moving cradle. The stored tilt offset gives the commanded position for level. In the servo tool, `recall tilt` uses this saved zero and `center tilt` uses the untrimmed servo midpoint.
+
+On 2026-12-13 the operator confirmed the camera was level on the bench after removing servo power. This head's saved offsets were pan +28 and tilt −96, or 335 and 211 PWM counts respectively, at prescale 121. Level is at the alignment window's lower tilt limit. Chassis alignment remains unverified. Recheck the offsets after refitting a horn or changing the mount.
+
+#### Travel below the saved bench level
+
+On the same day, an attended test stepped tilt from 211 to 205 counts and back. The scene moved up 44.2 pixels and sideways 0.6 pixels on the live 800 × 600 image. The calibrated vertical focal length of 1172.9 pixels gives an estimated 2.2° of downward motion from the starting view. The head moved freely. Testing ended at 205 counts without seeking a hard stop. The physical limit is unknown.
+
+On reversal the first three steps moved the scene by only 0.5 pixels in total. At 211 counts the operator saw a level head, though the image remained 32 pixels above its starting position. Treat the result as a measure of motion in one direction. Position after a reversal needs a separate repeatability check before using commanded angles for geometry.
+
+With the camera running, source `config/robot/ros-env.bash` in Bash and run `/usr/bin/python3 scripts/check-camera-tilt.py` for a read-only check. The optional `--run` test is specific to the 211-count bench level. Keep the panel locked and use a stationary, textured scene. Only run it while watching the secured head with adequate clearance, ribbon slack and the 5 V cutoff in reach. Cut power immediately on binding or sustained buzzing. The test disables pulses between steps. If tracking fails it stops in place. Check the head before resuming. It stores no images and leaves the saved trim and normal limits unchanged.
+
+### Install the sensor session on a replacement Pi
+
+With native Jazzy, the PiSP camera stack, sllidar ROS overlay, WM8960 ALSA driver and Foxglove bridge set up, create the sensor Python environment once. The current driver reads SH-2 packets with the tested Adafruit library version. The robot account needs the `i2c`, `audio`, `video` and `dialout` device groups.
+
+```bash
+cd ~/skala
+v="$HOME/.local/share/skala/bno085-venv"
+python3 -m venv "$v"
+"$v/bin/pip" install adafruit-circuitpython-bno08x==1.3.4 adafruit-extended-bus==1.0.2
+systemctl --user link "$PWD/config/robot/skala-sensor@.service" "$PWD/config/robot/skala-sensors.target"
+systemctl --user daemon-reload
+```
+
+The current OpenRB robot has one CP2102 LiDAR adapter. Its verified by-ID path goes on one line in `~/.config/skala/lidar-port`. `LIDAR_PORT` can override it. On older two-CP2102 installations, use the verified by-path link for the scanner. The launcher falls back to serial discovery when neither setting is present.
+
+```bash
+mkdir -p ~/.config/skala
+echo '/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0' > ~/.config/skala/lidar-port
+systemctl --user start skala-sensors.target
+```
+
+### Verify the Foxglove data path
+
+The [WebSocket check](../../scripts/check-foxglove-sensors.py) subscribes through the same bridge as Foxglove Desktop, deserializes the ROS messages and checks that sensor timestamps advance. It prints a summary and can save measurements with `--output`. Camera frames and microphone samples are decoded in memory. [Live four-sensor check](../../config/robot/validation-2026-12-13.json)
+
+On the commissioned Pi, run the following from the checkout using Bash. For a new checker environment, create a Python venv with `--system-site-packages` and install `websocket-client` and `Pillow`. The package-path exports below are for this Pi's user-installed Foxglove messages.
+
+```bash
+source config/robot/ros-env.bash
+p="$HOME/.local/share/skala/foxglove-packages/opt/ros/jazzy"
+export LD_LIBRARY_PATH="$p/lib:${LD_LIBRARY_PATH:-}"
+export PYTHONPATH="$p/lib/python3.12/site-packages:${PYTHONPATH:-}"
+~/.local/share/skala/foxglove-check-venv/bin/python scripts/check-foxglove-sensors.py --seconds 10
+```
+
 ## Connection at a glance
 
 ```mermaid
@@ -32,7 +166,7 @@ flowchart LR
 | ROS discovery | Local to the Pi | Local to the container |
 | Clock | Real sensor/ROS timestamps; `use_sim_time=false` | `/clock`; simulation time |
 | Foxglove address on Windows | **`ws://localhost:18767`**, while the SSH tunnel runs | `ws://localhost:18766` |
-| Commands through the bridge | Viewing only; publishing, services and parameter access disabled | Simulator controls and recording services enabled |
+| Commands through the bridge | Robot telemetry plus the two allowlisted drive command topics | Simulator controls and recording services enabled |
 
 The different domains are a chosen separation, not an observed Pi setting. All robot publishers, the bridge and robot-side ROS inspection terminals must use the same environment. Windows Foxglove does not participate in DDS and has no ROS domain to match. [ROS discovery settings](https://github.com/ros2/ros2_documentation/blob/jazzy/source/Tutorials/Advanced/Improved-Dynamic-Discovery.rst)
 
@@ -105,7 +239,7 @@ dpkg-query -W ros-jazzy-foxglove-bridge
 bash scripts/skala-robot-bridge
 ```
 
-Leave this terminal running. The [robot bridge profile](../../config/robot/foxglove.yaml) binds **only to the Pi's loopback address, port 8765**. It forwards visible topic data and the connection graph, with no command publication, service calls, parameter access or asset retrieval. It does not start drivers, upload recordings, register a cloud device or arm motors. The Foxglove desktop activation code is not a device token and is not used here.
+Leave this terminal running. The [robot bridge profile](../../config/robot/foxglove.yaml) binds **only to the Pi's loopback address, port 8765**. It forwards visible topic data and the connection graph. Client publication is restricted to `/skala/cmd_vel` and `/skala/drive/arm`. It does not start drivers, upload recordings, register a cloud device or arm motors. The Foxglove desktop activation code is not a device token and is not used here.
 
 **Pi terminal B:**
 
@@ -183,7 +317,7 @@ ws://localhost:18767
 
 In **Topics**, find `/skala/connection_check` and add it to a **Raw Messages** panel. The diagnostic text should arrive repeatedly with advancing receive times. Stop the Pi's test publisher with Ctrl+C and confirm that new messages stop. This checks Pi ROS → bridge → SSH → Windows Foxglove without requiring assembled sensors.
 
-Import the supplied [Skala robot layout](../../config/robot/foxglove-skala-robot.json) from Foxglove's layout menu. Its **Robot sensors** tab displays `/scan` in the observed `laser` frame and `/camera/image_raw/compressed` with `/camera/camera_info`. **Robot diagnostics** contains `/diagnostics`, Pi resources and ROS logs. Adjust those paths and frames if a later driver configuration changes them. This layout has no simulator ground-truth series or recording/control buttons. Keep the **Skala simulation** layout and its 18766 connection separate.
+Import the supplied [Skala robot layout](../../config/robot/foxglove-skala-robot.json) from Foxglove's layout menu. Its **Robot sensors** tab displays `/scan` in the observed `laser` frame and `/camera/image_raw/compressed` with `/camera/camera_info`. **Robot diagnostics** contains `/diagnostics`, Pi resources and ROS logs. Adjust those paths and frames if a later driver configuration changes them. The Drive tab is intended for sessions with a separately commissioned and started drive service. Keep the **Skala simulation** layout and its 18766 connection separate.
 
 | Panel | Select from the robot's observed topics |
 | --- | --- |
@@ -201,7 +335,7 @@ A topic name is not proof of a working stream. Check that values update and corr
 
 Start each driver in a Pi shell that has sourced `config/robot/ros-env.bash`. Existing background services must be restarted with the same domain and discovery settings; sourcing a file in another terminal does not change a running node. Use real time for hardware nodes, with `use_sim_time=false` where that parameter is declared.
 
-On the bench Pi, `bash scripts/skala-robot-sensors` starts the qualified LiDAR and camera together on the robot domain. Add `--audio` to include live microphone capture. Ctrl+C stops the session. `LIDAR_PORT` can override the bench Pi's persistent LiDAR USB path.
+The foreground alternative to the user services is `bash scripts/skala-robot-sensors --all`. With no arguments it runs camera and LiDAR, and `--audio` adds microphones to that pair. Ctrl+C ends the foreground session. On the earlier OpenCR configuration, both CP2102 adapters reported serial number `0001`. The following paths applied to that installation. The LiDAR uses `/dev/serial/by-path/platform-xhci-hcd.0-usb-0:2:1.0-port0` and the OpenCR uses `/dev/serial/by-path/platform-xhci-hcd.1-usb-0:2:1.0-port0`. If they move, verify the new paths before overriding `LIDAR_PORT` or passing `--port` to the OpenCR client.
 
 | Device | Bring-up route and current boundary |
 | --- | --- |

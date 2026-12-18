@@ -22,6 +22,7 @@ REGISTERS = (
     ("torque_enable", 64, 1),
     ("hardware_error_status", 70, 1),
     ("bus_watchdog_20ms", 98, 1),
+    ("present_position_counts", 132, 4),
     ("present_voltage_decivolts", 144, 2),
     ("present_temperature_c", 146, 1),
 )
@@ -42,7 +43,7 @@ def read_motor(port, packet, motor_id):
         raise RuntimeError(f"Expected XL430 model {XL430_MODEL}; device {motor_id} returned {model}")
 
     inventory = {"model_number": model}
-    readers = {1: packet.read1ByteTxRx, 2: packet.read2ByteTxRx}
+    readers = {1: packet.read1ByteTxRx, 2: packet.read2ByteTxRx, 4: packet.read4ByteTxRx}
     for name, address, width in REGISTERS:
         value, result, error = readers[width](port, motor_id, address)
         alert |= check_response(packet, name, result, error)
@@ -50,6 +51,8 @@ def read_motor(port, packet, motor_id):
     # The watchdog register uses signed storage. -1 is its error state.
     if inventory["bus_watchdog_20ms"] == 255:
         inventory["bus_watchdog_20ms"] = -1
+    if inventory["present_position_counts"] >= 2**31:
+        inventory["present_position_counts"] -= 2**32
     if inventory["firmware_version"] >= 45:
         startup, result, error = packet.read1ByteTxRx(port, motor_id, 60)
         alert |= check_response(packet, "startup_configuration", result, error)

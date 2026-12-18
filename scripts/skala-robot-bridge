@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Native Pi telemetry only. Device drivers have their own commissioning steps.
+# Local bridge for robot telemetry and the two operator command topics.
 set -e
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 source "$repo/config/robot/ros-env.bash"

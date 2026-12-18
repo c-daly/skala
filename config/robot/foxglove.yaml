@@ -7,8 +7,8 @@ foxglove_bridge:
     num_threads: 2
     max_qos_depth: 10
     topic_whitelist: ["^/.*"]
-    capabilities: [connectionGraph]
-    client_topic_whitelist: ["^$"]
+    capabilities: [connectionGraph, clientPublish]
+    client_topic_whitelist: ["^/skala/cmd_vel$", "^/skala/drive/arm$"]
     service_whitelist: ["^$"]
     param_whitelist: ["^$"]
     asset_uri_allowlist: ["^$"]

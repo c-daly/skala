@@ -1,0 +1,12 @@
+[Unit]
+Description=Skala %i sensor publisher
+PartOf=skala-sensors.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=/bin/bash %h/skala/scripts/skala-robot-sensors --only %i
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=10

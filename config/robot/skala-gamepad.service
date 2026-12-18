@@ -1,0 +1,11 @@
+[Unit]
+Description=Skala local DualShock 4 track controls through OpenRB-150
+
+[Service]
+Type=simple
+ExecStart=/bin/bash %h/skala/scripts/skala-robot-telemetry --openrb-gamepad
+KillSignal=SIGINT
+TimeoutStopSec=5
+
+[Install]
+WantedBy=default.target

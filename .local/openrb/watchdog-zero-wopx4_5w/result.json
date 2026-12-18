@@ -1,0 +1,8 @@
+{
+  "device": "/dev/serial/by-id/usb-ROBOTIS_OpenRB-150_1F05925750323952582E3120FF052A40-if00",
+  "test_id": 1,
+  "watchdog_ms": 200,
+  "before": {},
+  "after": {},
+  "failure": "[Errno 2] could not open port /dev/serial/by-id/usb-ROBOTIS_OpenRB-150_1F05925750323952582E3120FF052A40-if00: [Errno 2] No such file or directory: '/dev/serial/by-id/usb-ROBOTIS_OpenRB-150_1F05925750323952582E3120FF052A40-if00'"
+}

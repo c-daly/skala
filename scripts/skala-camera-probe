@@ -1,0 +1,38 @@
+#!/bin/bash
+# Retry only the Camera Module 3 on Skala's Pi 5 CAM0. No streaming or reboot.
+set -euo pipefail
+
+case ${1:-} in
+  ''|--status) ;;
+  *) echo "Usage: $0 [--status]" >&2; exit 2 ;;
+esac
+device=10-001a
+sensor=/sys/bus/i2c/devices/$device
+probe=/sys/bus/i2c/drivers_probe
+printf 'Checking CAM0 on %s\n' "$(hostname)"
+if [[ ! -r $sensor/name || $(<"$sensor/name") != imx708 ||
+      $(readlink -f "$sensor/of_node") != */i2c@88000/imx708@1a ]]; then
+    echo 'No IMX708 configured on the expected CAM0 path. Skipping retry.' >&2
+    exit 2
+fi
+bound() {
+    [[ $sensor/driver -ef /sys/bus/i2c/drivers/imx708 ]]
+}
+if bound; then
+    echo 'CAM0 is already bound to the IMX708 driver.'
+    exit 0
+fi
+if [[ -L $sensor/driver || ! -e $probe || ! -d /sys/bus/i2c/drivers/imx708 ]]; then
+    echo 'Camera driver or probe path is unavailable. Skipping retry.' >&2
+    exit 2
+fi
+echo 'CAM0 is configured but the IMX708 driver is unbound.'
+if [[ ${1:-} == --status ]]; then exit 1; fi
+echo 'Retrying camera detection once. Only the kernel probe needs sudo.'
+printf '%s\n' "$device" | /usr/bin/sudo /usr/bin/tee "$probe" >/dev/null
+if bound; then
+    echo 'CAM0 responded and the IMX708 driver is bound.'
+else
+    echo 'CAM0 is still unbound after the retry.' >&2
+    exit 1
+fi

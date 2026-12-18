@@ -1,0 +1,33 @@
+{
+  "source": "ROS /audio/raw and /audio/metrics, production WM8960 publisher",
+  "blocks": 250,
+  "frames": 80000,
+  "audio_seconds": 5.0,
+  "metrics_messages": 24,
+  "formats": [
+    "pcm-s16"
+  ],
+  "channels": [
+    2
+  ],
+  "rates": [
+    16000
+  ],
+  "source_timestamp_discontinuities": 0,
+  "rms_dbfs": [
+    -13.5,
+    -12.94
+  ],
+  "peak_counts": [
+    32742,
+    32742
+  ],
+  "clipped_samples": [
+    0,
+    0
+  ],
+  "identical_channels_fraction": 0.0861,
+  "wall_seconds_observing": 4.98,
+  "publisher_stderr_tail": "",
+  "alsa_capture_status_after": "closed"
+}

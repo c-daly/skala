@@ -7,6 +7,8 @@
 // Raw counts deliberately avoid implying calibration or attitude accuracy.
 class ImuDiagnostic {
  public:
+  bool initialized() const { return ready_; }
+
   void report() {
     if (!attempted_) {
       attempted_ = true;

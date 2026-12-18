@@ -1,0 +1,201 @@
+{
+  "before": {
+    "1": {
+      "model_number": 1060,
+      "firmware_version": 48,
+      "id": 1,
+      "baud_rate_code": 1,
+      "drive_mode": 0,
+      "operating_mode": 1,
+      "protocol_type": 2,
+      "temperature_limit_c": 72,
+      "max_voltage_limit_decivolts": 140,
+      "min_voltage_limit_decivolts": 60,
+      "torque_enable": 0,
+      "hardware_error_status": 0,
+      "bus_watchdog_20ms": 0,
+      "present_position_counts": 2081,
+      "present_voltage_decivolts": 109,
+      "present_temperature_c": 30,
+      "startup_configuration": 0,
+      "startup_torque_on": false,
+      "startup_ram_restore": false,
+      "torque_on_goal_update": false,
+      "status_alert": false,
+      "secondary": 255,
+      "goal": 0,
+      "profile_accel": 0,
+      "profile_velocity": 0,
+      "velocity": 0
+    },
+    "2": {
+      "model_number": 1060,
+      "firmware_version": 48,
+      "id": 2,
+      "baud_rate_code": 1,
+      "drive_mode": 0,
+      "operating_mode": 1,
+      "protocol_type": 2,
+      "temperature_limit_c": 72,
+      "max_voltage_limit_decivolts": 140,
+      "min_voltage_limit_decivolts": 60,
+      "torque_enable": 0,
+      "hardware_error_status": 0,
+      "bus_watchdog_20ms": 0,
+      "present_position_counts": 3254,
+      "present_voltage_decivolts": 109,
+      "present_temperature_c": 29,
+      "startup_configuration": 0,
+      "startup_torque_on": false,
+      "startup_ram_restore": false,
+      "torque_on_goal_update": false,
+      "status_alert": false,
+      "secondary": 255,
+      "goal": 0,
+      "profile_accel": 0,
+      "profile_velocity": 0,
+      "velocity": 0
+    }
+  },
+  "after": {
+    "1": {
+      "model_number": 1060,
+      "firmware_version": 48,
+      "id": 1,
+      "baud_rate_code": 1,
+      "drive_mode": 0,
+      "operating_mode": 1,
+      "protocol_type": 2,
+      "temperature_limit_c": 72,
+      "max_voltage_limit_decivolts": 140,
+      "min_voltage_limit_decivolts": 60,
+      "torque_enable": 0,
+      "hardware_error_status": 0,
+      "bus_watchdog_20ms": 0,
+      "present_position_counts": 1989,
+      "present_voltage_decivolts": 109,
+      "present_temperature_c": 31,
+      "startup_configuration": 0,
+      "startup_torque_on": false,
+      "startup_ram_restore": false,
+      "torque_on_goal_update": false,
+      "status_alert": false,
+      "secondary": 255,
+      "goal": 0,
+      "profile_accel": 0,
+      "profile_velocity": 0,
+      "velocity": 0
+    },
+    "2": {
+      "model_number": 1060,
+      "firmware_version": 48,
+      "id": 2,
+      "baud_rate_code": 1,
+      "drive_mode": 0,
+      "operating_mode": 1,
+      "protocol_type": 2,
+      "temperature_limit_c": 72,
+      "max_voltage_limit_decivolts": 140,
+      "min_voltage_limit_decivolts": 60,
+      "torque_enable": 0,
+      "hardware_error_status": 0,
+      "bus_watchdog_20ms": 0,
+      "present_position_counts": 3254,
+      "present_voltage_decivolts": 109,
+      "present_temperature_c": 29,
+      "startup_configuration": 0,
+      "startup_torque_on": false,
+      "startup_ram_restore": false,
+      "torque_on_goal_update": false,
+      "status_alert": false,
+      "secondary": 255,
+      "goal": 0,
+      "profile_accel": 0,
+      "profile_velocity": 0,
+      "velocity": 0
+    }
+  },
+  "timeout_ms": 200,
+  "device": "/dev/serial/by-id/usb-ROBOTIS_OpenRB-150_1F05925750323952582E3120FF052A40-if00",
+  "motion_start_counts": 2081,
+  "goal_raw_signed": -9,
+  "samples": [
+    [
+      0.064,
+      0,
+      2081
+    ],
+    [
+      0.128,
+      0,
+      2081
+    ],
+    [
+      0.192,
+      0,
+      2081
+    ],
+    [
+      0.256,
+      0,
+      2080
+    ],
+    [
+      0.32,
+      -2,
+      2077
+    ],
+    [
+      0.384,
+      -9,
+      2067
+    ],
+    [
+      0.448,
+      -10,
+      2057
+    ],
+    [
+      0.512,
+      -6,
+      2051
+    ],
+    [
+      0.576,
+      -6,
+      2045
+    ],
+    [
+      0.642,
+      -6,
+      2039
+    ],
+    [
+      0.707,
+      -5,
+      2032
+    ],
+    [
+      0.772,
+      -10,
+      2021
+    ],
+    [
+      0.836,
+      -13,
+      2007
+    ],
+    [
+      0.9,
+      -9,
+      1999
+    ],
+    [
+      0.964,
+      -3,
+      1995
+    ]
+  ],
+  "zero_command_s": 1.0001126389997808,
+  "passed": true
+}

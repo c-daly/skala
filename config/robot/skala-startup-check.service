@@ -1,0 +1,9 @@
+[Unit]
+Description=Check Skala's local OpenCR connection
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash %h/skala/scripts/skala-robot-check
+
+[Install]
+WantedBy=default.target

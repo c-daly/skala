@@ -1,0 +1,32 @@
+{
+  "window_seconds": 10,
+  "summary": {
+    "audio": {
+      "messages": 500,
+      "valid": 500,
+      "rate_hz": 50.0,
+      "max_stamp_gap_s": 0.02
+    },
+    "camera": {
+      "messages": 300,
+      "valid": 300,
+      "rate_hz": 30.01,
+      "max_stamp_gap_s": 0.033
+    },
+    "scan": {
+      "messages": 70,
+      "valid": 70,
+      "rate_hz": 6.94,
+      "max_stamp_gap_s": 0.149
+    }
+  },
+  "audio_windows": 50,
+  "median_stereo_rms_dbfs": [
+    -15.3,
+    -14.6
+  ],
+  "max_stereo_clipped_fraction": [
+    0.0,
+    0.0
+  ]
+}

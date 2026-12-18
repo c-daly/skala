@@ -1,0 +1,169 @@
+{
+  "utc": "2026-12-13T06:12:46.926867+00:00",
+  "url": "ws://127.0.0.1:8765",
+  "protocol": "foxglove.sdk.v1",
+  "window_seconds": 10,
+  "topics": {
+    "/camera/image_raw/compressed": {
+      "schema": "sensor_msgs/msg/CompressedImage",
+      "advertised": true,
+      "messages": 299,
+      "valid": 299,
+      "nonadvancing_stamps": 0,
+      "max_stamp_gap_s": 0.033334167,
+      "decoded_image_dimensions": [
+        800,
+        600
+      ],
+      "first_stamp_ns": 1797142356946422095,
+      "last_stamp_ns": 1797142366875191614,
+      "latest": {
+        "frame_id": "camera",
+        "format": "jpg",
+        "jpeg_bytes": 121466
+      },
+      "last_arrival_s": 9.969,
+      "source_rate_hz": 30.01,
+      "passed": true
+    },
+    "/camera/camera_info": {
+      "schema": "sensor_msgs/msg/CameraInfo",
+      "advertised": true,
+      "messages": 300,
+      "valid": 300,
+      "nonadvancing_stamps": 0,
+      "max_stamp_gap_s": 0.033334167,
+      "first_stamp_ns": 1797142356946422095,
+      "last_stamp_ns": 1797142366908509502,
+      "latest": {
+        "frame_id": "camera",
+        "width": 800,
+        "height": 600,
+        "calibrated": true
+      },
+      "last_arrival_s": 10.0,
+      "source_rate_hz": 30.01,
+      "passed": true
+    },
+    "/scan": {
+      "schema": "sensor_msgs/msg/LaserScan",
+      "advertised": true,
+      "messages": 67,
+      "valid": 67,
+      "nonadvancing_stamps": 0,
+      "max_stamp_gap_s": 0.159844889,
+      "first_stamp_ns": 1797142356852565738,
+      "last_stamp_ns": 1797142366641579017,
+      "latest": {
+        "frame_id": "laser",
+        "rays": 1080,
+        "in_range_returns": 631
+      },
+      "last_arrival_s": 9.864,
+      "source_rate_hz": 6.74,
+      "passed": true
+    },
+    "/audio/raw": {
+      "schema": "foxglove_msgs/msg/RawAudio",
+      "advertised": true,
+      "messages": 499,
+      "valid": 499,
+      "nonadvancing_stamps": 0,
+      "max_stamp_gap_s": 0.02,
+      "first_stamp_ns": 1797142356928749881,
+      "last_stamp_ns": 1797142366888749881,
+      "latest": {
+        "sample_rate_hz": 16000,
+        "channels": 2,
+        "frames": 320,
+        "peak_abs_per_channel": [
+          491,
+          439
+        ]
+      },
+      "last_arrival_s": 9.989,
+      "source_rate_hz": 50.0,
+      "passed": true
+    },
+    "/imu/data": {
+      "schema": "sensor_msgs/msg/Imu",
+      "advertised": true,
+      "messages": 199,
+      "valid": 199,
+      "nonadvancing_stamps": 0,
+      "max_stamp_gap_s": 0.054782501,
+      "first_stamp_ns": 1797142356973389043,
+      "last_stamp_ns": 1797142366888127286,
+      "latest": {
+        "frame_id": "imu_link",
+        "angular_speed_rad_s": 0.0,
+        "accel_norm_m_s2": 9.925858882764095,
+        "orientation_available": false
+      },
+      "last_arrival_s": 9.966,
+      "source_rate_hz": 19.97,
+      "passed": true
+    },
+    "/imu/linear_accel_mps2": {
+      "schema": "geometry_msgs/msg/Vector3Stamped",
+      "advertised": true,
+      "messages": 199,
+      "valid": 199,
+      "nonadvancing_stamps": 0,
+      "max_stamp_gap_s": 0.055056216,
+      "first_stamp_ns": 1797142356984300777,
+      "last_stamp_ns": 1797142366896069829,
+      "latest": {
+        "frame_id": "imu_link",
+        "accel_norm_m_s2": 0.016105881350068987
+      },
+      "last_arrival_s": 9.974,
+      "source_rate_hz": 19.98,
+      "passed": true
+    },
+    "/imu/magnetic_field": {
+      "schema": "sensor_msgs/msg/MagneticField",
+      "advertised": true,
+      "messages": 200,
+      "valid": 200,
+      "nonadvancing_stamps": 0,
+      "max_stamp_gap_s": 0.055632997,
+      "first_stamp_ns": 1797142356931566101,
+      "last_stamp_ns": 1797142366894845415,
+      "latest": {
+        "frame_id": "imu_link",
+        "field_norm_tesla": 8.437254626061726e-05
+      },
+      "last_arrival_s": 9.978,
+      "source_rate_hz": 19.97,
+      "passed": true
+    },
+    "/diagnostics": {
+      "schema": "diagnostic_msgs/msg/DiagnosticArray",
+      "advertised": true,
+      "messages": 10,
+      "valid": 10,
+      "nonadvancing_stamps": 0,
+      "max_stamp_gap_s": 1.007776281,
+      "first_stamp_ns": 1797142357893401066,
+      "last_stamp_ns": 1797142366915663349,
+      "latest": {
+        "hardware_id": "i2c-1/0x4a",
+        "level": 1,
+        "status": "Streaming; calibration accuracy low or unreliable",
+        "values": {
+          "acceleration_accuracy": "medium",
+          "gyro_accuracy": "unreliable",
+          "orientation_accuracy": "unreliable",
+          "linear_acceleration_accuracy": "high",
+          "magnetic_field_accuracy": "unreliable",
+          "timestamp_reference": "host receipt with SH-2 report offsets"
+        }
+      },
+      "last_arrival_s": 9.991,
+      "source_rate_hz": 1.0,
+      "passed": true
+    }
+  },
+  "passed": true
+}

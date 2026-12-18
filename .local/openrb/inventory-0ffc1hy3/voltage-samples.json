@@ -1,0 +1,62 @@
+[
+  {
+    "sample": 1,
+    "id": 1,
+    "volts": 11.0,
+    "status_error": 0
+  },
+  {
+    "sample": 1,
+    "id": 2,
+    "volts": 11.0,
+    "status_error": 0
+  },
+  {
+    "sample": 2,
+    "id": 1,
+    "volts": 11.0,
+    "status_error": 0
+  },
+  {
+    "sample": 2,
+    "id": 2,
+    "volts": 11.0,
+    "status_error": 0
+  },
+  {
+    "sample": 3,
+    "id": 1,
+    "volts": 11.0,
+    "status_error": 0
+  },
+  {
+    "sample": 3,
+    "id": 2,
+    "volts": 11.0,
+    "status_error": 0
+  },
+  {
+    "sample": 4,
+    "id": 1,
+    "volts": 11.0,
+    "status_error": 0
+  },
+  {
+    "sample": 4,
+    "id": 2,
+    "volts": 11.0,
+    "status_error": 0
+  },
+  {
+    "sample": 5,
+    "id": 1,
+    "volts": 11.0,
+    "status_error": 0
+  },
+  {
+    "sample": 5,
+    "id": 2,
+    "volts": 11.0,
+    "status_error": 0
+  }
+]

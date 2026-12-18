@@ -1,0 +1,58 @@
+# Skala Pi 5 CAM0, assembled camera head, camera_ros orientation=180.
+# Derived from the 2026-12-03 monocular calibration at orientation=0.
+# K and P use (width-1-cx, height-1-cy). Both tangential terms change sign.
+image_width: 800
+image_height: 600
+camera_name: imx708__base_axi_pcie_120000_rp1_i2c_88000_imx708_1a_800x600
+camera_matrix:
+  rows: 3
+  cols: 3
+  data:
+  - 1181.065777671347
+  - 0.0
+  - 267.26865083904545
+  - 0.0
+  - 1172.9353092481579
+  - 286.49865274765295
+  - 0.0
+  - 0.0
+  - 1.0
+distortion_model: plumb_bob
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data:
+  - 0.060569834403352306
+  - -0.14953008108693916
+  - 0.0038572430231050923
+  - -0.00033165698327422875
+  - -0.1776706377773309
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data:
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+projection_matrix:
+  rows: 3
+  cols: 4
+  data:
+  - 1181.065777671347
+  - 0.0
+  - 267.26865083904545
+  - 0.0
+  - 0.0
+  - 1172.9353092481579
+  - 286.49865274765295
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  - 0.0

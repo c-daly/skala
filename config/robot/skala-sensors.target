@@ -1,0 +1,6 @@
+[Unit]
+Description=Skala live camera, LiDAR, stereo audio, and IMU
+Wants=skala-sensor@camera.service skala-sensor@lidar.service skala-sensor@audio.service skala-sensor@imu.service skala-foxglove.service
+
+[Install]
+WantedBy=default.target

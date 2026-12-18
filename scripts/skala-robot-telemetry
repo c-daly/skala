@@ -4,6 +4,16 @@ set -eo pipefail
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 source "$repo/config/robot/ros-env.bash"
 
-# The LiDAR CP2102 has the same USB ID and serial number as the OpenCR adapter.
-port=${OPENCR_PORT:-/dev/serial/by-path/platform-xhci-hcd.1-usb-0:2:1.0-port0}
-exec /usr/bin/python3 "$repo/software/talos/robot_telemetry.py" --port "$port"
+openrb_port=${OPENRB_PORT:-/dev/serial/by-id/usb-ROBOTIS_OpenRB-150_1F05925750323952582E3120FF052A40-if00}
+if [[ ${1:-} == --openrb-gamepad ]] ||
+   [[ ${1:-} == --gamepad && -z ${OPENCR_PORT:-} && ( -n ${OPENRB_PORT:-} || -c $openrb_port ) ]]; then
+  shift
+  sdk_src="$HOME/turtlebot3_ws/src/DynamixelSDK/python/src"
+  if [[ -d "$sdk_src/dynamixel_sdk" ]]; then
+    export PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$sdk_src"
+  fi
+  exec /usr/bin/python3 "$repo/software/talos/openrb_gamepad_node.py" --port "$openrb_port" "$@"
+fi
+
+port=${OPENCR_PORT:-$(/usr/bin/python3 "$repo/software/talos/robot_ports.py" opencr)}
+exec /usr/bin/python3 "$repo/software/talos/robot_telemetry.py" --port "$port" "$@"

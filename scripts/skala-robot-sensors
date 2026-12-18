@@ -1,40 +1,83 @@
 #!/usr/bin/env bash
-# Start the Pi's stationary sensor streams for an operator's viewing session.
+# Run one stationary hardware publisher or an attended group of publishers.
 set -eo pipefail
-
-case ${1:-} in
-  '') audio=false ;;
-  --audio) audio=true ;;
-  *) echo 'Usage: bash scripts/skala-robot-sensors [--audio]' >&2; exit 2 ;;
-esac
-if (( $# > 1 )); then
-  echo 'Usage: bash scripts/skala-robot-sensors [--audio]' >&2
-  exit 2
-fi
-
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-source "$repo/config/robot/ros-env.bash"
 
-lidar_port=${LIDAR_PORT:-/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0}
-if [[ ! -c $lidar_port || ! -x $HOME/.local/bin/skala-camera ]]; then
-  echo 'The Skala LiDAR USB device and skala-camera launcher must both be available.' >&2
-  exit 1
-fi
-if pgrep -x 'sllidar_node|camera_node' >/dev/null; then
-  echo 'A LiDAR or camera node is already running. Stop it before starting this session.' >&2
-  exit 1
+usage() {
+  echo 'Usage: skala-robot-sensors [--audio | --all | --only {camera|lidar|audio|imu}]' >&2
+  exit 2
+}
+
+if [[ ${1:-} == --only ]]; then
+  [[ $# == 2 ]] || usage
+  source "$repo/config/robot/ros-env.bash"
+  case $2 in
+    camera)
+      if pgrep -x camera_node >/dev/null; then
+        echo 'The camera node is already running.' >&2
+        exit 1
+      fi
+      camera="$HOME/.local/bin/skala-camera"
+      [[ -x $camera ]] || camera="$repo/scripts/skala-camera"
+      command=(/bin/bash "$camera")
+      # The assembled Pi 5 head holds the CAM0 module upside down.
+      # camera_info_manager expands ${NAME} for the selected sensor and resolution.
+      if [[ -d /proc/device-tree/axi/pcie@120000/rp1/i2c@88000/imx708@1a ]]; then
+        command+=(--ros-args -p orientation:=180 -p width:=800 -p height:=600
+          -p "camera_info_url:=file://$repo/config/robot/camera-180/"'${NAME}.yaml')
+      fi
+      ;;
+    lidar)
+      if pgrep -x sllidar_node >/dev/null; then
+        echo 'The LiDAR node is already running.' >&2
+        exit 1
+      fi
+      port=${LIDAR_PORT:-}
+      port_file="${XDG_CONFIG_HOME:-$HOME/.config}/skala/lidar-port"
+      if [[ -z $port && -f $port_file ]]; then
+        port=$(<"$port_file")
+      fi
+      if [[ -z $port ]]; then
+        port=$(/usr/bin/python3 "$repo/software/talos/robot_ports.py" lidar)
+      fi
+      if [[ ! -c $port ]]; then
+        echo "LiDAR serial device unavailable: $port" >&2
+        exit 1
+      fi
+      command=(ros2 launch sllidar_ros2 sllidar_a1_launch.py "serial_port:=$port")
+      ;;
+    audio)
+      prefix="$HOME/.local/share/skala/foxglove-packages/opt/ros/jazzy"
+      if [[ -d $prefix/share/foxglove_msgs ]]; then
+        export AMENT_PREFIX_PATH="$prefix${AMENT_PREFIX_PATH:+:$AMENT_PREFIX_PATH}"
+        export LD_LIBRARY_PATH="$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+        export PYTHONPATH="$prefix/lib/python3.12/site-packages${PYTHONPATH:+:$PYTHONPATH}"
+      fi
+      command=(/usr/bin/python3 "$repo/software/talos/wm8960_audio.py")
+      ;;
+    imu)
+      python=${BNO085_PYTHON:-$HOME/.local/share/skala/bno085-venv/bin/python}
+      if [[ ! -x $python ]]; then
+        echo "BNO085 Python environment missing: $python (see docs/assembly/robot-connection.md)" >&2
+        exit 1
+      fi
+      # Ubuntu Jazzy's Python dependencies also live in the system dist-packages.
+      export PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}/usr/lib/python3/dist-packages"
+      command=("$python" -u "$repo/software/talos/bno085_imu.py")
+      ;;
+    *) usage ;;
+  esac
+  lock_dir=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+  exec flock --nonblock --no-fork "$lock_dir/skala-sensor-$2.lock" "${command[@]}"
 fi
 
-if $audio; then
-  # The bench Pi also supports the same ROS packages extracted at user level.
-  prefix="$HOME/.local/share/skala/foxglove-packages/opt/ros/jazzy"
-  if [[ -d $prefix/share/foxglove_msgs ]]; then
-    export AMENT_PREFIX_PATH="$prefix${AMENT_PREFIX_PATH:+:$AMENT_PREFIX_PATH}"
-    export LD_LIBRARY_PATH="$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-    export PYTHONPATH="$prefix/lib/python3.12/site-packages${PYTHONPATH:+:$PYTHONPATH}"
-  fi
-  /usr/bin/python3 -c 'from foxglove_msgs.msg import RawAudio'
-fi
+sensors=(lidar camera)
+case $#:${1:-} in
+  0:) ;;
+  1:--audio) sensors+=(audio) ;;
+  1:--all) sensors+=(audio imu) ;;
+  *) usage ;;
+esac
 
 pids=()
 cleanup() {
@@ -46,16 +89,10 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-
-ros2 launch sllidar_ros2 sllidar_a1_launch.py "serial_port:=$lidar_port" &
-pids+=("$!")
-"$HOME/.local/bin/skala-camera" &
-pids+=("$!")
-if $audio; then
-  /usr/bin/python3 "$repo/software/talos/wm8960_audio.py" &
+for sensor in "${sensors[@]}"; do
+  /bin/bash "$repo/scripts/skala-robot-sensors" --only "$sensor" &
   pids+=("$!")
-fi
-
+done
 status=0
 wait -n "${pids[@]}" || status=$?
 printf 'A sensor publisher exited (status %s). Stopping the session.\n' "$status" >&2

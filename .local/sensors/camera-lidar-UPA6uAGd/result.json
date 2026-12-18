@@ -1,0 +1,17 @@
+{
+  "common_window_s": 7,
+  "topics": {
+    "scan": {
+      "messages": 47,
+      "rate_hz": 5.68,
+      "valid": 47,
+      "longest_gap_s": 1.334
+    },
+    "image": {
+      "messages": 210,
+      "rate_hz": 30.01,
+      "valid": 210,
+      "longest_gap_s": 0.033
+    }
+  }
+}

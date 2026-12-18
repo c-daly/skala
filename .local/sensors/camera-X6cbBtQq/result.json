@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-12T19:46:52.757160-05:00",
+  "ros_domain": "31",
+  "elapsed_s": 8.038,
+  "images": 148,
+  "camera_info_messages": 146,
+  "matching_camera_info_stamps": 146,
+  "frame_ids": [
+    "camera"
+  ],
+  "jpeg_byte_range": [
+    159399,
+    189122
+  ],
+  "header_duration_s": 5.031,
+  "header_rate_hz": 29.22,
+  "max_frame_interval_s": 0.1333,
+  "strictly_increasing": true,
+  "decoded_frames": 15,
+  "unique_sampled_jpegs": 15,
+  "decoded_height_width": [
+    [
+      600,
+      800
+    ]
+  ],
+  "min_spatial_std_dev_8bit": 36.57,
+  "camera_info": {
+    "width": 800,
+    "height": 600,
+    "frame_id": "camera",
+    "distortion_model": "plumb_bob",
+    "K_matches_saved": true,
+    "D_matches_saved": true,
+    "R_matches_saved": true,
+    "P_matches_saved": true
+  },
+  "saved_calibration": "/home/fearsidhe/.ros/camera_info/imx708__base_axi_pcie_120000_rp1_i2c_88000_imx708_1a_800x600.yaml"
+}

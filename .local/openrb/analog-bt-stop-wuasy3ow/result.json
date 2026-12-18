@@ -1,0 +1,8 @@
+{
+  "outcome": "inconclusive",
+  "detail": "RuntimeError('BlueZ did not confirm the requested disconnect.')",
+  "fallback_service_stop": {
+    "returncode": 0,
+    "detail": ""
+  }
+}

@@ -26,7 +26,15 @@ Audit date: 2026-12-01. The original SD card now boots a Raspberry Pi 5 Model B 
 
 Repository source: `scripts/skala-camera`. Installed standalone path on the Pi: `~/.local/bin/skala-camera`. Backup: `~/.local/bin/skala-camera.before-pi5-20261201`.
 
-Pi 5 uses the packaged library and PiSP IPA; Pi 4 retains the custom prefix if present. The packaged proxy is under `/opt/ros/jazzy/lib/libcamera`, unlike the old custom build's `libexec/libcamera`. Shell syntax checks passed. The camera component resolves libcamera and libpisp under `/opt/ros/jazzy`; the hardware-disconnected smoke test throws `no cameras available`. This confirms startup/library loading, not capture.
+At the initial audit, Pi 5 used the packaged library and PiSP IPA. The hardware-disconnected smoke test reached libcamera and reported `no cameras available`.
+
+Later on December 1, the IMX708 registered on CAM/DISP 0 with `dtoverlay=imx708,cam0`. The packaged libcamera expected different PiSP media-entity names from those exposed by `6.8.0-1068-raspi`. A user-local build of the [Raspberry Pi libcamera fork](https://github.com/raspberrypi/libcamera/tree/2b43d826466cb5c07229be546d0743a786a776f5) (`upstream/0.8.0+rpt20261104`) matched the kernel. It was built in release mode with `rpi/pisp` for pipelines and IPAs, using Jazzy's libpisp 1.5.0 with a corrected local pkg-config include path that adds `/opt/ros/jazzy/include`. Udev enumeration and optional apps, tests, documentation, GStreamer and Python bindings were disabled for the trial build.
+
+The deployed launcher now prefers `~/.local/share/skala-libcamera-pi5` on Pi 5, then falls back to the packaged PiSP library. Pi 4 retains its existing path selection. The previous launcher is backed up as `~/.local/bin/skala-camera.before-local-pisp-20261201`. Three ROS image messages arrived with advancing timestamps, an 800 × 600 JPEG decoded, and the deployed launcher published JPEG data again. The camera calibration file is still absent.
+
+## WM8960 capture follow-up
+
+With the HAT fitted, ALSA listed `wm8960soundcard` as a capture device on the Pi 5 RP1 I²S interface. A five-second capture using `hw:CARD=wm8960soundcard,DEV=0` at 16 kHz, stereo, `S32_LE` contained signal on both channels. The on-demand ROS publisher also delivered a decoded 20 ms stereo PCM block through the Pi's Foxglove WebSocket. Capture stopped after the check. Speaker playback and simultaneous sensor load were outside this check.
 
 At audit time, the Pi checkout contained newer commits and uncommitted commissioning tools than the workstation checkout. The audit preserved that checkout and backed up the standalone launcher before replacement. The subsequent December 1 check-in reconciles both histories while retaining the tested post-damage UART firmware as the current application and preserving the earlier USB commissioning evidence.
 

@@ -1,0 +1,2 @@
+# The DS4 sends a motion timestamp with each Bluetooth report, even with a steady stick.
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Wireless Controller Motion Sensors", ATTRS{id/bustype}=="0005", ATTRS{id/vendor}=="054c", ATTRS{id/product}=="09cc", GROUP="plugdev", MODE="0640", TAG+="uaccess"
