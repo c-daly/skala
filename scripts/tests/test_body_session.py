@@ -5,6 +5,7 @@ import json
 import socket
 import sys
 import threading
+import time
 from types import SimpleNamespace
 import unittest
 
@@ -31,17 +32,25 @@ class Gym:
         self.stale = False
         self.lose_feedback = False
         self.open_floor = False
+        self.last_activity = -float("inf")
+        self.action_time = 0.0
+        self.hold_reads = 0
 
     def start(self, data):
         if self.owner:
             raise RequestError(409, "already owned")
         self.owner = "private-token"
         self.sequence = 0
+        self.last_activity = time.monotonic()
         return {"session": self.owner}
 
     def require_owner(self, token):
         if self.owner is None or self.owner != token:
             raise RequestError(409, "lease ended")
+
+    def renew(self, token):
+        self.require_owner(token)
+        self.last_activity = time.monotonic()
 
     def stop(self, data):
         self.require_owner(data["session"])
@@ -51,12 +60,14 @@ class Gym:
 
     def state(self):
         self.sim_time += 0.2
-        if not self.stale:
+        if self.hold_reads:
+            self.hold_reads -= 1
+        elif not self.stale:
             self.scan_odometry.observation = (self.sim_time, None, [1.5] * 36)
         return {
             "ready": True,
             "time": self.sim_time,
-            "scan_time": None if self.open_floor else self.sim_time,
+            "scan_time": self.scan_odometry.observation[0] if self.scan_odometry.observation else None,
             "pose": [20, 30, 40],
             "scenario": "private-world",
             "settled": True,
@@ -70,7 +81,16 @@ class Gym:
         self.sequence += 1
         if self.lose_feedback:
             self.stale = True
-        return self.state()
+        reply = self.state()
+        self.action_time = reply["time"]
+        if self.open_floor:
+            # The browser can acknowledge completion with a scan from during
+            # the movement. Leave that capture visible on the first state read.
+            capture = self.action_time - 0.05
+            self.scan_odometry.observation = (capture, None, [1.5] * 36)
+            self.hold_reads = 1
+            reply["scan_time"] = capture
+        return reply
 
 
 class Client:
@@ -148,6 +168,16 @@ class BodySessionTests(unittest.TestCase):
         result = client.exchange("cmd", track_pulse=[0.1, 0.1, 0.6])
         self.assertEqual(result["status"], "ok")
         self.assertLess(result["before"]["capture_time"], result["capture_time"])
+        self.assertGreaterEqual(result["capture_time"], self.gym.action_time)
+
+    def test_observation_renews_motion_lease(self):
+        client = self.client()
+        with self.gym.changed:
+            self.gym.last_activity = time.monotonic() - 29
+            old_activity = self.gym.last_activity
+        result = client.exchange("observe")
+        self.assertEqual(result["status"], "ok")
+        self.assertGreater(self.gym.last_activity, old_activity + 20)
 
     def test_stale_observation_before_motion(self):
         client = self.client()
@@ -181,6 +211,25 @@ class BodySessionTests(unittest.TestCase):
         client = self.client()
         self.assertEqual(client.manifest["status"], "busy")
         self.assertEqual(self.gym.owner, "operator")
+
+    def test_partial_request_cannot_hold_lease_indefinitely(self):
+        self.server.request_timeout = 0.35
+        client = self.client()
+        start = time.monotonic()
+        while time.monotonic() - start < 0.6:
+            try:
+                client.socket.sendall(b" ")
+            except OSError:
+                break
+            time.sleep(0.07)
+        self.assertIsNone(client.receive())
+        self.assertLess(time.monotonic() - start, 1.5)
+        self.assertTrue(self.gym.stopped.wait(2))
+        deadline = time.monotonic() + 2
+        while self.server.owner.locked() and time.monotonic() < deadline:
+            time.sleep(0.01)
+        replacement = self.client()
+        self.assertEqual(replacement.manifest["type"], "manifest")
 
 
 if __name__ == "__main__":

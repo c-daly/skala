@@ -188,6 +188,11 @@ class WaypointGym(Node):
         if not self.owner or self.owner != token or self.mode != 'gym':
             raise RequestError(409, 'Gym session ended or another controller took over')
 
+    def renew(self, token: str | None) -> None:
+        with self.changed:
+            self.require_owner(token)
+            self.last_activity = time.monotonic()
+
     def stop(self, data):
         with self.changed:
             self.require_owner(data.get('session'))

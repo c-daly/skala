@@ -76,13 +76,16 @@ class SimulatorBody:
             raise BodyUnavailable(status, "body control was not granted") from exc
         self.observe()
 
-    def _observation(self, minimum_capture: float) -> dict[str, Any] | None:
+    def _require_current(self) -> None:
         try:
             self.gym.require_owner(self.token)
         except RequestError as exc:
             raise BodyUnavailable("unavailable", "body control ended") from exc
         if self.gym.sequence != self.sequence:
             raise BodyUnavailable("uncertain", "body command sequence changed")
+
+    def _observation(self, minimum_capture: float) -> dict[str, Any] | None:
+        self._require_current()
         if not self.gym.state()["ready"]:
             return None
         # The scan is available independently of the browser's choice of pose
@@ -109,6 +112,7 @@ class SimulatorBody:
             )
         ):
             raise BodyUnavailable("unavailable", "invalid range observation")
+        self.gym.renew(self.token)
         self.last_capture = capture
         return {
             "observation": {"range_scan": list(scan)},
@@ -130,6 +134,8 @@ class SimulatorBody:
                 self.gym.changed.wait(timeout=min(remaining, 0.05))
 
     def execute(self, command: dict[str, Any]) -> dict[str, Any]:
+        with self.gym.changed:
+            self._require_current()
         pulse = command.get("track_pulse")
         if set(command) != {"track_pulse"} or not isinstance(pulse, list) or len(pulse) != 3:
             raise BodyUnavailable("rejected", "expected one track pulse")
@@ -162,12 +168,9 @@ class SimulatorBody:
             or elapsed < duration
         ):
             raise BodyUnavailable("uncertain", "command lacks confirmed stop feedback")
-        # The lidar-aware gym already waits for a post-settle scan. For the
-        # open-floor browser mode, wait for a capture after the action reply.
-        boundary = reply.get("scan_time")
-        if boundary is None:
-            boundary = reply["time"]
-        after = self.observe(minimum_capture=boundary)
+        # Require a sensor capture at or after the completed action, including
+        # in browser modes where the gym returns an earlier scan.
+        after = self.observe(minimum_capture=reply["time"])
         return {
             **after,
             "before": before,

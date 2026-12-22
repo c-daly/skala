@@ -6,6 +6,7 @@ import json
 import logging
 import socketserver
 import threading
+import time
 from collections.abc import Callable
 from typing import Any, Protocol
 
@@ -38,9 +39,14 @@ class BodyServer(socketserver.ThreadingTCPServer):
     daemon_threads = True
 
     def __init__(
-        self, address: tuple[str, int], create_body: Callable[[], Body]
+        self,
+        address: tuple[str, int],
+        create_body: Callable[[], Body],
+        *,
+        request_timeout: float = 30.0,
     ) -> None:
         self.create_body = create_body
+        self.request_timeout = request_timeout
         self.owner = threading.Lock()
         super().__init__(address, Handler)
 
@@ -49,8 +55,26 @@ class Handler(socketserver.StreamRequestHandler):
     server: BodyServer
 
     def send(self, value: dict[str, Any]) -> None:
+        self.request.settimeout(self.server.request_timeout)
         self.wfile.write(json.dumps(value, allow_nan=False).encode() + b"\n")
         self.wfile.flush()
+
+    def receive(self, buffer: bytearray) -> bytes | None:
+        deadline = time.monotonic() + self.server.request_timeout
+        while b"\n" not in buffer:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("body request timed out")
+            if len(buffer) >= MAX_MESSAGE:
+                return None
+            self.request.settimeout(remaining)
+            chunk = self.request.recv(MAX_MESSAGE - len(buffer))
+            if not chunk:
+                return None
+            buffer.extend(chunk)
+        line, _, rest = buffer.partition(b"\n")
+        buffer[:] = rest
+        return bytes(line)
 
     def handle(self) -> None:
         if not self.server.owner.acquire(blocking=False):
@@ -58,7 +82,6 @@ class Handler(socketserver.StreamRequestHandler):
             return
         body: Body | None = None
         try:
-            self.request.settimeout(30.0)
             body = self.server.create_body()
             try:
                 body.connect()
@@ -68,9 +91,10 @@ class Handler(socketserver.StreamRequestHandler):
             self.send(body.manifest)
             entity_id = body.manifest["entity_id"]
             last_request = 0
+            buffer = bytearray()
             while True:
-                line = self.rfile.readline(MAX_MESSAGE + 1)
-                if not line or len(line) > MAX_MESSAGE or not line.endswith(b"\n"):
+                line = self.receive(buffer)
+                if not line:
                     return
                 request = json.loads(line)
                 if not isinstance(request, dict):
@@ -96,12 +120,14 @@ class Handler(socketserver.StreamRequestHandler):
                     elif kind == "cmd":
                         result = body.execute(request)
                     else:
-                        raise BodyUnavailable("rejected", "unknown body request")
+                        raise BodyUnavailable("incompatible", "unknown body request")
                     self.send({**result, **reply, "status": "ok"})
                 except BodyUnavailable as exc:
                     self.send({**reply, "status": exc.status, "reason": str(exc)})
                     if exc.status != "rejected":
                         return
+        except TimeoutError:
+            LOG.info("Body session request timed out")
         except (OSError, ValueError, BodyUnavailable):
             LOG.exception("Body session ended")
         finally:
