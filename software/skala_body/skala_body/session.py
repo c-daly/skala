@@ -1,0 +1,112 @@
+"""Bounded body command/result endpoint, independent of ROS and device drivers."""
+
+from __future__ import annotations
+
+import json
+import logging
+import socketserver
+import threading
+from collections.abc import Callable
+from typing import Any, Protocol
+
+EXCHANGE = "bounded-v1"
+MAX_MESSAGE = 65536
+LOG = logging.getLogger(__name__)
+
+
+class BodyUnavailable(RuntimeError):
+    def __init__(self, status: str, reason: str) -> None:
+        super().__init__(reason)
+        self.status = status
+
+
+class Body(Protocol):
+    """One exclusive body lease and its self-described capabilities."""
+
+    manifest: dict[str, Any]
+
+    def connect(self) -> None: ...
+    def observe(self) -> dict[str, Any]: ...
+    def execute(self, command: dict[str, Any]) -> dict[str, Any]: ...
+    def close(self) -> None: ...
+
+
+class BodyServer(socketserver.ThreadingTCPServer):
+    """Serialize access to a body's backend across client connections."""
+
+    allow_reuse_address = True
+    daemon_threads = True
+
+    def __init__(
+        self, address: tuple[str, int], create_body: Callable[[], Body]
+    ) -> None:
+        self.create_body = create_body
+        self.owner = threading.Lock()
+        super().__init__(address, Handler)
+
+
+class Handler(socketserver.StreamRequestHandler):
+    server: BodyServer
+
+    def send(self, value: dict[str, Any]) -> None:
+        self.wfile.write(json.dumps(value, allow_nan=False).encode() + b"\n")
+        self.wfile.flush()
+
+    def handle(self) -> None:
+        if not self.server.owner.acquire(blocking=False):
+            self.send({"type": "error", "status": "busy"})
+            return
+        body: Body | None = None
+        try:
+            self.request.settimeout(30.0)
+            body = self.server.create_body()
+            try:
+                body.connect()
+            except BodyUnavailable as exc:
+                self.send({"type": "error", "status": exc.status})
+                return
+            self.send(body.manifest)
+            entity_id = body.manifest["entity_id"]
+            last_request = 0
+            while True:
+                line = self.rfile.readline(MAX_MESSAGE + 1)
+                if not line or len(line) > MAX_MESSAGE or not line.endswith(b"\n"):
+                    return
+                request = json.loads(line)
+                if not isinstance(request, dict):
+                    return
+                request_id = request.pop("request_id", None)
+                kind = request.pop("type", None)
+                entity = request.pop("entity_id", None)
+                if (
+                    type(request_id) is not int
+                    or request_id != last_request + 1
+                    or entity != entity_id
+                ):
+                    return
+                last_request = request_id
+                reply = {
+                    "type": "result",
+                    "request_id": request_id,
+                    "entity_id": entity_id,
+                }
+                try:
+                    if kind == "observe" and not request:
+                        result = body.observe()
+                    elif kind == "cmd":
+                        result = body.execute(request)
+                    else:
+                        raise BodyUnavailable("rejected", "unknown body request")
+                    self.send({**result, **reply, "status": "ok"})
+                except BodyUnavailable as exc:
+                    self.send({**reply, "status": exc.status, "reason": str(exc)})
+                    if exc.status != "rejected":
+                        return
+        except (OSError, ValueError, BodyUnavailable):
+            LOG.exception("Body session ended")
+        finally:
+            try:
+                if body is not None:
+                    body.close()
+            finally:
+                self.server.owner.release()

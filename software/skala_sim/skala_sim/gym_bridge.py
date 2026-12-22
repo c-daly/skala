@@ -19,19 +19,7 @@ from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
 
 from skala_sim.scan_sync import ScanOdometry
-
-
-class RequestError(Exception):
-    def __init__(self, code, message):
-        super().__init__(message)
-        self.code = code
-
-
-def number(data, key):
-    value = data.get(key)
-    if type(value) not in (int, float) or abs(value) > 1e308 or not math.isfinite(value):
-        raise RequestError(400, f'{key} must be a finite number')
-    return value
+from skala_sim.gym_protocol import RequestError, number
 
 
 class WaypointGym(Node):
@@ -356,14 +344,26 @@ def make_handler(node, root, port):
 def serve(node, share, before_shutdown=None):
     bind = node.declare_parameter('bind_address', '127.0.0.1').value
     port = node.declare_parameter('port', 18768).value
+    body_port = node.declare_parameter('body_port', 0).value
+    body_bind = node.declare_parameter('body_bind', '127.0.0.1').value
+    body_server = None
     server = ThreadingHTTPServer((bind, port), make_handler(node, share / 'gym', port))
     server.daemon_threads = True
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
+        if body_port:
+            from skala_body.session import BodyServer
+            from skala_sim.body_adapter import SimulatorBody
+
+            body_server = BodyServer((body_bind, body_port), lambda: SimulatorBody(node, share))
+            threading.Thread(target=body_server.serve_forever, daemon=True).start()
         rclpy.spin(node)
     except KeyboardInterrupt:
         pass
     finally:
+        if body_server is not None:
+            body_server.shutdown()
+            body_server.server_close()
         if rclpy.ok() and before_shutdown is not None:
             before_shutdown()
         server.shutdown()

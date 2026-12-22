@@ -19,6 +19,11 @@ def start(context):
     share = Path(get_package_share_directory('skala_sim'))
     rate = float(LaunchConfiguration('rate').perform(context))
     port = int(LaunchConfiguration('port').perform(context))
+    body_port = int(LaunchConfiguration('body_port').perform(context))
+    body_bind = LaunchConfiguration('body_bind').perform(context)
+    operator_bind = LaunchConfiguration('operator_bind').perform(context)
+    if operator_bind == 'auto':
+        operator_bind = '127.0.0.1' if body_port else '0.0.0.0'
     scenario = LaunchConfiguration('scenario').perform(context)
     world = ET.parse(share / 'worlds/skala_lab.sdf')
     root = world.getroot().find('world')
@@ -57,8 +62,8 @@ def start(context):
 
     server = ExecuteProcess(cmd=['gz', 'sim', '-s', '-r', '--headless-rendering', str(path)],
                             output='screen')
-    params = {'bind_address': '0.0.0.0', 'port': port, 'requested_rate': rate, 'scenario': layout,
-              'marker_default': marker_default}
+    params = {'bind_address': operator_bind, 'port': port, 'requested_rate': rate, 'scenario': layout,
+              'marker_default': marker_default, 'body_port': body_port, 'body_bind': body_bind}
     bridge = Node(package='skala_sim', executable='visible_gym', output='screen', parameters=[params])
     pose_topic = 'odom'
     topics = ['/world/skala_lab/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
@@ -98,6 +103,9 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('rate', default_value='1', choices=['1', '2', '4', '8']),
         DeclareLaunchArgument('port', default_value='18768'),
+        DeclareLaunchArgument('body_port', default_value='0'),
+        DeclareLaunchArgument('body_bind', default_value='127.0.0.1'),
+        DeclareLaunchArgument('operator_bind', default_value='auto'),
         DeclareLaunchArgument('scenario', default_value='open', choices=['open', 'doorway', 'offset', 'visible', 'generated']),
         OpaqueFunction(function=start),
     ])
