@@ -26,6 +26,11 @@ class SimulatorBody:
     def __init__(self, gym: WaypointGym, share: Path) -> None:
         self.gym = gym
         parameters = json.loads((share / "config/parameters.json").read_text())
+        if not all(
+            math.isfinite(value) and value > 0
+            for value in (gym.max_linear, gym.max_angular, gym.spacing)
+        ):
+            raise ValueError("invalid body limits")
         limit = gym.max_linear + gym.spacing * gym.max_angular / 2
         self.manifest: dict[str, Any] = {
             "type": "manifest",

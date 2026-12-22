@@ -212,6 +212,11 @@ class BodySessionTests(unittest.TestCase):
         self.assertEqual(client.manifest["status"], "busy")
         self.assertEqual(self.gym.owner, "operator")
 
+    def test_invalid_drive_limits_cannot_be_advertised(self):
+        self.gym.spacing = 0
+        with self.assertRaisesRegex(ValueError, "invalid body limits"):
+            SimulatorBody(self.gym, SOFTWARE / "skala_sim")
+
     def test_partial_request_cannot_hold_lease_indefinitely(self):
         self.server.request_timeout = 0.35
         client = self.client()
