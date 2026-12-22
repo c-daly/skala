@@ -25,9 +25,27 @@ case "$mode" in
   gym-gazebo)
     rate=${1:-1}
     scenario=${2:-open}
-    if [[ $# -gt 3 || ! "$rate" =~ ^(1|2|4|8)$ || ! "$scenario" =~ ^(open|doorway|offset|visible|generated)$ || ( $# -eq 3 && "$3" != --detach ) ]]; then
-      echo 'Usage: scripts/skala-sim gym-gazebo [1|2|4|8] [open|doorway|offset|visible|generated] [--detach]' >&2; exit 2
+    gym_usage() {
+      echo 'Usage: scripts/skala-sim gym-gazebo [1|2|4|8] [open|doorway|offset|visible|generated] [--detach] [--body-port PORT]' >&2
+      exit 2
+    }
+    if [[ ! "$rate" =~ ^(1|2|4|8)$ || ! "$scenario" =~ ^(open|doorway|offset|visible|generated)$ ]]; then
+      gym_usage
     fi
+    shift "$(( $# >= 2 ? 2 : $# ))"
+    detach=false
+    body_port=0
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --detach) detach=true; shift ;;
+        --body-port)
+          if [[ $# -lt 2 || ! "$2" =~ ^[0-9]{1,5}$ ]]; then gym_usage; fi
+          body_port=$((10#$2))
+          if (( body_port < 1 || body_port > 65535 )); then gym_usage; fi
+          shift 2 ;;
+        *) gym_usage ;;
+      esac
+    done
     case "$scenario" in
       open) port=18768 ;;
       doorway) port=18771 ;;
@@ -37,16 +55,28 @@ case "$mode" in
     esac
     service="skala-waypoint-$scenario"
     run_args=(--rm --no-deps -T --name "$service" -p "127.0.0.1:$port:$port")
-    if [[ ${3:-} == --detach ]]; then run_args+=(-d); fi
+    if [[ "$detach" == true ]]; then run_args+=(-d); fi
+    if (( body_port )); then
+      if (( body_port == port )); then gym_usage; fi
+      run_args+=(-p "127.0.0.1:$body_port:$body_port")
+      echo "Skala body endpoint at localhost:$body_port"
+    fi
     echo "Gazebo waypoint gym ($scenario) at http://localhost:$port when ready. Stop with: docker stop $service"
     exec "${compose[@]}" run "${run_args[@]}" ros \
       /ros_entrypoint.sh bash -ec '
         mkdir -p /tmp/skala-gym-ws
         cd /tmp/skala-gym-ws
-        colcon build --base-paths /workspaces/skala/software/skala_sim --packages-select skala_sim --symlink-install
+        paths=(/workspaces/skala/software/skala_sim)
+        packages=(skala_sim)
+        if (( $4 )); then
+          paths+=(/workspaces/skala/software/skala_body)
+          packages+=(skala_body)
+        fi
+        colcon build --base-paths "${paths[@]}" --packages-select "${packages[@]}" --symlink-install
         source install/setup.bash
-        exec ros2 launch skala_sim gym.launch.py rate:="$1" scenario:="$2" port:="$3"
-      ' bash "$rate" "$scenario" "$port"
+        exec ros2 launch skala_sim gym.launch.py rate:="$1" scenario:="$2" port:="$3" \
+          body_port:="$4" body_bind:=0.0.0.0 operator_bind:=0.0.0.0
+      ' bash "$rate" "$scenario" "$port" "$body_port"
     ;;
   start|gui|headless|build)
     world=${1:-lab}

@@ -15,6 +15,8 @@ source install/setup.bash
 ros2 launch skala_sim gym.launch.py scenario:=doorway rate:=1 body_port:=18821
 ```
 
+For local development, the existing launcher also accepts `scripts/skala-sim gym-gazebo 1 doorway --body-port 18821`. It publishes the browser and body ports on host loopback. The LOGOS qualification runs the operator API on the simulator's private loopback and makes only the body port reachable from the cognitive client.
+
 The optional body endpoint defaults to 127.0.0.1; set `body_bind` to the address accessible to the selected client. With the body endpoint enabled, the operator HTTP endpoint defaults to loopback. An operator explicitly selects a separate trusted address with `operator_bind` if needed. Keep the operator API isolated from cognitive clients when evaluating embodied behavior.
 
 Skala launches independently. A compatible Talos client can connect to the body port using `bounded-v1` (see [Talos protocol PR](https://github.com/c-daly/talos/pull/72)). Both the simulator and a future commissioned hardware backend use this endpoint and describe their individual capabilities and limits. The existing physical drive and sensor code remains the basis for that backend.
