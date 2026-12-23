@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>skala_body</name>
+  <version>0.1.0</version>
+  <description>Common Skala body-session endpoint for simulated and physical drivers.</description>
+  <maintainer email="skala@example.invalid">Skala project</maintainer>
+  <license>LicenseRef-Unspecified</license>
+  <buildtool_depend>ament_python</buildtool_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>
