@@ -234,6 +234,12 @@ class BodySessionTests(unittest.TestCase):
             time.sleep(0.07)
         self.assertIsNone(client.receive())
         self.assertLess(time.monotonic() - start, 1.5)
+        self.assertTrue(self.gym.stopped.wait(2))
+        deadline = time.monotonic() + 2
+        while self.server.owner.locked() and time.monotonic() < deadline:
+            time.sleep(0.01)
+        replacement = self.client()
+        self.assertEqual(replacement.manifest["type"], "manifest")
 
     def test_disconnection_visible_while_a_pulse_is_in_flight(self):
         client = self.client()
@@ -262,12 +268,44 @@ class BodySessionTests(unittest.TestCase):
         self.assertTrue(self.gym.stopped.wait(1))
         self.assertIsNone(client.receive())
         self.assertEqual(len(self.gym.commands), 1)
-        self.assertTrue(self.gym.stopped.wait(2))
-        deadline = time.monotonic() + 2
-        while self.server.owner.locked() and time.monotonic() < deadline:
-            time.sleep(0.01)
-        replacement = self.client()
-        self.assertEqual(replacement.manifest["type"], "manifest")
+
+    def test_disconnect_stops_waypoint_drive_before_another_refresh(self):
+        try:
+            from skala_sim.gym_bridge import WaypointGym
+        except ModuleNotFoundError as exc:
+            if exc.name != "rclpy":
+                raise
+            self.skipTest("source Jazzy to exercise the waypoint drive loop")
+
+        class MotionGym(Gym):
+            action = WaypointGym.action
+            send_until = WaypointGym.send_until
+            mode = "gym"
+            in_action = False
+            last_reply = None
+            ack_count = 0
+
+        self.gym = MotionGym()
+        client = self.client()
+        published = []
+
+        def publish(command):
+            velocity = (command.linear.x, command.angular.z)
+            published.append(velocity)
+            if len(published) == 1:
+                WaypointGym.on_applied(self.gym, command)
+                client.socket.shutdown(socket.SHUT_WR)
+            elif velocity != (0.0, 0.0):
+                raise RequestError(503, "drive renewed after disconnect")
+
+        self.gym.drive = SimpleNamespace(publish=publish)
+        result = client.exchange("cmd", track_pulse=[0.1, 0.1, 2.0])
+        self.assertEqual(result["status"], "uncertain")
+        self.assertEqual(published, [(0.1, 0.0), (0.0, 0.0)])
+        self.assertFalse(self.gym.in_action)
+        self.assertEqual(self.gym.sequence, 0)
+        self.assertTrue(self.gym.stopped.wait(1))
+        self.assertIsNone(client.receive())
 
 
 if __name__ == "__main__":
