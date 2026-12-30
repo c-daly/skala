@@ -36,10 +36,11 @@ class Gym:
         self.action_time = 0.0
         self.hold_reads = 0
 
-    def start(self, data):
+    def start(self, data, *, disconnected=None):
         if self.owner:
             raise RequestError(409, "already owned")
         self.owner = "private-token"
+        self.disconnected = disconnected
         self.sequence = 0
         self.last_activity = time.monotonic()
         return {"session": self.owner}
@@ -55,6 +56,7 @@ class Gym:
     def stop(self, data):
         self.require_owner(data["session"])
         self.owner = None
+        self.disconnected = None
         self.stopped.set()
         return self.state()
 
@@ -106,7 +108,7 @@ class Client:
         line = self.reader.readline()
         return json.loads(line) if line else None
 
-    def exchange(self, kind, **command):
+    def send(self, kind, **command):
         self.sequence += 1
         request = {
             "type": kind,
@@ -115,6 +117,9 @@ class Client:
             **command,
         }
         self.socket.sendall(json.dumps(request).encode() + b"\n")
+
+    def exchange(self, kind, **command):
+        self.send(kind, **command)
         return self.receive()
 
     def close(self):
@@ -229,6 +234,34 @@ class BodySessionTests(unittest.TestCase):
             time.sleep(0.07)
         self.assertIsNone(client.receive())
         self.assertLess(time.monotonic() - start, 1.5)
+
+    def test_disconnection_visible_while_a_pulse_is_in_flight(self):
+        client = self.client()
+        moving = threading.Event()
+        interrupted = threading.Event()
+        dispatch = self.gym.action
+
+        def pulse(data):
+            reply = dispatch(data)
+            moving.set()
+            deadline = time.monotonic() + 2
+            while time.monotonic() < deadline:
+                if self.gym.disconnected and self.gym.disconnected():
+                    interrupted.set()
+                    raise RequestError(409, "connection ended")
+                time.sleep(0.01)
+            return reply
+
+        self.gym.action = pulse
+        client.send("cmd", track_pulse=[0.1, 0.1, 2.0])
+        self.assertTrue(moving.wait(1))
+        self.assertFalse(interrupted.is_set())
+        client.socket.shutdown(socket.SHUT_WR)
+        self.assertTrue(interrupted.wait(1))
+        self.assertEqual(client.receive()["status"], "uncertain")
+        self.assertTrue(self.gym.stopped.wait(1))
+        self.assertIsNone(client.receive())
+        self.assertEqual(len(self.gym.commands), 1)
         self.assertTrue(self.gym.stopped.wait(2))
         deadline = time.monotonic() + 2
         while self.server.owner.locked() and time.monotonic() < deadline:
