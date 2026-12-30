@@ -1,4 +1,4 @@
-"""Serve the waypoint gym and apply its bounded track pulses to the Gazebo model."""
+"""Serve the waypoint gym through one exclusive lease on the Gazebo command guard."""
 from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -14,13 +14,15 @@ import rclpy
 from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
+from rclpy.clock import Clock, ClockType
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
-from sensor_msgs.msg import LaserScan
-from std_msgs.msg import String
+from sensor_msgs.msg import JointState, LaserScan
+from std_msgs.msg import Float64, String
 
 from skala_sim.scan_sync import ScanOdometry
 from skala_sim.gym_protocol import RequestError, number
+from skala_sim.direct_control import DirectControl, DRIVE_LEASE_S, velocity
 
 
 class WaypointGym(Node):
@@ -34,6 +36,9 @@ class WaypointGym(Node):
         self.spacing = abs(tracks['left_track']['origin_m'][1] - tracks['right_track']['origin_m'][1])
         self.max_linear = config['maximum_linear_speed_m_s']
         self.max_angular = config['maximum_angular_speed_rad_s']
+        self.direct = DirectControl(geometry, self.spacing, self.max_linear, self.max_angular)
+        self.command_timeout = config['command_timeout_s']
+        self.last_refresh = -math.inf
         self.requested_rate = self.declare_parameter('requested_rate', 1.0).value
         self.scenario = self.declare_parameter('scenario', 'open').value
         self.lidar = self.scenario != 'open'
@@ -41,6 +46,10 @@ class WaypointGym(Node):
         self.sensor_origin = dict(zip(('x', 'y'), geometry['lidar_origin_m'][:2]), yaw=0.0)
         self.changed = threading.Condition()
         self.drive = self.create_publisher(Twist, '/sim/gym/cmd_vel', 10)
+        self.head = {axis: self.create_publisher(Float64, '/sim/gym/head/' + axis, 1)
+                     for axis in ('pan', 'tilt')}
+        self.create_subscription(JointState, '/sim/joint_states', self.on_joints, qos_profile_sensor_data)
+        self.create_timer(.05, self.refresh_direct, clock=Clock(clock_type=ClockType.STEADY_TIME))
         self.select = self.create_publisher(String, '/sim/control_mode', 10)
         self.create_subscription(String, '/sim/control_mode/state', self.on_mode, 1)
         self.create_subscription(Twist, '/sim/internal/cmd_vel', self.on_applied, 1)
@@ -60,20 +69,24 @@ class WaypointGym(Node):
         self.ack_count = 0
         self.speed = self.turn_rate = 0.0
         self.owner = None
+        self.lease_tag = None
         self.disconnected: Callable[[], bool] | None = None
         self.last_activity = -math.inf
         self.sequence = 0
         self.in_action = False
         self.last_reply = None
-        self.get_routes = {'/api/gym/state': self.state}
-        self.post_routes = {'/api/gym/start': self.start, '/api/gym/stop': self.stop, '/api/gym/action': self.action}
+        self.get_routes = {'/api/gym/state': self.state, '/api/gym/controls': self.controls}
+        self.post_routes = {'/api/gym/start': self.start, '/api/gym/stop': self.stop,
+                            '/api/gym/action': self.action, '/api/gym/command': self.command}
 
     def close(self):
         with self.changed:
             self.release()
 
     def _clear_owner(self) -> None:
+        self.direct.clear()
         self.owner = None
+        self.lease_tag = None
         self.disconnected = None
 
     def on_mode(self, msg):
@@ -107,6 +120,7 @@ class WaypointGym(Node):
                 self.rate_wall, self.rate_time = now, stamp
             self.pose = {'x': point.x, 'y': point.y, 'yaw': yaw, 'heading': yaw}
             if self.lidar:
+                self._motion(msg, stamp)
                 self.scan_odometry.add_pose(stamp, self.pose)
             self.speed = math.hypot(msg.twist.twist.linear.x, msg.twist.twist.linear.y)
             self.turn_rate = abs(msg.twist.twist.angular.z)
@@ -119,7 +133,28 @@ class WaypointGym(Node):
         stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
         if all(math.isfinite(v) for v in (p.x, p.y, yaw, stamp)):
             with self.changed:
+                self._motion(msg, stamp)
                 self.scan_odometry.add_pose(stamp, {'x':p.x,'y':p.y,'heading':yaw})
+                self.changed.notify_all()
+
+    def _motion(self, msg: Odometry, stamp: float) -> None:
+        # Only track odometry supplies body velocity, even on the open floor.
+        if stamp != self.direct.odom_time:
+            motion = (msg.twist.twist.linear.x, msg.twist.twist.angular.z)
+            self.direct.motion = motion if all(map(math.isfinite, motion)) else None
+            self.direct.odom_time, self.direct.odom_wall = stamp, time.monotonic()
+
+    def on_joints(self, msg: JointState) -> None:
+        stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+        try:
+            position = (msg.position[msg.name.index('camera_pan_joint')],
+                        msg.position[msg.name.index('camera_tilt_joint')])
+        except (ValueError, IndexError):
+            return
+        with self.changed:
+            if stamp != self.direct.joint_time:
+                self.direct.position = position if all(map(math.isfinite, position)) else None
+                self.direct.joint_time, self.direct.joint_wall = stamp, time.monotonic()
                 self.changed.notify_all()
 
     def on_scan(self, msg):
@@ -169,13 +204,19 @@ class WaypointGym(Node):
 
     def start(self, data, *, disconnected: Callable[[], bool] | None = None):
         with self.changed:
+            if data.get('control', 'pulse') not in ('direct', 'pulse'):
+                raise RequestError(400, 'Expected pulse or direct control')
+            direct = data.get('control') == 'direct'
+            if direct and not self.direct_ready():
+                raise RequestError(503, 'Waiting for fresh odometry, camera joints and range scan')
             if not self.state()['ready']:
                 raise RequestError(503, 'Waiting for fresh Gazebo pose and drive mode')
             if self.owner:
-                if data.get('session') != self.owner or self.mode != 'gym':
+                if (data.get('session') != self.owner or self.mode != 'gym'
+                        or direct != self.direct.active):
                     raise RequestError(409, 'Another gym session owns the drive')
                 self.last_activity = time.monotonic()
-                return {**self.state(), 'session': self.owner}
+                return {**self.state(), 'session': self.owner, 'lease_tag': self.lease_tag}
             if self.mode != 'stopped' or self.in_action:
                 raise RequestError(409, f'Stop the current drive mode before starting the gym ({self.mode})')
             token = secrets.token_urlsafe(24)
@@ -189,7 +230,40 @@ class WaypointGym(Node):
                 if self.owner == token:
                     self._clear_owner()
                 raise RequestError(409, 'Gym drive was not enabled')
-            return {**self.state(), 'session': token}
+            if direct:
+                if not self.direct_ready():
+                    self.release()
+                    raise RequestError(503, 'Direct control feedback expired')
+                self.direct.start()
+                # Observers can detect a different operator without seeing its session key.
+                self.lease_tag = secrets.token_hex(8)
+                self.last_refresh = time.monotonic()
+            else:
+                self._center_for_pulse(token)
+            return {**self.state(), 'session': token, 'lease_tag': self.lease_tag}
+
+    def _center_for_pulse(self, token: str) -> None:
+        """Waypoint bearings assume a level, forward camera. Confirm it under this lease."""
+        after = max(self.sim_time, self.direct.joint_time) + .10
+        deadline = time.monotonic() + 3.0
+
+        def centered() -> bool:
+            position = self.direct.position
+            return (position is not None and self.direct.joint_time >= after
+                    and abs(self.direct.joint_time - self.sim_time) <= .5
+                    and max(map(abs, position)) < .005)
+
+        while True:
+            self.require_owner(token)
+            if (time.monotonic() >= deadline or not self.state()['ready']
+                    or (self.disconnected is not None and self.disconnected())):
+                self.release()
+                raise RequestError(503, 'Pulse session could not confirm camera center')
+            for publisher in self.head.values():
+                publisher.publish(Float64(data=0.0))
+            if self.changed.wait_for(lambda: self.owner != token or centered(), timeout=.1):
+                self.require_owner(token)
+                return
 
     def require_owner(self, token):
         if not self.owner or self.owner != token or self.mode != 'gym':
@@ -199,6 +273,71 @@ class WaypointGym(Node):
         with self.changed:
             self.require_owner(token)
             self.last_activity = time.monotonic()
+
+    def direct_ready(self) -> bool:
+        now = time.monotonic()
+        capture = self.scan_odometry.observation
+        return bool(self.state()['ready'] and now - self.mode_wall < self.command_timeout
+                    and capture and 0 <= self.sim_time - capture[0] <= .5
+                    and sum(value is not None for value in capture[2]) >= 6
+                    and self.direct.ready(self.sim_time, now))
+
+    def controls(self) -> dict:
+        """Operator snapshot. Polling cannot acquire or renew a lease."""
+        with self.changed:
+            now = time.monotonic()
+            return {'mode': self.mode, 'running': self.direct.active, 'ready': self.direct_ready(),
+                    'lease_tag': self.lease_tag,
+                    'source': 'body' if self.disconnected is not None else 'operator' if self.owner else None,
+                    'time': self.sim_time, 'scenario': self.scenario, 'sequence': self.sequence,
+                    'max_linear': self.max_linear, 'max_angular': self.max_angular,
+                    'actuators': self.direct.actuators(), 'targets': self.direct.targets.copy(),
+                    'velocity': self.direct.motion, 'position': self.direct.position,
+                    'lease_s': DRIVE_LEASE_S,
+                    'remaining_s': max(0., (self.direct.deadline or 0.) - now)}
+
+    def _check_direct(self, now: float) -> None:
+        if not self.direct.active:
+            raise RequestError(409, 'Direct control requires its own session')
+        if (self.owner is None or self.mode != 'gym' or self.direct.expired(now) or not self.direct_ready()
+                or now - self.last_refresh >= self.command_timeout
+                or (self.disconnected is not None and self.disconnected())):
+            self.release()
+            raise RequestError(409, 'Direct control lost feedback, connection or drive lease')
+
+    def _publish_direct(self, now: float) -> None:
+        message = Twist()
+        message.linear.x, message.angular.z = self.direct.twist
+        self.drive.publish(message)
+        for axis, publisher in self.head.items():
+            publisher.publish(Float64(data=float(self.direct.targets['camera_' + axis])))
+        self.last_refresh = now
+
+    def refresh_direct(self) -> None:
+        """Renew the guard only while an authorized, live setpoint remains valid."""
+        with self.changed:
+            if not self.direct.active:
+                return
+            now = time.monotonic()
+            try:
+                self._check_direct(now)
+            except RequestError:
+                return
+            self._publish_direct(now)
+
+    def command(self, data: dict) -> dict:
+        """Apply an ordered, possibly partial update from either client."""
+        with self.changed:
+            self.require_owner(data.get('session'))
+            now = time.monotonic()
+            self._check_direct(now)
+            sequence = data.get('sequence')
+            if type(sequence) is not int or sequence != self.sequence + 1:
+                raise RequestError(409, 'Unexpected control sequence')
+            self.direct.update(data.get('command'), now)
+            self._publish_direct(now)
+            self.last_activity, self.sequence = now, sequence
+            return self.controls()
 
     def stop(self, data):
         with self.changed:
@@ -227,7 +366,7 @@ class WaypointGym(Node):
     def action(self, data):
         token, sequence = data.get('session'), data.get('sequence')
         left, right, duration = (number(data, field) for field in ('left', 'right', 'duration'))
-        linear, angular = (left + right) / 2, (right - left) / self.spacing
+        linear, angular = velocity(left, right, self.spacing)
         if not 0.05 <= duration <= 2 or abs(linear) > self.max_linear or abs(angular) > self.max_angular:
             raise RequestError(400, 'Requested pulse exceeds gym duration or drive limits')
         if type(sequence) is not int or sequence < 1:
@@ -237,6 +376,8 @@ class WaypointGym(Node):
         command.linear.x, command.angular.z = linear, angular
         with self.changed:
             self.require_owner(token)
+            if self.direct.active:
+                raise RequestError(409, 'A pulse requires a separate session')
             if self.last_reply and self.last_reply[0] == request:
                 return self.last_reply[1]
             if self.in_action or sequence != self.sequence + 1:
@@ -362,6 +503,7 @@ def serve(node, share, before_shutdown=None):
     port = node.declare_parameter('port', 18768).value
     body_port = node.declare_parameter('body_port', 0).value
     body_bind = node.declare_parameter('body_bind', '127.0.0.1').value
+    body_mode = node.declare_parameter('body_mode', 'pulse').value
     body_server = None
     server = ThreadingHTTPServer((bind, port), make_handler(node, share / 'gym', port))
     server.daemon_threads = True
@@ -371,7 +513,8 @@ def serve(node, share, before_shutdown=None):
             from skala_body.session import BodyServer
             from skala_sim.body_adapter import SimulatorBody
 
-            body_server = BodyServer((body_bind, body_port), lambda: SimulatorBody(node, share))
+            body_server = BodyServer((body_bind, body_port),
+                                     lambda: SimulatorBody(node, share, mode=body_mode))
             threading.Thread(target=body_server.serve_forever, daemon=True).start()
         rclpy.spin(node)
     except KeyboardInterrupt:

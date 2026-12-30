@@ -648,6 +648,7 @@ function update() {
   byId('backend').disabled = practicing || busy;
   const switchWorld = remote && (Object.values(livePorts).includes(location.port) || location.port === '18773');
   const gazeboLink = byId('gazeboLink');
+  byId('controlsLink').hidden = !remote;
   gazeboLink.hidden = remote || location.port !== '18769';
   if (!gazeboLink.hidden) {
     const destination = new URL('/', location.origin);

@@ -310,6 +310,7 @@ class BodySessionTests(unittest.TestCase):
             self.skipTest("source Jazzy to exercise the waypoint drive loop")
 
         class MotionGym(Gym):
+            direct = SimpleNamespace(active=False)
             action = WaypointGym.action
             send_until = WaypointGym.send_until
             mode = "gym"
