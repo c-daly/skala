@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Direct controls · Skala</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./controls.css">
+  <script type="module" src="./controls.mjs"></script>
+</head>
+<body>
+  <main>
+    <nav>
+      <div class="brand"><i aria-hidden="true"></i> SKALA <span>Simulation</span></div>
+      <a href="./">← Waypoint gym</a>
+    </nav>
+    <header>
+      <h1>Direct controls</h1>
+      <div class="system"><strong id="link" role="status">Connecting</strong><span id="clock">Gazebo</span></div>
+    </header>
+    <div class="console">
+      <section class="monitor" aria-label="Live feedback">
+        <figure class="camera">
+          <canvas width="640" height="368" id="feed" aria-label="Live Gazebo camera"></canvas>
+          <figcaption><span id="cameraState">Waiting for camera</span><span id="cameraSize"></span></figcaption>
+          <svg class="reticle" viewBox="0 0 52 52" aria-hidden="true">
+            <path d="M1 26h15m20 0h15M26 1v15m0 20v15"/>
+            <circle cx="26" cy="26" r="3"/>
+          </svg>
+          <div class="readout"><span>Pan <b id="pan">—</b></span><span>Tilt <b id="tilt">—</b></span></div>
+        </figure>
+        <div class="telemetry">
+          <div class="row"><h2>Body motion</h2><span>Odometry · last 10 s</span></div>
+          <div class="meters">
+            <div>
+              <h3>Forward speed</h3>
+              <b id="speed">—</b> <span>m/s</span>
+              <canvas id="speedTrace" width="520" height="116" aria-label="Signed forward speed history"></canvas>
+            </div>
+            <div>
+              <h3>Turn rate</h3>
+              <b id="yaw">—</b> <span>°/s</span>
+              <canvas id="yawTrace" width="520" height="116" aria-label="Signed turn rate history"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="panel" aria-label="Actuators">
+        <div class="row authority"><div><span>Command authority</span><h2 id="owner">Standby</h2></div>
+          <button id="claim" disabled>Take control</button>
+        </div>
+        <div class="group">
+          <div class="row"><h2>Tracks</h2><button class="quiet" id="zero" disabled>Zero both</button></div>
+          <div id="driveFields"></div>
+          <div class="lease"><i id="remaining"></i></div>
+          <div class="row"><span id="lease">Drive lease</span><span id="target">Metres per second</span></div>
+          <div class="buttons">
+            <button id="go" disabled>Apply speeds</button>
+            <button id="brake" disabled>Stop <kbd>Esc</kbd></button>
+          </div>
+        </div>
+        <div class="group">
+          <div class="row"><h2>Camera</h2><button class="quiet" id="center" disabled>Center camera</button></div>
+          <div id="headFields"></div>
+          <small>Angles update live. Positive pan looks left. Positive tilt looks down.</small>
+        </div>
+        <p id="notice" role="status">Connecting to the simulation…</p>
+      </section>
+    </div>
+    <template id="axis">
+      <div class="axis">
+        <label></label>
+        <input type="range" disabled>
+        <div class="value"><input type="number" inputmode="decimal" disabled><span></span></div>
+      </div>
+    </template>
+  </main>
+</body>
+</html>

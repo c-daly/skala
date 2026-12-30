@@ -21,6 +21,7 @@ def start(context):
     port = int(LaunchConfiguration('port').perform(context))
     body_port = int(LaunchConfiguration('body_port').perform(context))
     body_bind = LaunchConfiguration('body_bind').perform(context)
+    body_mode = LaunchConfiguration('body_mode').perform(context)
     operator_bind = LaunchConfiguration('operator_bind').perform(context)
     if operator_bind == 'auto':
         operator_bind = '127.0.0.1' if body_port else '0.0.0.0'
@@ -63,7 +64,8 @@ def start(context):
     server = ExecuteProcess(cmd=['gz', 'sim', '-s', '-r', '--headless-rendering', str(path)],
                             output='screen')
     params = {'bind_address': operator_bind, 'port': port, 'requested_rate': rate, 'scenario': layout,
-              'marker_default': marker_default, 'body_port': body_port, 'body_bind': body_bind}
+              'marker_default': marker_default, 'body_port': body_port, 'body_bind': body_bind,
+              'body_mode': body_mode}
     bridge = Node(package='skala_sim', executable='visible_gym', output='screen', parameters=[params])
     pose_topic = 'odom'
     topics = ['/world/skala_lab/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
@@ -78,6 +80,12 @@ def start(context):
     topics.extend(['/skala/ground_truth/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
                    '/skala/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan'])
     remaps.extend([('/skala/ground_truth/odom', '/sim/ground_truth/odom'), ('/skala/scan', '/sim/scan')])
+    topics.append('/skala/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model')
+    remaps.append(('/skala/joint_states', '/sim/joint_states'))
+    for axis in ('pan', 'tilt'):
+        target = f'/skala/camera_{axis}_joint/cmd_pos'
+        topics.append(target + '@std_msgs/msg/Float64]gz.msgs.Double')
+        remaps.append((target, f'/sim/internal/{axis}'))
     def shutdown(event, context):
         if not context.is_shutdown:
             return [EmitEvent(event=Shutdown(reason='The waypoint gym process exited'))]
@@ -104,6 +112,7 @@ def generate_launch_description():
         DeclareLaunchArgument('rate', default_value='1', choices=['1', '2', '4', '8']),
         DeclareLaunchArgument('port', default_value='18768'),
         DeclareLaunchArgument('body_port', default_value='0'),
+        DeclareLaunchArgument('body_mode', default_value='pulse', choices=['pulse', 'direct']),
         DeclareLaunchArgument('body_bind', default_value='127.0.0.1'),
         DeclareLaunchArgument('operator_bind', default_value='auto'),
         DeclareLaunchArgument('scenario', default_value='open', choices=['open', 'doorway', 'offset', 'visible', 'generated']),

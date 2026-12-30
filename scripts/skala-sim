@@ -26,7 +26,7 @@ case "$mode" in
     rate=${1:-1}
     scenario=${2:-open}
     gym_usage() {
-      echo 'Usage: scripts/skala-sim gym-gazebo [1|2|4|8] [open|doorway|offset|visible|generated] [--detach] [--body-port PORT]' >&2
+      echo 'Usage: scripts/skala-sim gym-gazebo [1|2|4|8] [open|doorway|offset|visible|generated] [--detach] [--body-port PORT [--body-mode pulse|direct]]' >&2
       exit 2
     }
     if [[ ! "$rate" =~ ^(1|2|4|8)$ || ! "$scenario" =~ ^(open|doorway|offset|visible|generated)$ ]]; then
@@ -35,9 +35,14 @@ case "$mode" in
     shift "$(( $# >= 2 ? 2 : $# ))"
     detach=false
     body_port=0
+    body_mode=pulse
     while [[ $# -gt 0 ]]; do
       case "$1" in
         --detach) detach=true; shift ;;
+        --body-mode)
+          [[ ${2:-} == pulse || ${2:-} == direct ]] || gym_usage
+          body_mode=$2
+          shift 2 ;;
         --body-port)
           if [[ $# -lt 2 || ! "$2" =~ ^[0-9]{1,5}$ ]]; then gym_usage; fi
           body_port=$((10#$2))
@@ -46,6 +51,7 @@ case "$mode" in
         *) gym_usage ;;
       esac
     done
+    if [[ $body_mode == direct && $body_port == 0 ]]; then gym_usage; fi
     case "$scenario" in
       open) port=18768 ;;
       doorway) port=18771 ;;
@@ -59,9 +65,10 @@ case "$mode" in
     if (( body_port )); then
       if (( body_port == port )); then gym_usage; fi
       run_args+=(-p "127.0.0.1:$body_port:$body_port")
-      echo "Skala body endpoint at localhost:$body_port"
+      echo "Skala body endpoint ($body_mode) at localhost:$body_port"
     fi
     echo "Gazebo waypoint gym ($scenario) at http://localhost:$port when ready. Stop with: docker stop $service"
+    echo "Direct controls at http://localhost:$port/controls.html"
     exec "${compose[@]}" run "${run_args[@]}" ros \
       /ros_entrypoint.sh bash -ec '
         mkdir -p /tmp/skala-gym-ws
@@ -75,8 +82,8 @@ case "$mode" in
         colcon build --base-paths "${paths[@]}" --packages-select "${packages[@]}" --symlink-install
         source install/setup.bash
         exec ros2 launch skala_sim gym.launch.py rate:="$1" scenario:="$2" port:="$3" \
-          body_port:="$4" body_bind:=0.0.0.0 operator_bind:=0.0.0.0
-      ' bash "$rate" "$scenario" "$port" "$body_port"
+          body_port:="$4" body_bind:=0.0.0.0 operator_bind:=0.0.0.0 body_mode:="$5"
+      ' bash "$rate" "$scenario" "$port" "$body_port" "$body_mode"
     ;;
   start|gui|headless|build)
     world=${1:-lab}

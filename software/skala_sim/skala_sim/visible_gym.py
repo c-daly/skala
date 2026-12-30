@@ -76,7 +76,7 @@ class VisibleGym(WaypointGym):
         with self.changed:
             token = data.get('session')
             self.require_owner(token)
-            if self.in_action or not self.truth:
+            if self.in_action or self.direct.active or not self.truth:
                 raise RequestError(409, 'Wait for a settled robot before changing the floor.')
             poses = []
             if layout is not None:
@@ -144,7 +144,7 @@ class VisibleGym(WaypointGym):
             raise RequestError(400, 'Place the marker on the training floor.')
         with self.changed:
             self.require_owner(data.get('session'))
-            if self.in_action or not self.truth:
+            if self.in_action or self.direct.active or not self.truth:
                 raise RequestError(409, 'Wait for a settled pose before placing the marker.')
             angle = math.atan2(y - self.truth[1], x - self.truth[0])
             request = (f'name: "gym_marker" position: {{x: {x} y: {y} z: {self.height / 2}}} '

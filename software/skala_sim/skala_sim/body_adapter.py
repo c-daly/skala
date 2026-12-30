@@ -12,6 +12,7 @@ from typing import Any, TYPE_CHECKING
 from uuid import uuid4
 
 from skala_body.session import EXCHANGE, BodyUnavailable
+from skala_sim.direct_control import velocity
 from skala_sim.gym_protocol import RequestError, number
 
 if TYPE_CHECKING:
@@ -24,8 +25,11 @@ SCAN_SIZE = 36
 class SimulatorBody:
     """One lease on the existing gym, with body-relative sensor feedback."""
 
-    def __init__(self, gym: WaypointGym, share: Path) -> None:
+    def __init__(self, gym: WaypointGym, share: Path, *, mode: str = "pulse") -> None:
         self.gym = gym
+        if mode not in ("pulse", "direct"):
+            raise ValueError("unknown body control mode")
+        self.direct = mode == "direct"
         parameters = json.loads((share / "config/parameters.json").read_text())
         if not all(
             math.isfinite(value) and value > 0
@@ -70,13 +74,17 @@ class SimulatorBody:
                 }
             ],
         }
+        if self.direct:
+            self.manifest["actuators"] = gym.direct.actuators()
+            self.manifest["sensors"].extend(gym.direct.sensors(parameters["lidar_rate_hz"]))
         self.token: str | None = None
         self.sequence = 0
         self.last_capture = -math.inf
 
     def connect(self, *, disconnected: Callable[[], bool] | None = None) -> None:
         try:
-            self.token = self.gym.start({}, disconnected=disconnected)["session"]
+            options = {"control": "direct"} if self.direct else {}
+            self.token = self.gym.start(options, disconnected=disconnected)["session"]
         except RequestError as exc:
             status = "busy" if exc.code == 409 else "unavailable"
             raise BodyUnavailable(status, "body control was not granted") from exc
@@ -118,10 +126,17 @@ class SimulatorBody:
             )
         ):
             raise BodyUnavailable("unavailable", "invalid range observation")
+        observation = {"range_scan": list(scan)}
+        if self.direct:
+            state = self.gym.direct
+            if (not state.active or not state.ready(now, time.monotonic())
+                    or min(state.odom_time, state.joint_time) < minimum_capture):
+                return None
+            observation.update(state.observation())
         self.gym.renew(self.token)
         self.last_capture = capture
         return {
-            "observation": {"range_scan": list(scan)},
+            "observation": observation,
             "capture_time": capture,
             "body_time": now,
         }
@@ -142,6 +157,8 @@ class SimulatorBody:
     def execute(self, command: dict[str, Any]) -> dict[str, Any]:
         with self.gym.changed:
             self._require_current()
+        if self.direct:
+            return self._setpoints(command)
         pulse = command.get("track_pulse")
         if set(command) != {"track_pulse"} or not isinstance(pulse, list) or len(pulse) != 3:
             raise BodyUnavailable("rejected", "expected one track pulse")
@@ -150,11 +167,8 @@ class SimulatorBody:
             left, right, duration = (number(data, field) for field in data)
         except RequestError as exc:
             raise BodyUnavailable("rejected", str(exc)) from exc
-        if (
-            not 0.05 <= duration <= 2.0
-            or abs((left + right) / 2) > self.gym.max_linear
-            or abs((right - left) / self.gym.spacing) > self.gym.max_angular
-        ):
+        linear, angular = velocity(left, right, self.gym.spacing)
+        if not 0.05 <= duration <= 2.0 or abs(linear) > self.gym.max_linear or abs(angular) > self.gym.max_angular:
             raise BodyUnavailable("rejected", "pulse exceeds body limits")
         before = self.observe()
         try:
@@ -186,6 +200,40 @@ class SimulatorBody:
             "settled": settled,
             "command_elapsed": elapsed,
         }
+
+    def _setpoints(self, command: dict[str, Any]) -> dict[str, Any]:
+        """Sample a live interval without inserting a brake between decisions."""
+        before = self.observe()
+        with self.gym.changed:
+            prior = self.gym.ack_count
+            try:
+                self.gym.command({"session": self.token, "sequence": self.sequence + 1,
+                                  "command": command})
+            except RequestError as exc:
+                if exc.code == 400:
+                    raise BodyUnavailable("rejected", str(exc)) from exc
+                raise BodyUnavailable("uncertain", "direct control interrupted") from exc
+            self.sequence += 1
+            expected = self.gym.direct.twist
+            received = self.gym.changed.wait_for(
+                lambda: self.gym.owner != self.token
+                or (self.gym.ack_count > prior and self.gym.applied == expected),
+                timeout=1.0,
+            )
+            if not received or self.gym.owner != self.token:
+                raise BodyUnavailable("uncertain", "drive acknowledgment unavailable")
+            began = self.gym.sim_time
+        try:
+            after = self.observe(minimum_capture=math.nextafter(began, math.inf))
+        except BodyUnavailable as exc:
+            raise BodyUnavailable("uncertain", "feedback lost after direct command") from exc
+        sample = after["observation"]
+        forward, yaw = sample["body_velocity"]
+        settled = (not any(sample["track_target"]) and abs(forward) <= .01 and abs(yaw) <= .02
+                   and all(abs(actual - target) <= .02 for actual, target in
+                           zip(sample["camera_position"], sample["camera_target"])))
+        return {**after, "before": before, "settled": settled,
+                "command_elapsed": after["capture_time"] - began}
 
     def close(self) -> None:
         token, self.token = self.token, None
