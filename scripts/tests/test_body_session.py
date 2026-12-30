@@ -8,12 +8,15 @@ import threading
 import time
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
-SOFTWARE = Path(__file__).resolve().parents[2] / "software"
-sys.path[:0] = [str(SOFTWARE / "skala_body"), str(SOFTWARE / "skala_sim")]
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "software/skala_sim"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "software/skala_body"))
 from skala_body.session import BodyServer
 from skala_sim.body_adapter import SimulatorBody
 from skala_sim.gym_protocol import RequestError
+
+SOFTWARE = Path(__file__).resolve().parents[2] / "software"
 
 
 class Gym:
@@ -196,6 +199,35 @@ class BodySessionTests(unittest.TestCase):
         self.assertEqual(len(self.gym.commands), 1)
         self.assertTrue(self.gym.stopped.wait(2))
         self.assertIsNone(client.receive())
+
+    def test_gym_rejection_leaves_session_usable(self):
+        client = self.client()
+        pulse = [0.1, 0.1, 0.6]
+        with patch.object(self.gym, "action", side_effect=RequestError(400, "private-world")):
+            result = client.exchange("cmd", track_pulse=pulse)
+        self.assertEqual(result["status"], "rejected")
+        self.assertEqual(result["reason"], "body rejected the request")
+        self.assertEqual(self.gym.commands, [])
+        self.assertEqual(client.exchange("cmd", track_pulse=pulse)["status"], "ok")
+        self.assertEqual(len(self.gym.commands), 1)
+
+    def test_gym_timeout_after_dispatch_does_not_claim_rejection(self):
+        client = self.client()
+        dispatch = self.gym.action
+
+        def lose_acknowledgment(data):
+            dispatch(data)
+            raise RequestError(503, "private-world timed out")
+
+        with patch.object(self.gym, "action", lose_acknowledgment):
+            result = client.exchange("cmd", track_pulse=[0.1, 0.1, 0.6])
+        self.assertEqual(result["status"], "uncertain")
+        self.assertIn("motion may have occurred", result["reason"])
+        self.assertNotIn("rejected", result["reason"])
+        self.assertNotIn("private-world", result["reason"])
+        self.assertTrue(self.gym.stopped.wait(2))
+        self.assertIsNone(client.receive())
+        self.assertEqual(len(self.gym.commands), 1)
 
     def test_operator_takeover_invalidates_old_observation(self):
         client = self.client()
