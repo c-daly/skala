@@ -161,8 +161,11 @@ class SimulatorBody:
                 {**data, "session": self.token, "sequence": self.sequence + 1}
             )
         except RequestError as exc:
-            status = "rejected" if exc.code == 400 else "uncertain"
-            raise BodyUnavailable(status, "body rejected the request") from exc
+            if exc.code == 400:
+                raise BodyUnavailable("rejected", "body rejected the request") from exc
+            raise BodyUnavailable(
+                "uncertain", "command completion unconfirmed. Some motion may have occurred."
+            ) from exc
         self.sequence += 1
         elapsed = reply.get("command_elapsed")
         settled = reply.get("settled")
