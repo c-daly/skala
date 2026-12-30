@@ -1,4 +1,5 @@
 """Serve the waypoint gym and apply its bounded track pulses to the Gazebo model."""
+from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
@@ -59,6 +60,7 @@ class WaypointGym(Node):
         self.ack_count = 0
         self.speed = self.turn_rate = 0.0
         self.owner = None
+        self.disconnected: Callable[[], bool] | None = None
         self.last_activity = -math.inf
         self.sequence = 0
         self.in_action = False
@@ -70,10 +72,14 @@ class WaypointGym(Node):
         with self.changed:
             self.release()
 
+    def _clear_owner(self) -> None:
+        self.owner = None
+        self.disconnected = None
+
     def on_mode(self, msg):
         with self.changed:
             if self.mode == 'gym' and msg.data != 'gym':
-                self.owner = None
+                self._clear_owner()
             self.mode = msg.data
             self.mode_wall = time.monotonic()
             self.changed.notify_all()
@@ -153,7 +159,7 @@ class WaypointGym(Node):
         if self.owner is not None and self.mode == 'gym':
             self.drive.publish(Twist())
             self.select.publish(String(data='stopped'))
-        self.owner = None
+        self._clear_owner()
         self.changed.notify_all()
 
     def expire(self):
@@ -161,7 +167,7 @@ class WaypointGym(Node):
             if self.owner and time.monotonic() - self.last_activity > 30:
                 self.release()
 
-    def start(self, data):
+    def start(self, data, *, disconnected: Callable[[], bool] | None = None):
         with self.changed:
             if not self.state()['ready']:
                 raise RequestError(503, 'Waiting for fresh Gazebo pose and drive mode')
@@ -174,13 +180,14 @@ class WaypointGym(Node):
                 raise RequestError(409, f'Stop the current drive mode before starting the gym ({self.mode})')
             token = secrets.token_urlsafe(24)
             self.owner = token
+            self.disconnected = disconnected
             self.sequence, self.last_reply = 0, None
             self.last_activity = time.monotonic()
             self.select.publish(String(data='gym'))
             self.changed.wait_for(lambda: self.mode != 'stopped' or self.owner != token, timeout=3)
             if self.mode != 'gym' or self.owner != token:
                 if self.owner == token:
-                    self.owner = None
+                    self._clear_owner()
                 raise RequestError(409, 'Gym drive was not enabled')
             return {**self.state(), 'session': token}
 
@@ -205,6 +212,10 @@ class WaypointGym(Node):
     def send_until(self, command, token, deadline, done):
         while not done():
             self.require_owner(token)
+            # The body handler is inside action() and cannot read the next
+            # request yet. Never renew drive on behalf of a departed client.
+            if self.disconnected is not None and self.disconnected():
+                raise RequestError(409, 'Body connection ended')
             self.last_activity = time.monotonic()
             if self.last_activity >= deadline or not self.state()['ready']:
                 self.release()

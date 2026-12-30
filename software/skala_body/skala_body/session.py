@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import logging
+import select
+import socket
 import socketserver
 import threading
 import time
@@ -26,7 +28,7 @@ class Body(Protocol):
 
     manifest: dict[str, Any]
 
-    def connect(self) -> None: ...
+    def connect(self, *, disconnected: Callable[[], bool]) -> None: ...
     def observe(self) -> dict[str, Any]: ...
     def execute(self, command: dict[str, Any]) -> dict[str, Any]: ...
     def close(self) -> None: ...
@@ -53,6 +55,19 @@ class BodyServer(socketserver.ThreadingTCPServer):
 
 class Handler(socketserver.StreamRequestHandler):
     server: BodyServer
+
+    def disconnected(self) -> bool:
+        """Check for a peer close without consuming the next request."""
+        try:
+            if hasattr(select, "POLLRDHUP"):
+                # On Linux a FIN is visible even behind unread socket data.
+                poller = select.poll()
+                poller.register(self.request, select.POLLRDHUP)
+                return bool(poller.poll(0))
+            readable, _, _ = select.select([self.request], [], [], 0)
+            return bool(readable) and not self.request.recv(1, socket.MSG_PEEK)
+        except OSError:
+            return True
 
     def send(self, value: dict[str, Any]) -> None:
         self.request.settimeout(self.server.request_timeout)
@@ -84,7 +99,7 @@ class Handler(socketserver.StreamRequestHandler):
         try:
             body = self.server.create_body()
             try:
-                body.connect()
+                body.connect(disconnected=self.disconnected)
             except BodyUnavailable as exc:
                 self.send({"type": "error", "status": exc.status})
                 return

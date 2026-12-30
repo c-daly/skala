@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+from collections.abc import Callable
 from pathlib import Path
 import time
 from typing import Any, TYPE_CHECKING
@@ -73,9 +74,9 @@ class SimulatorBody:
         self.sequence = 0
         self.last_capture = -math.inf
 
-    def connect(self) -> None:
+    def connect(self, *, disconnected: Callable[[], bool] | None = None) -> None:
         try:
-            self.token = self.gym.start({})["session"]
+            self.token = self.gym.start({}, disconnected=disconnected)["session"]
         except RequestError as exc:
             status = "busy" if exc.code == 409 else "unavailable"
             raise BodyUnavailable(status, "body control was not granted") from exc

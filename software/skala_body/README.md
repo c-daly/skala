@@ -4,6 +4,8 @@ Skala owns a common body-session endpoint for simulation and physical drivers. T
 
 The simulator uses the existing guarded gym methods directly through `skala_sim.body_adapter.SimulatorBody`. The browser gym and its HTTP routes continue to provide operator controls and scene observation. The body endpoint exposes only the capability manifest, bounded movement and body-relative observations.
 
+The server passes a nonblocking `disconnected()` check to the backend when it acquires a lease. The simulator checks it before refreshing a drive command. A detected TCP close, including a write-side shutdown, interrupts the pulse. The gym commands zero velocity and releases control. Any unconfirmed motion must be treated as uncertain. A silent network failure may leave the connection open, so the pulse limits, command guard and timeouts still apply. This behavior is qualified only in simulation.
+
 ## Simulator
 
 The ordinary Skala gym launch can be used with its existing arguments. To enable the optional body session, include the common body package in the ROS workspace:
