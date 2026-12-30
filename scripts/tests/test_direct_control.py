@@ -175,6 +175,41 @@ class GuardedMovement(unittest.TestCase):
         gym.head["pan"].publish.assert_called_once()
         self.assertFalse(gym.direct.active)
 
+    def test_pulse_waits_for_fresh_centered_joints_under_own_lease(self):
+        gym = self.make_gym()
+        gym.direct.clear()
+        gym.direct.position = (0.0, 0.0)
+
+        def samples(predicate, timeout):
+            self.assertFalse(predicate())  # centered reading from the previous owner
+            gym.sim_time = gym.direct.joint_time = 1.2
+            gym.direct.position = (0.0, -0.1)
+            self.assertFalse(predicate())
+            gym.direct.position = (0.003, -0.002)
+            return predicate()
+
+        gym.changed.wait_for = samples
+        with gym.changed:
+            gym._center_for_pulse("secret")
+        for publisher in gym.head.values():
+            self.assertEqual(publisher.publish.call_args.args[0].data, 0.0)
+        gym.drive.publish.assert_not_called()
+
+    def test_new_controller_taking_over_during_centering_keeps_authority(self):
+        gym = self.make_gym()
+        gym.direct.clear()
+
+        def takeover(predicate, timeout):
+            gym.on_mode(SimpleNamespace(data="manual"))
+            return predicate()
+
+        gym.changed.wait_for = takeover
+        with gym.changed, self.assertRaises(RequestError):
+            gym._center_for_pulse("secret")
+        self.assertEqual(gym.mode, "manual")
+        gym.select.publish.assert_not_called()
+        gym.drive.publish.assert_not_called()
+
     def test_timeout_disconnect_and_feedback_loss_stop_without_restarting(self):
         for cause in ("lease", "client", "guard", "mode", "odom", "joints", "scan"):
             with self.subTest(cause=cause):

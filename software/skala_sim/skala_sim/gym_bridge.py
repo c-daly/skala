@@ -238,7 +238,32 @@ class WaypointGym(Node):
                 # Observers can detect a different operator without seeing its session key.
                 self.lease_tag = secrets.token_hex(8)
                 self.last_refresh = time.monotonic()
+            else:
+                self._center_for_pulse(token)
             return {**self.state(), 'session': token, 'lease_tag': self.lease_tag}
+
+    def _center_for_pulse(self, token: str) -> None:
+        """Waypoint bearings assume a level, forward camera. Confirm it under this lease."""
+        after = max(self.sim_time, self.direct.joint_time) + .10
+        deadline = time.monotonic() + 3.0
+
+        def centered() -> bool:
+            position = self.direct.position
+            return (position is not None and self.direct.joint_time >= after
+                    and abs(self.direct.joint_time - self.sim_time) <= .5
+                    and max(map(abs, position)) < .005)
+
+        while True:
+            self.require_owner(token)
+            if (time.monotonic() >= deadline or not self.state()['ready']
+                    or (self.disconnected is not None and self.disconnected())):
+                self.release()
+                raise RequestError(503, 'Pulse session could not confirm camera center')
+            for publisher in self.head.values():
+                publisher.publish(Float64(data=0.0))
+            if self.changed.wait_for(lambda: self.owner != token or centered(), timeout=.1):
+                self.require_owner(token)
+                return
 
     def require_owner(self, token):
         if not self.owner or self.owner != token or self.mode != 'gym':

@@ -204,7 +204,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stop(
 async function poll() {
   const id = generation;
   try {
-    if (document.hidden) return;
+    // The server may still appear idle until start completes. A poll begun
+    // here would belong to the new generation but contain the old lease.
+    if (document.hidden || claiming) return;
     const next = await api('controls');
     if (generation !== id || claiming) return;
     state = next;

@@ -53,7 +53,7 @@ Given left and right velocities L and R, commanded forward speed is `(L + R) / 2
 
 For example, send `{"left_track":[0.04],"right_track":[0.09]}`, then `{"right_track":[0.04]}`. Each track update starts a **four-second wall-clock lease** for the resulting pair. Omitted values carry forward. Reads and camera changes such as `{"camera_pan":[0.24]}` leave the drive deadline unchanged. Sending zero to both tracks cancels the drive timer. The camera holds its requested position.
 
-Expiry, loss of required feedback, clock rewind or a detected body disconnect ends the lease. A separate command guard drops velocity if it receives no refresh within 0.5 seconds. After interruption, open a new session to issue a new command. World changes and ordinary pulses require a separate gym session.
+Expiry, loss of required feedback, clock rewind or a detected body disconnect ends the lease. A separate command guard drops velocity if it receives no refresh within 0.5 seconds. After interruption, open a new session to issue a new command. World changes and ordinary pulses require a separate gym session. Starting a pulse session centers the camera and waits for both joints, because waypoint vision expects a level, forward view.
 
 Alongside `range_scan`, observations report requested `track_target` and `camera_target` pairs and measured `body_velocity` (forward m/s, yaw rad/s) and `camera_position` (pan, tilt in radians). A command returns a fresh observation before dispatch and another after acknowledgment. A moving interval can have `settled=false`. A zero target may still have a measurable braking interval. These checks cover simulation only.
 

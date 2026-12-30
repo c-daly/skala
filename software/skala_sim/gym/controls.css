@@ -86,6 +86,7 @@ kbd { font:.76rem var(--mono); display:inline-block; border:1px solid currentCol
 #notice { padding: .95rem 1.4rem; margin-top:auto; color:var(--muted); background:#f7f8f3; min-height:4.35rem; }
 #notice.error { color:#8e241a; background:#fdf0e8; }
 .telemetry { display:flex; flex-direction:column; flex:1; min-height:12.25rem; }
+.telemetry small { margin-top:.7rem; }
 .meters { margin-top:1.12rem; display:grid; grid-template-columns:1fr 1fr; gap: 1.5rem; flex:1; }
 .meters > div { display:flex; flex-direction:column; min-width:0; position:relative; }
 .meters b { font: 500 clamp(1.4rem,2.4vw,1.95rem) var(--mono); letter-spacing:-.045em; }

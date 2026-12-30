@@ -45,7 +45,37 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       await page.click('#go');
       return until(s => s.velocity[0] > .03 && s.velocity[1] > .08);
     };
-    await claim();
+    const post = (name, data) => page.request.post(base + '/api/gym/' + name, {data});
+    // Give a poll the chance to see the old idle state during a slow claim.
+    // If issued, deliver its response only after the session is granted.
+    let starting = false;
+    const idle = await read();
+    let deliver;
+    const completed = new Promise(resolve => { deliver = resolve; });
+    await page.route('**/api/gym/start', async route => {
+      starting = true;
+      await page.waitForTimeout(350);
+      starting = false;
+      await route.continue();
+    }, {times:1});
+    const delayIdle = async route => {
+      if (!starting) return route.continue();
+      await completed;
+      await route.fulfill({json:idle});
+    };
+    await page.route('**/api/gym/controls', delayIdle);
+    const token = page.waitForResponse(r => r.url().endsWith('/api/gym/start'));
+    try {
+      await claim();
+    } finally {
+      deliver();
+    }
+    await page.waitForTimeout(300);
+    await page.unroute('**/api/gym/controls', delayIdle);
+    if (!await page.locator('#left_track').isEnabled()) {
+      await post('stop', {session:(await (await token).json()).session});
+      assert.fail('stale poll lost the new session');
+    }
     const rival = await page.request.post(base + '/api/gym/start', {data:{control:'direct'}});
     assert.equal(rival.status(),409);
     await adjust('left_track', -.22);
@@ -63,9 +93,17 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert(aiming.velocity[0] > .03);
     await page.click('#zero');
     await until(s => s.running && !s.remaining_s && Math.abs(s.velocity[0]) < .002);
-    await page.click('#center');
     await drive();
     await page.keyboard.press('Escape');
+    await until(stopped);
+    // The ordinary marker calculations assume the neutral camera pose.
+    const pulse = await (await post('start', {})).json();
+    assert(pulse.session);
+    try {
+      assert((await read()).position.every(n => Math.abs(n) < .005), 'off-axis camera in pulse mode');
+    } finally {
+      await post('stop', {session:pulse.session});
+    }
     await until(stopped);
     await claim();
     await drive();
@@ -89,7 +127,6 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     const pending = page.waitForRequest(r => r.url().endsWith('/api/gym/controls'));
     await page.route('**/api/gym/controls', async route => { await blocked; await route.continue(); });
     await pending;
-    const post = (name, data) => page.request.post(base + '/api/gym/' + name, {data});
     assert((await post('stop', {session:first.session})).ok());
     const second = await (await post('start', {control:'direct'})).json();
     try {

@@ -30,7 +30,7 @@
           <div class="readout"><span>Pan <b id="pan">—</b></span><span>Tilt <b id="tilt">—</b></span></div>
         </figure>
         <div class="telemetry">
-          <div class="row"><h2>Body motion</h2><span>Odometry · last 10 s</span></div>
+          <div class="row"><h2>Track odometry</h2><span>Last 10 s</span></div>
           <div class="meters">
             <div>
               <h3>Forward speed</h3>
@@ -43,6 +43,7 @@
               <canvas id="yawTrace" width="520" height="116" aria-label="Signed turn rate history"></canvas>
             </div>
           </div>
+          <small>Tracks can keep turning when the chassis is blocked. Check the camera for travel.</small>
         </div>
       </section>
       <section class="panel" aria-label="Actuators">
