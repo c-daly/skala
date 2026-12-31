@@ -103,8 +103,10 @@ class Handler(socketserver.StreamRequestHandler):
             except BodyUnavailable as exc:
                 self.send({"type": "error", "status": exc.status})
                 return
-            self.send(body.manifest)
-            entity_id = body.manifest["entity_id"]
+            manifest = body.manifest.copy()
+            entity_id = manifest["entity_id"]
+            body_id = manifest.get("body_id")
+            self.send(manifest)
             last_request = 0
             buffer = bytearray()
             while True:
@@ -129,13 +131,20 @@ class Handler(socketserver.StreamRequestHandler):
                     "request_id": request_id,
                     "entity_id": entity_id,
                 }
+                if body_id is not None:
+                    reply["body_id"] = body_id
                 try:
+                    if body.manifest.get("body_id") != body_id:
+                        raise BodyUnavailable("unavailable", "body identity changed before dispatch")
                     if kind == "observe" and not request:
                         result = body.observe()
                     elif kind == "cmd":
                         result = body.execute(request)
                     else:
                         raise BodyUnavailable("incompatible", "unknown body request")
+                    if (body.manifest.get("body_id") != body_id
+                            or result.get("body_id", body_id) != body_id):
+                        raise BodyUnavailable("uncertain", "body identity changed during the session")
                     self.send({**result, **reply, "status": "ok"})
                 except BodyUnavailable as exc:
                     self.send({**reply, "status": exc.status, "reason": str(exc)})

@@ -14,14 +14,22 @@ The ordinary Skala gym launch can be used with its existing arguments. To enable
 colcon build --base-paths /path/to/skala/software/skala_sim /path/to/skala/software/skala_body \
   --packages-select skala_sim skala_body --symlink-install
 source install/setup.bash
-ros2 launch skala_sim gym.launch.py scenario:=doorway rate:=1 body_port:=18821
+ros2 launch skala_sim gym.launch.py scenario:=doorway rate:=1 body_port:=18821 body_id:=Skala
 ```
 
-For local development, the existing launcher also accepts `scripts/skala-sim gym-gazebo 1 doorway --body-port 18821`. It publishes the browser and body ports on host loopback. The LOGOS qualification runs the operator API on the simulator's private loopback and makes only the body port reachable from the cognitive client.
+For local development, the existing launcher also accepts `scripts/skala-sim gym-gazebo 1 doorway --body-port 18821 --body-id Skala`. It publishes the browser and body ports on host loopback. The LOGOS qualification runs the operator API on the simulator's private loopback and makes only the body port reachable from the cognitive client.
 
 The optional body endpoint defaults to 127.0.0.1; set `body_bind` to the address accessible to the selected client. With the body endpoint enabled, the operator HTTP endpoint defaults to loopback. An operator explicitly selects a separate trusted address with `operator_bind` if needed. Keep the operator API isolated from cognitive clients when evaluating embodied behavior.
 
 Skala launches independently. A compatible Talos client can connect to the body port using `bounded-v1` (see [Talos protocol PR](https://github.com/c-daly/talos/pull/72)). Both the simulator and a future commissioned hardware backend use this endpoint and describe their individual capabilities and limits. The existing physical drive and sensor code remains the basis for that backend.
+
+### Body identity across connections
+
+Configure the same `body_id` on every launch of one body. Choose a distinct name for each independent body, including separately remembered simulations. Names are case-sensitive printable strings with no surrounding whitespace. Changing a name identifies a different body. Plan any memory migration separately.
+
+The manifest and results carry the configured name for provenance. Every lease still receives a fresh `entity_id`, which requests must echo. A previous lease cannot issue commands through a new one. Omitting the name preserves the legacy session-only interface. Such a session supplies no persistent identity for memory.
+
+A changed body name before dispatch ends the lease with `unavailable`. If the name changes during the request or the returned reading carries a conflicting name, the server withholds the result and ends the lease with `uncertain`. Do not replay the request.
 
 ## Drive the simulated tracks and camera
 
