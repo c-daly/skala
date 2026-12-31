@@ -26,7 +26,7 @@ case "$mode" in
     rate=${1:-1}
     scenario=${2:-open}
     gym_usage() {
-      echo 'Usage: scripts/skala-sim gym-gazebo [1|2|4|8] [open|doorway|offset|visible|generated] [--detach] [--body-port PORT [--body-mode pulse|direct]]' >&2
+      echo 'Usage: scripts/skala-sim gym-gazebo [1|2|4|8] [open|doorway|offset|visible|generated] [--detach] [--body-port PORT [--body-id NAME] [--body-mode pulse|direct]]' >&2
       exit 2
     }
     if [[ ! "$rate" =~ ^(1|2|4|8)$ || ! "$scenario" =~ ^(open|doorway|offset|visible|generated)$ ]]; then
@@ -35,10 +35,16 @@ case "$mode" in
     shift "$(( $# >= 2 ? 2 : $# ))"
     detach=false
     body_port=0
+    body_id=
     body_mode=pulse
     while [[ $# -gt 0 ]]; do
       case "$1" in
         --detach) detach=true; shift ;;
+        --body-id)
+          [[ -z $body_id ]] || gym_usage
+          [[ -n ${2:-} && $2 != [[:space:]]* && $2 != *[[:space:]] && $2 != *[[:cntrl:]]* ]] || gym_usage
+          body_id=$2
+          shift 2 ;;
         --body-mode)
           [[ ${2:-} == pulse || ${2:-} == direct ]] || gym_usage
           body_mode=$2
@@ -51,7 +57,7 @@ case "$mode" in
         *) gym_usage ;;
       esac
     done
-    if [[ $body_mode == direct && $body_port == 0 ]]; then gym_usage; fi
+    if [[ $body_port == 0 && ( $body_mode == direct || -n $body_id ) ]]; then gym_usage; fi
     case "$scenario" in
       open) port=18768 ;;
       doorway) port=18771 ;;
@@ -82,8 +88,9 @@ case "$mode" in
         colcon build --base-paths "${paths[@]}" --packages-select "${packages[@]}" --symlink-install
         source install/setup.bash
         exec ros2 launch skala_sim gym.launch.py rate:="$1" scenario:="$2" port:="$3" \
-          body_port:="$4" body_bind:=0.0.0.0 operator_bind:=0.0.0.0 body_mode:="$5"
-      ' bash "$rate" "$scenario" "$port" "$body_port" "$body_mode"
+          body_port:="$4" body_bind:=0.0.0.0 operator_bind:=0.0.0.0 body_mode:="$5" \
+          ${6:+body_id:="$6"}
+      ' bash "$rate" "$scenario" "$port" "$body_port" "$body_mode" "$body_id"
     ;;
   start|gui|headless|build)
     world=${1:-lab}

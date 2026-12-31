@@ -151,10 +151,12 @@ class BodySessionTests(unittest.TestCase):
     def test_exclusive_motion_and_filtered_feedback(self):
         client = self.client()
         self.assertEqual(client.manifest["exchange"], "bounded-v1")
+        self.assertNotIn("body_id", client.manifest)
         with self.subTest("exclusive session"):
             other = self.client()
             self.assertEqual(other.manifest["status"], "busy")
         current = client.exchange("observe")
+        self.assertNotIn("body_id", current)
         invalid = client.exchange("cmd", track_pulse=[-0.3, 0.3, 0.6])
         self.assertEqual(invalid["status"], "rejected")
         self.assertEqual(self.gym.commands, [])
@@ -169,6 +171,59 @@ class BodySessionTests(unittest.TestCase):
         self.assertEqual(len(self.gym.commands), 1)
         client.close()
         self.assertTrue(self.gym.stopped.wait(2))
+
+    def test_named_body_reconnects_without_reusing_the_session(self):
+        self.server.create_body = lambda: SimulatorBody(
+            self.gym, SOFTWARE / "skala_sim", body_id="Skala A"
+        )
+        first = self.client()
+        self.assertEqual(first.manifest["body_id"], "Skala A")
+        old_session = first.manifest["entity_id"]
+        self.assertNotEqual(old_session, "Skala A")
+        sample = first.exchange("observe")
+        self.assertEqual(sample["entity_id"], old_session)
+        self.assertEqual(sample["body_id"], "Skala A")
+        first.close()
+        self.assertTrue(self.gym.stopped.wait(2))
+        self.assertTrue(self.server.owner.acquire(timeout=2))
+        self.server.owner.release()
+
+        second = self.client()
+        self.assertEqual(second.manifest["body_id"], "Skala A")
+        self.assertNotEqual(second.manifest["entity_id"], old_session)
+        fresh = second.exchange("observe")
+        self.assertEqual(fresh["body_id"], "Skala A")
+        self.assertEqual(fresh["entity_id"], second.manifest["entity_id"])
+        self.assertGreater(fresh["capture_time"], sample["capture_time"])
+        # A stable name does not authorize requests under a previous lease.
+        self.assertIsNone(second.exchange("cmd", entity_id=old_session, track_pulse=[0.1, 0.1, 0.6]))
+        self.assertEqual(self.gym.commands, [])
+
+    def test_conflicting_observation_cannot_be_relabelled(self):
+        self.server.create_body = lambda: SimulatorBody(
+            self.gym, SOFTWARE / "skala_sim", body_id="Skala"
+        )
+        client = self.client()
+        sample = client.exchange("observe")
+        corrupted = {key: sample[key] for key in ("observation", "capture_time", "body_time")}
+        corrupted["body_id"] = "Other"
+        with patch.object(SimulatorBody, "observe", return_value=corrupted):
+            answer = client.exchange("observe")
+        self.assertEqual(answer["status"], "uncertain")
+        self.assertNotIn("observation", answer)
+        self.assertIsNone(client.receive())
+        self.assertTrue(self.gym.stopped.wait(2))
+
+    def test_changed_manifest_stops_dispatch(self):
+        body = SimulatorBody(self.gym, SOFTWARE / "skala_sim", body_id="Skala")
+        self.server.create_body = lambda: body
+        client = self.client()
+        self.assertEqual(client.exchange("observe")["body_id"], "Skala")
+        body.manifest["body_id"] = "Other"
+        answer = client.exchange("cmd", track_pulse=[0.1, 0.1, 0.6])
+        self.assertEqual(self.gym.commands, [])
+        self.assertEqual(answer["status"], "unavailable")
+        self.assertIsNone(client.receive())
 
     def test_open_floor_has_same_body_observation(self):
         self.gym.open_floor = True
@@ -339,6 +394,21 @@ class BodySessionTests(unittest.TestCase):
         self.assertEqual(self.gym.sequence, 0)
         self.assertTrue(self.gym.stopped.wait(1))
         self.assertIsNone(client.receive())
+
+
+class BodyIdentityTests(unittest.TestCase):
+    def test_distinct_names_and_case_survive_new_providers(self):
+        for name in ("Skala", "skala", "Other", "Skála A"):
+            with self.subTest(name=name):
+                body = SimulatorBody(Gym(), SOFTWARE / "skala_sim", body_id=name)
+                self.assertEqual(body.manifest["body_id"], name)
+
+    def test_invalid_identity_is_rejected_before_acquiring_a_lease(self):
+        gym = Gym()
+        for name in ("", "  ", " Skala", "Skala ", "Sk\nala", "Sk\x00ala", 5, False):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "body_id"):
+                SimulatorBody(gym, SOFTWARE / "skala_sim", body_id=name)
+        self.assertIsNone(gym.owner)
 
 
 if __name__ == "__main__":

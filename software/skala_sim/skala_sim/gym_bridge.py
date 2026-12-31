@@ -16,6 +16,7 @@ from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from rclpy.clock import Clock, ClockType
 from rclpy.node import Node
+from rclpy.parameter import Parameter
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import JointState, LaserScan
 from std_msgs.msg import Float64, String
@@ -511,10 +512,13 @@ def serve(node, share, before_shutdown=None):
     try:
         if body_port:
             from skala_body.session import BodyServer
-            from skala_sim.body_adapter import SimulatorBody
+            from skala_sim.body_adapter import SimulatorBody, validate_body_id
 
+            body_id = node.declare_parameter('body_id', Parameter.Type.STRING).value
+            if body_id is not None:
+                validate_body_id(body_id)
             body_server = BodyServer((body_bind, body_port),
-                                     lambda: SimulatorBody(node, share, mode=body_mode))
+                                     lambda: SimulatorBody(node, share, mode=body_mode, body_id=body_id))
             threading.Thread(target=body_server.serve_forever, daemon=True).start()
         rclpy.spin(node)
     except KeyboardInterrupt:

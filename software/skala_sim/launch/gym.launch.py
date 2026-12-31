@@ -13,6 +13,7 @@ from launch.event_handlers import OnProcessExit
 from launch.events import Shutdown
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def start(context):
@@ -22,6 +23,7 @@ def start(context):
     body_port = int(LaunchConfiguration('body_port').perform(context))
     body_bind = LaunchConfiguration('body_bind').perform(context)
     body_mode = LaunchConfiguration('body_mode').perform(context)
+    body_id = LaunchConfiguration('body_id').perform(context)
     operator_bind = LaunchConfiguration('operator_bind').perform(context)
     if operator_bind == 'auto':
         operator_bind = '127.0.0.1' if body_port else '0.0.0.0'
@@ -66,6 +68,11 @@ def start(context):
     params = {'bind_address': operator_bind, 'port': port, 'requested_rate': rate, 'scenario': layout,
               'marker_default': marker_default, 'body_port': body_port, 'body_bind': body_bind,
               'body_mode': body_mode}
+    if body_id:
+        if not body_port:
+            raise ValueError('body_id requires a body port')
+        # Avoid interpreting configured names such as "001" as YAML numbers.
+        params['body_id'] = ParameterValue(body_id, value_type=str)
     bridge = Node(package='skala_sim', executable='visible_gym', output='screen', parameters=[params])
     pose_topic = 'odom'
     topics = ['/world/skala_lab/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
@@ -112,6 +119,7 @@ def generate_launch_description():
         DeclareLaunchArgument('rate', default_value='1', choices=['1', '2', '4', '8']),
         DeclareLaunchArgument('port', default_value='18768'),
         DeclareLaunchArgument('body_port', default_value='0'),
+        DeclareLaunchArgument('body_id', default_value='', description='Stable name for body memory'),
         DeclareLaunchArgument('body_mode', default_value='pulse', choices=['pulse', 'direct']),
         DeclareLaunchArgument('body_bind', default_value='127.0.0.1'),
         DeclareLaunchArgument('operator_bind', default_value='auto'),

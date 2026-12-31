@@ -22,11 +22,27 @@ LOG = logging.getLogger(__name__)
 SCAN_SIZE = 36
 
 
+def validate_body_id(body_id: str) -> None:
+    """Preserve the exact configured name across sessions."""
+    if (not isinstance(body_id, str) or not body_id
+            or not body_id.isprintable() or body_id != body_id.strip()):
+        raise ValueError("body_id must be a nonempty printable name without surrounding whitespace")
+
+
 class SimulatorBody:
     """One lease on the existing gym, with body-relative sensor feedback."""
 
-    def __init__(self, gym: WaypointGym, share: Path, *, mode: str = "pulse") -> None:
+    def __init__(
+        self,
+        gym: WaypointGym,
+        share: Path,
+        *,
+        mode: str = "pulse",
+        body_id: str | None = None,
+    ) -> None:
         self.gym = gym
+        if body_id is not None:
+            validate_body_id(body_id)
         if mode not in ("pulse", "direct"):
             raise ValueError("unknown body control mode")
         self.direct = mode == "direct"
@@ -74,6 +90,8 @@ class SimulatorBody:
                 }
             ],
         }
+        if body_id is not None:
+            self.manifest["body_id"] = body_id
         if self.direct:
             self.manifest["actuators"] = gym.direct.actuators()
             self.manifest["sensors"].extend(gym.direct.sensors(parameters["lidar_rate_hz"]))
